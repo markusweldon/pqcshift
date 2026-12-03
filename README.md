@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
-  <img alt="PQShift" src="docs/assets/logo-dark.svg" width="420">
-</picture>
+<img alt="PQShift" src="docs/assets/logo-dark.svg" width="460">
 
 **Find every key that breaks on Q-Day. Prove you've fixed it.**
 
@@ -120,10 +117,7 @@ The full rule list is in [docs/RULES.md](docs/RULES.md).
 
 ## How it works
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/how-it-works-light.svg">
-  <img alt="How PQShift works. Discover: walk the repository, parse JavaScript, TypeScript and Python into syntax trees, read PEM files and manifests. Classify: resolve each call site to an algorithm, parameters and purpose, then look up quantum and classical status in the registry. Evaluate: apply policy packs as of a date. Plan: purpose-aware migration targets with steps, validation and rollback. Verify: rescan and compare with the baseline. Outputs: terminal report, CycloneDX CBOM, SARIF, Markdown plan, JSON, MCP." src="docs/assets/how-it-works-dark.svg" width="100%">
-</picture>
+<img alt="How PQShift works. 1 Discover: JavaScript, TypeScript, Python, PEM and manifests parsed into syntax trees; your code is never run. 2 Classify: algorithm, purpose, and separate quantum and classical status. 3 Evaluate: policy packs such as NIST IR 8547, OMB M-26-15, CNSA 2.0 or your own, as of a date. 4 Plan: broken today first, then key exchange, then signatures; unknown purpose gets questions, not a target. You, OpenFix or an agent change the code. 5 Verify: RSA to ML-DSA is verified; RSA to ECDSA is still vulnerable; a KEM where a signature was is inappropriate; new weak crypto elsewhere is a regression. Outputs: terminal, JSON, CycloneDX 1.7 CBOM, SARIF 2.1.0, Markdown plan, read-only MCP server." src="docs/assets/how-it-works-dark.svg" width="100%">
 
 1. **Discover.** Walk the repository (respecting `.gitignore`, skipping symlinks, binaries and oversized files), parse each supported file into a syntax tree, and collect call sites of known cryptographic APIs. Values are resolved through constants, aliases, object spreads and library defaults; what cannot be resolved is marked `unresolved`, not guessed.
 2. **Classify.** Each call becomes a finding with an algorithm, parameters, an operation and a **purpose** (authentication, key establishment, data encryption, integrity, key derivation, TLS, or unknown). The registry gives quantum status (vulnerable, hybrid, resistant, reduced, unknown) and classical status (broken, weak, acceptable, unknown) with a one-line reason each.
