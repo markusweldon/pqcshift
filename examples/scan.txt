@@ -1,0 +1,44 @@
+◆ PQShift 0.1.0  project  7 files · 0 ms · as of 2026-12-03
+
+  10 cryptographic usages   7 quantum-vulnerable  ·  2 broken / 1 weak today  ·  0 post-quantum  ·  0 unresolved
+
+FIX NOW: BROKEN OR WEAK TODAY (3)
+  PQS-148cbc43  ECDSA (P-384, SHA-1) · signatures / authentication  quantum-vulnerable  warning
+    certs/legacy-sha1.crt:1  -----BEGIN CERTIFICATE----- CN=legacy.invalid (ECDSA P-384)
+    → ECDSA with SHA-256 or stronger as an interim fix; ML-DSA (FIPS 204) as the post-quantum target
+  PQS-7ab1c434  MD5 · integrity  broken  warning
+    src/tokens.ts:14  createHash('md5')
+    → SHA-256; SHA-384
+  PQS-1cf0a742  SHA-1 · integrity  broken  note
+    tests/tokens.test.ts:3  createHash('sha1')  [test]
+    → SHA-256; SHA-384
+
+MIGRATE TO POST-QUANTUM (5)
+  PQS-afac44d3  RSA (2048-bit, PKCS1V15, SHA-256) · signatures / authentication  quantum-vulnerable  warning
+    certs/server.crt:1  -----BEGIN CERTIFICATE----- CN=pqshift-fixture.invalid (RSA-2048)
+    → ML-DSA-65 (FIPS 204); ML-DSA-87 where CNSA 2.0 applies
+  PQS-3c9ac02c  RSA (PKCS1V15, SHA-256) · signatures / authentication  quantum-vulnerable  warning
+    src/tokens.ts:7  jwt.sign({ sub }, privateKey, { algorithm: 'RS256', expiresIn: '15m' })
+    → ML-DSA-65 (FIPS 204); ML-DSA-87 where CNSA 2.0 applies
+  PQS-75b80ae3  RSA (PKCS1V15, SHA-256) · signatures / authentication  quantum-vulnerable  warning
+    src/tokens.ts:11  jwt.verify(token, publicKey, { algorithms: ['RS256'] })
+    → ML-DSA-65 (FIPS 204); ML-DSA-87 where CNSA 2.0 applies
+  PQS-66756f51  X25519 (Curve25519) · key establishment  quantum-vulnerable  warning
+    src/vault.py:7  x25519.X25519PrivateKey.generate()
+    → X25519MLKEM768 (hybrid) where the protocol supports it; ML-KEM-768 (FIPS 203), NIST's recommended default
+  PQS-a9d5a572  X25519 (Curve25519) · key establishment  quantum-vulnerable  warning
+    src/vault.py:8  private.exchange(peer_public)
+    → X25519MLKEM768 (hybrid) where the protocol supports it; ML-KEM-768 (FIPS 203), NIST's recommended default
+
+INVESTIGATE: DECIDED AT RUNTIME OR PURPOSE UNKNOWN (1)
+  PQS-00f25993  RSA (3072-bit) · unknown purpose  quantum-vulnerable  warning
+    src/tokens.ts:4  generateKeyPairSync('rsa', { modulusLength: 3072 })
+    ? RSA is quantum-vulnerable, but the source does not show whether it signs or establishes keys. No target is proposed until the purpose is known.
+
+✓ 1 usage appropriate today: AES-GCM
+
+Coverage  pem 2, manifest 2, typescript 2, python 1
+Not analyzed  go 1  (language not supported yet; not covered by this result)
+
+Policy pqshift-baseline, nist-ir-8547: 0 errors, 8 warnings, 1 note.
+Next: pqshift explain PQS-148cbc43 · pqshift plan -o PQC-PLAN.md · pqshift baseline create

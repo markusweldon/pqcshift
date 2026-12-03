@@ -1,0 +1,1163 @@
+{
+  "format": "pqshift/scan/v1",
+  "tool": {
+    "name": "pqshift",
+    "version": "0.1.0"
+  },
+  "target": "project",
+  "startedAt": "2026-12-03T12:00:00.000Z",
+  "durationMs": 0,
+  "asOf": "2026-12-03",
+  "policies": [
+    {
+      "id": "pqshift-baseline",
+      "version": "2026.12"
+    },
+    {
+      "id": "nist-ir-8547",
+      "version": "2026-10-final"
+    }
+  ],
+  "context": {},
+  "findings": [
+    {
+      "ruleId": "pem.certificate",
+      "ruleVersion": 1,
+      "location": {
+        "path": "certs/legacy-sha1.crt",
+        "line": 1,
+        "column": 1
+      },
+      "language": "pem",
+      "evidence": "pem-object",
+      "library": {
+        "name": "PEM",
+        "ecosystem": "builtin"
+      },
+      "api": "pem.certificate",
+      "snippet": "-----BEGIN CERTIFICATE----- CN=legacy.invalid (ECDSA P-384)",
+      "algorithmRaw": "ECDSA",
+      "algorithm": "ECDSA",
+      "params": {
+        "curve": "P-384",
+        "hash": "SHA-1"
+      },
+      "operation": "verify",
+      "purpose": "authentication",
+      "resolution": "resolved",
+      "confidence": "high",
+      "notes": [
+        "Certificate for legacy.invalid, valid until 2036-11-30 (self-signed).",
+        "Signed with ECDSA and SHA-1."
+      ],
+      "primitive": "signature",
+      "quantum": "vulnerable",
+      "classical": "weak",
+      "quantumReason": "Shor's algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).",
+      "classicalReason": "Signatures over SHA-1 are forgeable through hash collisions.",
+      "scope": "production",
+      "classicalSecurityBits": 192,
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [
+          "ECDSA with SHA-256 or stronger as an interim fix",
+          "ML-DSA (FIPS 204) as the post-quantum target"
+        ],
+        "preconditions": [],
+        "steps": [
+          "Switch the signature hash to SHA-256 or stronger; verifiers must accept the new hash before signers switch."
+        ],
+        "validation": [
+          "Tests covering every read and write path of the affected data.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [],
+        "rollback": [
+          "Keep the old algorithm for verification or decryption only, never for new data."
+        ],
+        "references": [
+          {
+            "title": "NIST SP 800-131A: Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+            "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [],
+        "expertReview": false,
+        "action": "replace-now",
+        "summary": "Weak today, independent of quantum computers: fix this first. Signatures over SHA-1 are forgeable through hash collisions. It is also quantum-vulnerable: fold the post-quantum migration into the same change where you can."
+      },
+      "fingerprint": "148cbc4356a1c58643ab8e90e8270b75",
+      "id": "PQS-148cbc43",
+      "policy": [
+        {
+          "pack": "pqshift-baseline",
+          "packVersion": "2026.12",
+          "rule": "BASE-WEAK",
+          "level": "warning",
+          "message": "Below current classical minimums."
+        },
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-QV-SIGNATURE",
+          "level": "warning",
+          "message": "Quantum-vulnerable signature: deprecated after 2030, disallowed after 2035 (IR 8547 Table 2).",
+          "deprecatedAfter": "2030-12-31",
+          "disallowedAfter": "2035-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "pem.certificate",
+      "ruleVersion": 1,
+      "location": {
+        "path": "certs/server.crt",
+        "line": 1,
+        "column": 1
+      },
+      "language": "pem",
+      "evidence": "pem-object",
+      "library": {
+        "name": "PEM",
+        "ecosystem": "builtin"
+      },
+      "api": "pem.certificate",
+      "snippet": "-----BEGIN CERTIFICATE----- CN=pqshift-fixture.invalid (RSA-2048)",
+      "algorithmRaw": "RSA",
+      "algorithm": "RSA",
+      "params": {
+        "keySize": 2048,
+        "hash": "SHA-256",
+        "padding": "pkcs1v15"
+      },
+      "operation": "verify",
+      "purpose": "authentication",
+      "resolution": "resolved",
+      "confidence": "high",
+      "notes": [
+        "Certificate for pqshift-fixture.invalid, valid until 2036-11-30 (self-signed).",
+        "Signed with RSA and SHA-256."
+      ],
+      "primitive": "signature",
+      "quantum": "vulnerable",
+      "classical": "acceptable",
+      "quantumReason": "Shor's algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).",
+      "classicalReason": "RSA-2048 gives about 112 bits of classical security.",
+      "scope": "production",
+      "classicalSecurityBits": 112,
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [
+          "ML-DSA-65 (FIPS 204)",
+          "ML-DSA-87 where CNSA 2.0 applies",
+          "SLH-DSA (FIPS 205) for long-lived roots and firmware signing",
+          "A composite or dual signature (classical + ML-DSA) during the transition"
+        ],
+        "preconditions": [
+          "Inventory every producer and consumer of these signatures; all verifiers must support the new algorithm before signers switch.",
+          "Your CA, certificate chain consumers and HSM/KMS must support ML-DSA certificates."
+        ],
+        "steps": [
+          "Introduce the new algorithm behind a signing abstraction, keyed by algorithm identifier, so verifiers can accept both during the transition.",
+          "Deploy verification support for ML-DSA to every consumer.",
+          "Switch signers to ML-DSA (or dual-sign), then rotate and publish the new public keys.",
+          "Remove acceptance of the classical algorithm once no consumer depends on it."
+        ],
+        "validation": [
+          "Sign/verify round-trip tests with known-answer vectors for the new algorithm.",
+          "Cross-implementation verification against every consumer.",
+          "Negative tests: tampered messages and signatures from retired keys must fail.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [
+          "Clients validating this chain must support the new signature algorithm; mixed chains need a transition plan."
+        ],
+        "rollback": [
+          "Keep verification of the classical algorithm enabled until all signers have switched; reverting a signer is then a configuration change."
+        ],
+        "references": [
+          {
+            "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.204",
+            "status": "final"
+          },
+          {
+            "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.205",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [
+          "How long must signatures made today stay verifiable (documents, firmware, audit logs)?"
+        ],
+        "expertReview": false,
+        "action": "migrate-pqc",
+        "summary": "Quantum-vulnerable certificate signature. Plan a PKI migration to ML-DSA (or SLH-DSA for long-lived roots)."
+      },
+      "fingerprint": "afac44d34c8f7c5a94af8389dfc25def",
+      "id": "PQS-afac44d3",
+      "policy": [
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-QV-SIGNATURE",
+          "level": "warning",
+          "message": "Quantum-vulnerable signature: deprecated after 2030, disallowed after 2035 (IR 8547 Table 2).",
+          "deprecatedAfter": "2030-12-31",
+          "disallowedAfter": "2035-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "js.node-crypto.keypair",
+      "ruleVersion": 1,
+      "location": {
+        "path": "src/tokens.ts",
+        "line": 4,
+        "column": 35,
+        "endLine": 4,
+        "endColumn": 86
+      },
+      "language": "typescript",
+      "evidence": "ast-call",
+      "snippet": "generateKeyPairSync('rsa', { modulusLength: 3072 })",
+      "api": "crypto.generateKeyPairSync",
+      "library": {
+        "name": "node:crypto",
+        "ecosystem": "builtin"
+      },
+      "algorithmRaw": "rsa",
+      "algorithm": "RSA",
+      "params": {
+        "keySize": 3072
+      },
+      "operation": "keygen",
+      "purpose": "unknown",
+      "resolution": "resolved",
+      "confidence": "high",
+      "notes": [
+        "An RSA key pair can sign or encrypt; the purpose is decided where the key is used."
+      ],
+      "primitive": "unknown",
+      "quantum": "vulnerable",
+      "classical": "acceptable",
+      "quantumReason": "Shor's algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).",
+      "classicalReason": "RSA-3072 gives about 128 bits of classical security.",
+      "scope": "production",
+      "classicalSecurityBits": 128,
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [],
+        "preconditions": [
+          "Trace where this key is used: signing/verification points to ML-DSA; encryption or key agreement points to ML-KEM."
+        ],
+        "steps": [],
+        "validation": [],
+        "interoperability": [],
+        "rollback": [],
+        "references": [
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          },
+          {
+            "title": "NIST NCCoE: Migration to Post-Quantum Cryptography",
+            "url": "https://www.nccoe.nist.gov/applied-cryptography/migration-to-pqc",
+            "status": "guidance"
+          }
+        ],
+        "openQuestions": [
+          "Does this key sign, verify, encrypt, or agree on keys?",
+          "Which systems hold or consume the public key?"
+        ],
+        "expertReview": false,
+        "action": "investigate",
+        "summary": "RSA is quantum-vulnerable, but the source does not show whether it signs or establishes keys. No target is proposed until the purpose is known."
+      },
+      "fingerprint": "00f2599356aa4a6c1123042012335491",
+      "id": "PQS-00f25993",
+      "policy": [
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-QV-UNKNOWN-PURPOSE",
+          "level": "warning",
+          "message": "Quantum-vulnerable key: whichever way it is used, IR 8547 deprecates it after 2030 and disallows it after 2035.",
+          "deprecatedAfter": "2030-12-31",
+          "disallowedAfter": "2035-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "js.jsonwebtoken.sign",
+      "ruleVersion": 1,
+      "location": {
+        "path": "src/tokens.ts",
+        "line": 7,
+        "column": 10,
+        "endLine": 7,
+        "endColumn": 81
+      },
+      "language": "typescript",
+      "evidence": "ast-call",
+      "snippet": "jwt.sign({ sub }, privateKey, { algorithm: 'RS256', expiresIn: '15m' })",
+      "api": "jsonwebtoken.sign",
+      "library": {
+        "name": "jsonwebtoken",
+        "ecosystem": "npm"
+      },
+      "algorithmRaw": "RS256",
+      "algorithm": "RSA",
+      "params": {
+        "hash": "SHA-256",
+        "padding": "pkcs1v15"
+      },
+      "operation": "sign",
+      "purpose": "authentication",
+      "resolution": "resolved",
+      "confidence": "high",
+      "notes": [],
+      "primitive": "signature",
+      "quantum": "vulnerable",
+      "classical": "unknown",
+      "quantumReason": "Shor's algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).",
+      "classicalReason": "RSA modulus size not resolved from the source.",
+      "scope": "production",
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [
+          "ML-DSA-65 (FIPS 204)",
+          "ML-DSA-87 where CNSA 2.0 applies",
+          "SLH-DSA (FIPS 205) for long-lived roots and firmware signing",
+          "A composite or dual signature (classical + ML-DSA) during the transition"
+        ],
+        "preconditions": [
+          "Inventory every producer and consumer of these signatures; all verifiers must support the new algorithm before signers switch.",
+          "ML-DSA for JOSE is an IETF draft (draft-ietf-cose-dilithium): confirm your JWT library, identity provider, API gateways and token consumers support it before switching."
+        ],
+        "steps": [
+          "Introduce the new algorithm behind a signing abstraction, keyed by algorithm identifier, so verifiers can accept both during the transition.",
+          "Deploy verification support for ML-DSA to every consumer.",
+          "Switch signers to ML-DSA (or dual-sign), then rotate and publish the new public keys.",
+          "Remove acceptance of the classical algorithm once no consumer depends on it."
+        ],
+        "validation": [
+          "Sign/verify round-trip tests with known-answer vectors for the new algorithm.",
+          "Cross-implementation verification against every consumer.",
+          "Negative tests: tampered messages and signatures from retired keys must fail.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [
+          "JWT consumers outside your control (partners, gateways, mobile apps) may pin RS256/ES256.",
+          "ML-DSA signatures are about 2.4 KB (ML-DSA-44) to 4.6 KB (ML-DSA-87): check header, cookie and URL size limits."
+        ],
+        "rollback": [
+          "Keep verification of the classical algorithm enabled until all signers have switched; reverting a signer is then a configuration change."
+        ],
+        "references": [
+          {
+            "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.204",
+            "status": "final"
+          },
+          {
+            "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.205",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          },
+          {
+            "title": "IETF draft-ietf-cose-dilithium: ML-DSA for JOSE and COSE",
+            "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-dilithium/",
+            "status": "draft"
+          }
+        ],
+        "openQuestions": [
+          "How long must signatures made today stay verifiable (documents, firmware, audit logs)?"
+        ],
+        "expertReview": false,
+        "action": "migrate-pqc",
+        "summary": "Quantum-vulnerable JWT signing. Plan a move to ML-DSA once your JOSE stack supports it; verify every token consumer first."
+      },
+      "fingerprint": "3c9ac02c8e52d3f71f79e0e4e559ab90",
+      "id": "PQS-3c9ac02c",
+      "policy": [
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-QV-SIGNATURE",
+          "level": "warning",
+          "message": "Quantum-vulnerable signature: deprecated after 2030, disallowed after 2035 (IR 8547 Table 2).",
+          "deprecatedAfter": "2030-12-31",
+          "disallowedAfter": "2035-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "js.jsonwebtoken.verify",
+      "ruleVersion": 1,
+      "location": {
+        "path": "src/tokens.ts",
+        "line": 11,
+        "column": 10,
+        "endLine": 11,
+        "endColumn": 65
+      },
+      "language": "typescript",
+      "evidence": "ast-call",
+      "snippet": "jwt.verify(token, publicKey, { algorithms: ['RS256'] })",
+      "api": "jsonwebtoken.verify",
+      "library": {
+        "name": "jsonwebtoken",
+        "ecosystem": "npm"
+      },
+      "algorithmRaw": "RS256",
+      "algorithm": "RSA",
+      "params": {
+        "hash": "SHA-256",
+        "padding": "pkcs1v15"
+      },
+      "operation": "verify",
+      "purpose": "authentication",
+      "resolution": "resolved",
+      "confidence": "high",
+      "notes": [],
+      "primitive": "signature",
+      "quantum": "vulnerable",
+      "classical": "unknown",
+      "quantumReason": "Shor's algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).",
+      "classicalReason": "RSA modulus size not resolved from the source.",
+      "scope": "production",
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [
+          "ML-DSA-65 (FIPS 204)",
+          "ML-DSA-87 where CNSA 2.0 applies",
+          "SLH-DSA (FIPS 205) for long-lived roots and firmware signing",
+          "A composite or dual signature (classical + ML-DSA) during the transition"
+        ],
+        "preconditions": [
+          "Inventory every producer and consumer of these signatures; all verifiers must support the new algorithm before signers switch.",
+          "ML-DSA for JOSE is an IETF draft (draft-ietf-cose-dilithium): confirm your JWT library, identity provider, API gateways and token consumers support it before switching."
+        ],
+        "steps": [
+          "Introduce the new algorithm behind a signing abstraction, keyed by algorithm identifier, so verifiers can accept both during the transition.",
+          "Deploy verification support for ML-DSA to every consumer.",
+          "Switch signers to ML-DSA (or dual-sign), then rotate and publish the new public keys.",
+          "Remove acceptance of the classical algorithm once no consumer depends on it."
+        ],
+        "validation": [
+          "Sign/verify round-trip tests with known-answer vectors for the new algorithm.",
+          "Cross-implementation verification against every consumer.",
+          "Negative tests: tampered messages and signatures from retired keys must fail.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [
+          "JWT consumers outside your control (partners, gateways, mobile apps) may pin RS256/ES256.",
+          "ML-DSA signatures are about 2.4 KB (ML-DSA-44) to 4.6 KB (ML-DSA-87): check header, cookie and URL size limits."
+        ],
+        "rollback": [
+          "Keep verification of the classical algorithm enabled until all signers have switched; reverting a signer is then a configuration change."
+        ],
+        "references": [
+          {
+            "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.204",
+            "status": "final"
+          },
+          {
+            "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.205",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          },
+          {
+            "title": "IETF draft-ietf-cose-dilithium: ML-DSA for JOSE and COSE",
+            "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-dilithium/",
+            "status": "draft"
+          }
+        ],
+        "openQuestions": [
+          "How long must signatures made today stay verifiable (documents, firmware, audit logs)?"
+        ],
+        "expertReview": false,
+        "action": "migrate-pqc",
+        "summary": "Quantum-vulnerable JWT signing. Plan a move to ML-DSA once your JOSE stack supports it; verify every token consumer first."
+      },
+      "fingerprint": "75b80ae347de1f4c5941a36df8e64a15",
+      "id": "PQS-75b80ae3",
+      "policy": [
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-QV-SIGNATURE",
+          "level": "warning",
+          "message": "Quantum-vulnerable signature: deprecated after 2030, disallowed after 2035 (IR 8547 Table 2).",
+          "deprecatedAfter": "2030-12-31",
+          "disallowedAfter": "2035-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "js.node-crypto.hash",
+      "ruleVersion": 1,
+      "location": {
+        "path": "src/tokens.ts",
+        "line": 14,
+        "column": 39,
+        "endLine": 14,
+        "endColumn": 56
+      },
+      "language": "typescript",
+      "evidence": "ast-call",
+      "snippet": "createHash('md5')",
+      "api": "crypto.createHash",
+      "library": {
+        "name": "node:crypto",
+        "ecosystem": "builtin"
+      },
+      "algorithmRaw": "md5",
+      "algorithm": "MD5",
+      "params": {},
+      "operation": "digest",
+      "purpose": "integrity",
+      "resolution": "resolved",
+      "confidence": "high",
+      "notes": [],
+      "primitive": "hash",
+      "quantum": "reduced",
+      "classical": "broken",
+      "quantumReason": "Hash; quantum attacks are not the issue.",
+      "classicalReason": "MD5 collisions are practical (RFC 6151); never use it for signatures, integrity against attackers or passwords.",
+      "scope": "production",
+      "migration": {
+        "targets": [
+          "SHA-256",
+          "SHA-384",
+          "SHA3-256"
+        ],
+        "preconditions": [],
+        "steps": [
+          "Replace the hash; if digests are stored or compared across systems, migrate stored values or keep dual verification for a window."
+        ],
+        "validation": [
+          "Tests covering every read and write path of the affected data.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [],
+        "rollback": [
+          "Keep the old algorithm for verification or decryption only, never for new data."
+        ],
+        "references": [
+          {
+            "title": "NIST SP 800-131A: Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+            "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [],
+        "expertReview": false,
+        "action": "replace-now",
+        "summary": "Broken today, independent of quantum computers: fix this first. MD5 collisions are practical (RFC 6151); never use it for signatures, integrity against attackers or passwords."
+      },
+      "fingerprint": "7ab1c43448bd95c3945c923d9ce29789",
+      "id": "PQS-7ab1c434",
+      "policy": [
+        {
+          "pack": "pqshift-baseline",
+          "packVersion": "2026.12",
+          "rule": "BASE-BROKEN-HASH",
+          "level": "warning",
+          "message": "Collisions are practical. If this is not a security use (checksum, cache key, ETag), mark it non-security or suppress it with a reason."
+        }
+      ]
+    },
+    {
+      "ruleId": "py.cryptography.edx-keygen",
+      "ruleVersion": 1,
+      "location": {
+        "path": "src/vault.py",
+        "line": 7,
+        "column": 15,
+        "endLine": 7,
+        "endColumn": 49
+      },
+      "language": "python",
+      "evidence": "ast-call",
+      "snippet": "x25519.X25519PrivateKey.generate()",
+      "api": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate",
+      "library": {
+        "name": "cryptography",
+        "ecosystem": "pypi"
+      },
+      "algorithmRaw": "X25519",
+      "algorithm": "X25519",
+      "params": {
+        "curve": "Curve25519"
+      },
+      "operation": "keygen",
+      "purpose": "key-establishment",
+      "resolution": "api-implied",
+      "confidence": "high",
+      "notes": [],
+      "primitive": "key-agree",
+      "quantum": "vulnerable",
+      "classical": "acceptable",
+      "quantumReason": "Shor's algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).",
+      "classicalReason": "X25519 gives about 128 bits of classical security.",
+      "scope": "production",
+      "classicalSecurityBits": 128,
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [
+          "X25519MLKEM768 (hybrid) where the protocol supports it",
+          "ML-KEM-768 (FIPS 203), NIST's recommended default",
+          "ML-KEM-1024 where CNSA 2.0 applies"
+        ],
+        "preconditions": [
+          "Both ends of the exchange must support the new KEM or hybrid group.",
+          "ML-KEM is a KEM, not a Diffie-Hellman drop-in: the API shape changes from agree(private, peerPublic) to encapsulate(peerPublic) / decapsulate(private, ciphertext)."
+        ],
+        "steps": [
+          "Prefer a protocol-level hybrid (TLS 1.3 X25519MLKEM768, or HPKE with an ML-KEM suite) over hand-built constructions.",
+          "If building a custom exchange, combine the classical and ML-KEM shared secrets with an approved combiner (NIST SP 800-56C / SP 800-227).",
+          "Roll out to responders first, then initiators."
+        ],
+        "validation": [
+          "Interop tests between every pair of peer implementations.",
+          "Confirm the negotiated group or KEM in logs or telemetry, not just configuration.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [
+          "ML-KEM-768 public keys are 1,184 bytes and ciphertexts 1,088 bytes: check message size limits and MTU-sensitive paths."
+        ],
+        "rollback": [
+          "A hybrid exchange can fall back to classical-only by configuration while peers are upgraded."
+        ],
+        "references": [
+          {
+            "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.203",
+            "status": "final"
+          },
+          {
+            "title": "NIST SP 800-227: Recommendations for Key-Encapsulation Mechanisms",
+            "url": "https://csrc.nist.gov/pubs/sp/800/227/final",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [
+          "How long must data protected by this exchange stay confidential?"
+        ],
+        "expertReview": false,
+        "action": "migrate-pqc",
+        "summary": "Quantum-vulnerable key establishment: traffic recorded today can be decrypted later (\"harvest now, decrypt later\"). Plan a move to ML-KEM, hybrid with X25519 during the transition."
+      },
+      "fingerprint": "66756f51a6ee49166d7e9023f8de08c2",
+      "id": "PQS-66756f51",
+      "policy": [
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-QV-KEY-ESTABLISHMENT",
+          "level": "warning",
+          "message": "Quantum-vulnerable key establishment: deprecated after 2030, disallowed after 2035 (IR 8547 Table 4). Application guidance may require earlier migration because of harvest-now-decrypt-later risk.",
+          "deprecatedAfter": "2030-12-31",
+          "disallowedAfter": "2035-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "py.cryptography.edx-use",
+      "ruleVersion": 1,
+      "location": {
+        "path": "src/vault.py",
+        "line": 8,
+        "column": 12,
+        "endLine": 8,
+        "endColumn": 41
+      },
+      "language": "python",
+      "evidence": "ast-call",
+      "snippet": "private.exchange(peer_public)",
+      "api": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate().exchange",
+      "library": {
+        "name": "cryptography",
+        "ecosystem": "pypi"
+      },
+      "algorithmRaw": "X25519",
+      "algorithm": "X25519",
+      "params": {
+        "curve": "Curve25519"
+      },
+      "operation": "key-agree",
+      "purpose": "key-establishment",
+      "resolution": "api-implied",
+      "confidence": "high",
+      "notes": [],
+      "primitive": "key-agree",
+      "quantum": "vulnerable",
+      "classical": "acceptable",
+      "quantumReason": "Shor's algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).",
+      "classicalReason": "X25519 gives about 128 bits of classical security.",
+      "scope": "production",
+      "classicalSecurityBits": 128,
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [
+          "X25519MLKEM768 (hybrid) where the protocol supports it",
+          "ML-KEM-768 (FIPS 203), NIST's recommended default",
+          "ML-KEM-1024 where CNSA 2.0 applies"
+        ],
+        "preconditions": [
+          "Both ends of the exchange must support the new KEM or hybrid group.",
+          "ML-KEM is a KEM, not a Diffie-Hellman drop-in: the API shape changes from agree(private, peerPublic) to encapsulate(peerPublic) / decapsulate(private, ciphertext)."
+        ],
+        "steps": [
+          "Prefer a protocol-level hybrid (TLS 1.3 X25519MLKEM768, or HPKE with an ML-KEM suite) over hand-built constructions.",
+          "If building a custom exchange, combine the classical and ML-KEM shared secrets with an approved combiner (NIST SP 800-56C / SP 800-227).",
+          "Roll out to responders first, then initiators."
+        ],
+        "validation": [
+          "Interop tests between every pair of peer implementations.",
+          "Confirm the negotiated group or KEM in logs or telemetry, not just configuration.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [
+          "ML-KEM-768 public keys are 1,184 bytes and ciphertexts 1,088 bytes: check message size limits and MTU-sensitive paths."
+        ],
+        "rollback": [
+          "A hybrid exchange can fall back to classical-only by configuration while peers are upgraded."
+        ],
+        "references": [
+          {
+            "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.203",
+            "status": "final"
+          },
+          {
+            "title": "NIST SP 800-227: Recommendations for Key-Encapsulation Mechanisms",
+            "url": "https://csrc.nist.gov/pubs/sp/800/227/final",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [
+          "How long must data protected by this exchange stay confidential?"
+        ],
+        "expertReview": false,
+        "action": "migrate-pqc",
+        "summary": "Quantum-vulnerable key establishment: traffic recorded today can be decrypted later (\"harvest now, decrypt later\"). Plan a move to ML-KEM, hybrid with X25519 during the transition."
+      },
+      "fingerprint": "a9d5a572c123ff1a426d7695bc993831",
+      "id": "PQS-a9d5a572",
+      "policy": [
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-QV-KEY-ESTABLISHMENT",
+          "level": "warning",
+          "message": "Quantum-vulnerable key establishment: deprecated after 2030, disallowed after 2035 (IR 8547 Table 4). Application guidance may require earlier migration because of harvest-now-decrypt-later risk.",
+          "deprecatedAfter": "2030-12-31",
+          "disallowedAfter": "2035-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "py.cryptography.aead",
+      "ruleVersion": 1,
+      "location": {
+        "path": "src/vault.py",
+        "line": 13,
+        "column": 20,
+        "endLine": 13,
+        "endColumn": 31
+      },
+      "language": "python",
+      "evidence": "ast-call",
+      "snippet": "AESGCM(key)",
+      "api": "cryptography.hazmat.primitives.ciphers.aead.AESGCM",
+      "library": {
+        "name": "cryptography",
+        "ecosystem": "pypi"
+      },
+      "algorithmRaw": "AESGCM",
+      "algorithm": "AES",
+      "params": {
+        "mode": "gcm"
+      },
+      "operation": "encrypt",
+      "purpose": "data-encryption",
+      "resolution": "api-implied",
+      "confidence": "high",
+      "notes": [
+        "AES key size follows the key bytes passed in."
+      ],
+      "primitive": "ae",
+      "quantum": "reduced",
+      "classical": "unknown",
+      "quantumReason": "Grover gives at most a quadratic key-search speedup; AES-128 meets PQC category 1, AES-256 category 5 (IR 8547 Table 6).",
+      "classicalReason": "AES key size not resolved from the source.",
+      "scope": "production",
+      "migration": {
+        "targets": [],
+        "preconditions": [],
+        "steps": [],
+        "validation": [],
+        "interoperability": [],
+        "rollback": [],
+        "references": [
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [],
+        "expertReview": false,
+        "action": "retain",
+        "summary": "Symmetric or hash primitive: quantum attacks give at most a quadratic speedup, and the parameters are adequate."
+      },
+      "fingerprint": "ba8156f184a8cf1c15f34bab62ceff08",
+      "id": "PQS-ba8156f1",
+      "policy": []
+    },
+    {
+      "ruleId": "js.node-crypto.hash",
+      "ruleVersion": 1,
+      "location": {
+        "path": "tests/tokens.test.ts",
+        "line": 3,
+        "column": 20,
+        "endLine": 3,
+        "endColumn": 38
+      },
+      "language": "typescript",
+      "evidence": "ast-call",
+      "snippet": "createHash('sha1')",
+      "api": "crypto.createHash",
+      "library": {
+        "name": "node:crypto",
+        "ecosystem": "builtin"
+      },
+      "algorithmRaw": "sha1",
+      "algorithm": "SHA-1",
+      "params": {},
+      "operation": "digest",
+      "purpose": "integrity",
+      "resolution": "resolved",
+      "confidence": "high",
+      "notes": [
+        "Inside a test block."
+      ],
+      "primitive": "hash",
+      "quantum": "reduced",
+      "classical": "broken",
+      "quantumReason": "Hash; quantum attacks are not the issue.",
+      "classicalReason": "SHA-1 chosen-prefix collisions are practical; NIST deprecates it for all uses and disallows it in FIPS modules after 2030 (IR 8547 Table 8 note 4).",
+      "scope": "test",
+      "classicalSecurityBits": 63,
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [
+          "SHA-256",
+          "SHA-384",
+          "SHA3-256"
+        ],
+        "preconditions": [],
+        "steps": [
+          "Replace the hash; if digests are stored or compared across systems, migrate stored values or keep dual verification for a window."
+        ],
+        "validation": [
+          "Tests covering every read and write path of the affected data.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [],
+        "rollback": [
+          "Keep the old algorithm for verification or decryption only, never for new data."
+        ],
+        "references": [
+          {
+            "title": "NIST SP 800-131A: Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+            "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [],
+        "expertReview": false,
+        "action": "replace-now",
+        "summary": "Broken today, independent of quantum computers: fix this first. SHA-1 chosen-prefix collisions are practical; NIST deprecates it for all uses and disallows it in FIPS modules after 2030 (IR 8547 Table 8 note 4)."
+      },
+      "fingerprint": "1cf0a7424c87416b94875a44d6873ddf",
+      "id": "PQS-1cf0a742",
+      "policy": [
+        {
+          "pack": "pqshift-baseline",
+          "packVersion": "2026.12",
+          "rule": "BASE-BROKEN-HASH",
+          "level": "note",
+          "message": "Collisions are practical. If this is not a security use (checksum, cache key, ETag), mark it non-security or suppress it with a reason."
+        },
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-SHA1",
+          "level": "note",
+          "message": "SHA-1 is deprecated for all uses and disallowed in FIPS-validated modules after 2030 (IR 8547 Table 8 note 4).",
+          "disallowedAfter": "2030-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    }
+  ],
+  "libraries": [
+    {
+      "library": {
+        "name": "jsonwebtoken",
+        "ecosystem": "npm",
+        "version": "^9.0.2"
+      },
+      "manifest": "package.json",
+      "provides": [
+        "JWS: HS*, RS*, PS*, ES*"
+      ],
+      "quantum": "vulnerable",
+      "note": "Asymmetric JWT algorithms are quantum-vulnerable; no ML-DSA support."
+    },
+    {
+      "library": {
+        "name": "node-forge",
+        "ecosystem": "npm",
+        "version": "1.3.1"
+      },
+      "manifest": "package.json",
+      "provides": [
+        "RSA",
+        "X.509",
+        "AES",
+        "DES",
+        "MD5",
+        "SHA-1",
+        "TLS (pure JS)"
+      ],
+      "quantum": "vulnerable",
+      "note": "Pure-JS RSA and X.509; no post-quantum algorithms."
+    },
+    {
+      "library": {
+        "name": "cryptography",
+        "ecosystem": "pypi",
+        "version": "==44.0.0"
+      },
+      "manifest": "requirements.txt",
+      "provides": [
+        "RSA",
+        "ECDSA",
+        "ECDH",
+        "EdDSA",
+        "X25519",
+        "AES",
+        "ChaCha20-Poly1305",
+        "X.509",
+        "HKDF",
+        "PBKDF2"
+      ],
+      "quantum": "unknown",
+      "note": "Check the installed version for post-quantum algorithm support."
+    },
+    {
+      "library": {
+        "name": "pyjwt",
+        "ecosystem": "pypi",
+        "version": ">=2.8"
+      },
+      "manifest": "requirements.txt",
+      "provides": [
+        "JWS: HS*, RS*, PS*, ES*, EdDSA"
+      ],
+      "quantum": "vulnerable",
+      "note": "Asymmetric JWT algorithms are quantum-vulnerable."
+    }
+  ],
+  "coverage": {
+    "filesScanned": 7,
+    "filesByLanguage": {
+      "pem": 2,
+      "manifest": 2,
+      "typescript": 2,
+      "python": 1
+    },
+    "unsupported": {
+      "go": 1
+    },
+    "skipped": [],
+    "parseErrors": [],
+    "detectors": [
+      {
+        "id": "javascript-typescript",
+        "version": 1,
+        "libraries": [
+          "node:crypto",
+          "Web Crypto API",
+          "node:tls",
+          "jsonwebtoken",
+          "jose",
+          "node-forge",
+          "crypto-js",
+          "tweetnacl",
+          "@noble/curves",
+          "@noble/post-quantum"
+        ]
+      },
+      {
+        "id": "python",
+        "version": 1,
+        "libraries": [
+          "hashlib",
+          "hmac",
+          "cryptography",
+          "pycryptodome",
+          "PyJWT",
+          "python-jose",
+          "liboqs-python",
+          "ssl"
+        ]
+      },
+      {
+        "id": "pem",
+        "version": 1,
+        "libraries": [
+          "X.509 certificates",
+          "PEM public and private keys (type and size only)"
+        ]
+      }
+    ],
+    "limitations": [
+      "Static analysis only: cryptography chosen at runtime (configuration, environment variables, keys loaded from files or KMS) is reported as unresolved, not guessed.",
+      "Constants are followed within a file, through a bounded number of steps; values imported from other modules are not resolved.",
+      "Python: a name assigned more than once in a scope is treated as unknown; class-level names are visible to methods (a simplification).",
+      "JavaScript/TypeScript: dynamic property access, `eval`, and crypto reached through untyped wrappers are not followed.",
+      "Dependencies are inventoried from manifests; code inside dependencies (node_modules, site-packages) is not scanned.",
+      "TLS key exchange negotiated by the runtime cannot be determined from source; a network probe is planned.",
+      "Binaries, containers, cloud KMS and HSM configuration are not scanned yet."
+    ]
+  },
+  "summary": {
+    "total": 10,
+    "byQuantum": {
+      "vulnerable": 7,
+      "resistant": 0,
+      "reduced": 3,
+      "hybrid": 0,
+      "unknown": 0
+    },
+    "byClassical": {
+      "broken": 2,
+      "weak": 1,
+      "acceptable": 4,
+      "unknown": 3
+    },
+    "byAction": {
+      "replace-now": 3,
+      "migrate-pqc": 5,
+      "enable-hybrid": 0,
+      "strengthen": 0,
+      "retain": 1,
+      "investigate": 1,
+      "none": 0
+    },
+    "byPolicyLevel": {
+      "error": 0,
+      "warning": 8,
+      "note": 1,
+      "pass": 1
+    },
+    "suppressed": 0,
+    "byAlgorithm": {
+      "ECDSA": 1,
+      "RSA": 4,
+      "MD5": 1,
+      "X25519": 2,
+      "AES": 1,
+      "SHA-1": 1
+    }
+  }
+}

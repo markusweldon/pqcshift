@@ -1,0 +1,611 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "PQShift",
+          "semanticVersion": "0.1.0",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/markusweldon/pqshift",
+          "rules": [
+            {
+              "id": "pqshift/broken-crypto",
+              "name": "BrokenCryptography",
+              "shortDescription": {
+                "text": "Cryptography broken today"
+              },
+              "fullDescription": {
+                "text": "The algorithm or mode has practical classical attacks (for example MD5, SHA-1 collisions, DES, RC4, ECB). Fix it regardless of quantum timelines."
+              },
+              "helpUri": "https://github.com/markusweldon/pqshift/blob/main/docs/RULES.md#broken-crypto",
+              "help": {
+                "text": "The algorithm or mode has practical classical attacks (for example MD5, SHA-1 collisions, DES, RC4, ECB). Fix it regardless of quantum timelines.",
+                "markdown": "The algorithm or mode has practical classical attacks (for example MD5, SHA-1 collisions, DES, RC4, ECB). Fix it regardless of quantum timelines.\n\nRun `pqshift explain <id>` for the evidence and migration plan of a specific finding."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography"
+                ]
+              }
+            },
+            {
+              "id": "pqshift/quantum-vulnerable-key-establishment",
+              "name": "QuantumVulnerableKeyEstablishment",
+              "shortDescription": {
+                "text": "Quantum-vulnerable key establishment or encryption"
+              },
+              "fullDescription": {
+                "text": "RSA, DH, ECDH or X25519 key establishment is broken by Shor's algorithm, and recorded traffic can be decrypted later. Plan a move to ML-KEM (FIPS 203), hybrid during the transition."
+              },
+              "helpUri": "https://github.com/markusweldon/pqshift/blob/main/docs/RULES.md#quantum-vulnerable-key-establishment",
+              "help": {
+                "text": "RSA, DH, ECDH or X25519 key establishment is broken by Shor's algorithm, and recorded traffic can be decrypted later. Plan a move to ML-KEM (FIPS 203), hybrid during the transition.",
+                "markdown": "RSA, DH, ECDH or X25519 key establishment is broken by Shor's algorithm, and recorded traffic can be decrypted later. Plan a move to ML-KEM (FIPS 203), hybrid during the transition.\n\nRun `pqshift explain <id>` for the evidence and migration plan of a specific finding."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography"
+                ]
+              }
+            },
+            {
+              "id": "pqshift/quantum-vulnerable-signature",
+              "name": "QuantumVulnerableSignature",
+              "shortDescription": {
+                "text": "Quantum-vulnerable digital signature"
+              },
+              "fullDescription": {
+                "text": "RSA, ECDSA, EdDSA or DSA signatures are broken by Shor's algorithm. NIST IR 8547 deprecates them after 2030 and disallows them after 2035. Plan a move to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205)."
+              },
+              "helpUri": "https://github.com/markusweldon/pqshift/blob/main/docs/RULES.md#quantum-vulnerable-signature",
+              "help": {
+                "text": "RSA, ECDSA, EdDSA or DSA signatures are broken by Shor's algorithm. NIST IR 8547 deprecates them after 2030 and disallows them after 2035. Plan a move to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205).",
+                "markdown": "RSA, ECDSA, EdDSA or DSA signatures are broken by Shor's algorithm. NIST IR 8547 deprecates them after 2030 and disallows them after 2035. Plan a move to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205).\n\nRun `pqshift explain <id>` for the evidence and migration plan of a specific finding."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography"
+                ]
+              }
+            },
+            {
+              "id": "pqshift/quantum-vulnerable-unknown-purpose",
+              "name": "QuantumVulnerableKeyUnknownPurpose",
+              "shortDescription": {
+                "text": "Quantum-vulnerable key of unknown purpose"
+              },
+              "fullDescription": {
+                "text": "A quantum-vulnerable key is created or loaded but the source does not show whether it signs or establishes keys. Establish the purpose before choosing ML-DSA or ML-KEM."
+              },
+              "helpUri": "https://github.com/markusweldon/pqshift/blob/main/docs/RULES.md#quantum-vulnerable-unknown-purpose",
+              "help": {
+                "text": "A quantum-vulnerable key is created or loaded but the source does not show whether it signs or establishes keys. Establish the purpose before choosing ML-DSA or ML-KEM.",
+                "markdown": "A quantum-vulnerable key is created or loaded but the source does not show whether it signs or establishes keys. Establish the purpose before choosing ML-DSA or ML-KEM.\n\nRun `pqshift explain <id>` for the evidence and migration plan of a specific finding."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography"
+                ]
+              }
+            },
+            {
+              "id": "pqshift/weak-crypto",
+              "name": "WeakCryptography",
+              "shortDescription": {
+                "text": "Cryptography below current minimums"
+              },
+              "fullDescription": {
+                "text": "Key size, padding, protocol version or parameters fall below current classical minimums."
+              },
+              "helpUri": "https://github.com/markusweldon/pqshift/blob/main/docs/RULES.md#weak-crypto",
+              "help": {
+                "text": "Key size, padding, protocol version or parameters fall below current classical minimums.",
+                "markdown": "Key size, padding, protocol version or parameters fall below current classical minimums.\n\nRun `pqshift explain <id>` for the evidence and migration plan of a specific finding."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "pqshift/project/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-12-03T12:00:00.000Z"
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "pqshift/weak-crypto",
+          "level": "warning",
+          "message": {
+            "text": "ECDSA (P-384, SHA-1) for signatures / authentication: Weak today, independent of quantum computers: fix this first. Signatures over SHA-1 are forgeable through hash collisions. It is also quantum-vulnerable: fold the post-quantum migration into the same change where you can."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "certs/legacy-sha1.crt",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "-----BEGIN CERTIFICATE----- CN=legacy.invalid (ECDSA P-384)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "148cbc4356a1c58643ab8e90e8270b75"
+          },
+          "properties": {
+            "pqshift/id": "PQS-148cbc43",
+            "pqshift/detection-rule": "pem.certificate@1",
+            "pqshift/algorithm": "ECDSA",
+            "pqshift/purpose": "authentication",
+            "pqshift/quantum": "vulnerable",
+            "pqshift/classical": "weak",
+            "pqshift/action": "replace-now",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "pqshift-baseline:BASE-WEAK:warning",
+              "nist-ir-8547:IR8547-QV-SIGNATURE:warning:disallowed-after-2035-12-31"
+            ],
+            "pqshift/targets": [
+              "ECDSA with SHA-256 or stronger as an interim fix",
+              "ML-DSA (FIPS 204) as the post-quantum target"
+            ],
+            "tags": [
+              "security",
+              "cryptography",
+              "post-quantum"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/quantum-vulnerable-signature",
+          "level": "warning",
+          "message": {
+            "text": "RSA (2048-bit, PKCS1V15, SHA-256) for signatures / authentication: Quantum-vulnerable certificate signature. Plan a PKI migration to ML-DSA (or SLH-DSA for long-lived roots)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "certs/server.crt",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "-----BEGIN CERTIFICATE----- CN=pqshift-fixture.invalid (RSA-2048)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "afac44d34c8f7c5a94af8389dfc25def"
+          },
+          "properties": {
+            "pqshift/id": "PQS-afac44d3",
+            "pqshift/detection-rule": "pem.certificate@1",
+            "pqshift/algorithm": "RSA",
+            "pqshift/purpose": "authentication",
+            "pqshift/quantum": "vulnerable",
+            "pqshift/classical": "acceptable",
+            "pqshift/action": "migrate-pqc",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "nist-ir-8547:IR8547-QV-SIGNATURE:warning:disallowed-after-2035-12-31"
+            ],
+            "pqshift/targets": [
+              "ML-DSA-65 (FIPS 204)",
+              "ML-DSA-87 where CNSA 2.0 applies",
+              "SLH-DSA (FIPS 205) for long-lived roots and firmware signing",
+              "A composite or dual signature (classical + ML-DSA) during the transition"
+            ],
+            "tags": [
+              "security",
+              "cryptography",
+              "post-quantum"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/quantum-vulnerable-unknown-purpose",
+          "level": "warning",
+          "message": {
+            "text": "RSA (3072-bit) for unknown purpose: RSA is quantum-vulnerable, but the source does not show whether it signs or establishes keys. No target is proposed until the purpose is known."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/tokens.ts",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 35,
+                  "endLine": 4,
+                  "endColumn": 86,
+                  "snippet": {
+                    "text": "generateKeyPairSync('rsa', { modulusLength: 3072 })"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "00f2599356aa4a6c1123042012335491"
+          },
+          "properties": {
+            "pqshift/id": "PQS-00f25993",
+            "pqshift/detection-rule": "js.node-crypto.keypair@1",
+            "pqshift/algorithm": "RSA",
+            "pqshift/purpose": "unknown",
+            "pqshift/quantum": "vulnerable",
+            "pqshift/classical": "acceptable",
+            "pqshift/action": "investigate",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "nist-ir-8547:IR8547-QV-UNKNOWN-PURPOSE:warning:disallowed-after-2035-12-31"
+            ],
+            "tags": [
+              "security",
+              "cryptography",
+              "post-quantum"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/quantum-vulnerable-signature",
+          "level": "warning",
+          "message": {
+            "text": "RSA (PKCS1V15, SHA-256) for signatures / authentication: Quantum-vulnerable JWT signing. Plan a move to ML-DSA once your JOSE stack supports it; verify every token consumer first."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/tokens.ts",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 10,
+                  "endLine": 7,
+                  "endColumn": 81,
+                  "snippet": {
+                    "text": "jwt.sign({ sub }, privateKey, { algorithm: 'RS256', expiresIn: '15m' })"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "3c9ac02c8e52d3f71f79e0e4e559ab90"
+          },
+          "properties": {
+            "pqshift/id": "PQS-3c9ac02c",
+            "pqshift/detection-rule": "js.jsonwebtoken.sign@1",
+            "pqshift/algorithm": "RSA",
+            "pqshift/purpose": "authentication",
+            "pqshift/quantum": "vulnerable",
+            "pqshift/classical": "unknown",
+            "pqshift/action": "migrate-pqc",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "nist-ir-8547:IR8547-QV-SIGNATURE:warning:disallowed-after-2035-12-31"
+            ],
+            "pqshift/targets": [
+              "ML-DSA-65 (FIPS 204)",
+              "ML-DSA-87 where CNSA 2.0 applies",
+              "SLH-DSA (FIPS 205) for long-lived roots and firmware signing",
+              "A composite or dual signature (classical + ML-DSA) during the transition"
+            ],
+            "tags": [
+              "security",
+              "cryptography",
+              "post-quantum"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/quantum-vulnerable-signature",
+          "level": "warning",
+          "message": {
+            "text": "RSA (PKCS1V15, SHA-256) for signatures / authentication: Quantum-vulnerable JWT signing. Plan a move to ML-DSA once your JOSE stack supports it; verify every token consumer first."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/tokens.ts",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 11,
+                  "startColumn": 10,
+                  "endLine": 11,
+                  "endColumn": 65,
+                  "snippet": {
+                    "text": "jwt.verify(token, publicKey, { algorithms: ['RS256'] })"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "75b80ae347de1f4c5941a36df8e64a15"
+          },
+          "properties": {
+            "pqshift/id": "PQS-75b80ae3",
+            "pqshift/detection-rule": "js.jsonwebtoken.verify@1",
+            "pqshift/algorithm": "RSA",
+            "pqshift/purpose": "authentication",
+            "pqshift/quantum": "vulnerable",
+            "pqshift/classical": "unknown",
+            "pqshift/action": "migrate-pqc",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "nist-ir-8547:IR8547-QV-SIGNATURE:warning:disallowed-after-2035-12-31"
+            ],
+            "pqshift/targets": [
+              "ML-DSA-65 (FIPS 204)",
+              "ML-DSA-87 where CNSA 2.0 applies",
+              "SLH-DSA (FIPS 205) for long-lived roots and firmware signing",
+              "A composite or dual signature (classical + ML-DSA) during the transition"
+            ],
+            "tags": [
+              "security",
+              "cryptography",
+              "post-quantum"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/broken-crypto",
+          "level": "warning",
+          "message": {
+            "text": "MD5 for integrity: Broken today, independent of quantum computers: fix this first. MD5 collisions are practical (RFC 6151); never use it for signatures, integrity against attackers or passwords."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/tokens.ts",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 39,
+                  "endLine": 14,
+                  "endColumn": 56,
+                  "snippet": {
+                    "text": "createHash('md5')"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "7ab1c43448bd95c3945c923d9ce29789"
+          },
+          "properties": {
+            "pqshift/id": "PQS-7ab1c434",
+            "pqshift/detection-rule": "js.node-crypto.hash@1",
+            "pqshift/algorithm": "MD5",
+            "pqshift/purpose": "integrity",
+            "pqshift/quantum": "reduced",
+            "pqshift/classical": "broken",
+            "pqshift/action": "replace-now",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "pqshift-baseline:BASE-BROKEN-HASH:warning"
+            ],
+            "pqshift/targets": [
+              "SHA-256",
+              "SHA-384",
+              "SHA3-256"
+            ],
+            "tags": [
+              "security",
+              "cryptography"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/quantum-vulnerable-key-establishment",
+          "level": "warning",
+          "message": {
+            "text": "X25519 (Curve25519) for key establishment: Quantum-vulnerable key establishment: traffic recorded today can be decrypted later (\"harvest now, decrypt later\"). Plan a move to ML-KEM, hybrid with X25519 during the transition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/vault.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 15,
+                  "endLine": 7,
+                  "endColumn": 49,
+                  "snippet": {
+                    "text": "x25519.X25519PrivateKey.generate()"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "66756f51a6ee49166d7e9023f8de08c2"
+          },
+          "properties": {
+            "pqshift/id": "PQS-66756f51",
+            "pqshift/detection-rule": "py.cryptography.edx-keygen@1",
+            "pqshift/algorithm": "X25519",
+            "pqshift/purpose": "key-establishment",
+            "pqshift/quantum": "vulnerable",
+            "pqshift/classical": "acceptable",
+            "pqshift/action": "migrate-pqc",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "nist-ir-8547:IR8547-QV-KEY-ESTABLISHMENT:warning:disallowed-after-2035-12-31"
+            ],
+            "pqshift/targets": [
+              "X25519MLKEM768 (hybrid) where the protocol supports it",
+              "ML-KEM-768 (FIPS 203), NIST's recommended default",
+              "ML-KEM-1024 where CNSA 2.0 applies"
+            ],
+            "tags": [
+              "security",
+              "cryptography",
+              "post-quantum"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/quantum-vulnerable-key-establishment",
+          "level": "warning",
+          "message": {
+            "text": "X25519 (Curve25519) for key establishment: Quantum-vulnerable key establishment: traffic recorded today can be decrypted later (\"harvest now, decrypt later\"). Plan a move to ML-KEM, hybrid with X25519 during the transition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/vault.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 12,
+                  "endLine": 8,
+                  "endColumn": 41,
+                  "snippet": {
+                    "text": "private.exchange(peer_public)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "a9d5a572c123ff1a426d7695bc993831"
+          },
+          "properties": {
+            "pqshift/id": "PQS-a9d5a572",
+            "pqshift/detection-rule": "py.cryptography.edx-use@1",
+            "pqshift/algorithm": "X25519",
+            "pqshift/purpose": "key-establishment",
+            "pqshift/quantum": "vulnerable",
+            "pqshift/classical": "acceptable",
+            "pqshift/action": "migrate-pqc",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "nist-ir-8547:IR8547-QV-KEY-ESTABLISHMENT:warning:disallowed-after-2035-12-31"
+            ],
+            "pqshift/targets": [
+              "X25519MLKEM768 (hybrid) where the protocol supports it",
+              "ML-KEM-768 (FIPS 203), NIST's recommended default",
+              "ML-KEM-1024 where CNSA 2.0 applies"
+            ],
+            "tags": [
+              "security",
+              "cryptography",
+              "post-quantum"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/broken-crypto",
+          "level": "note",
+          "message": {
+            "text": "SHA-1 for integrity: Broken today, independent of quantum computers: fix this first. SHA-1 chosen-prefix collisions are practical; NIST deprecates it for all uses and disallows it in FIPS modules after 2030 (IR 8547 Table 8 note 4)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/tokens.test.ts",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 3,
+                  "startColumn": 20,
+                  "endLine": 3,
+                  "endColumn": 38,
+                  "snippet": {
+                    "text": "createHash('sha1')"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "1cf0a7424c87416b94875a44d6873ddf"
+          },
+          "properties": {
+            "pqshift/id": "PQS-1cf0a742",
+            "pqshift/detection-rule": "js.node-crypto.hash@1",
+            "pqshift/algorithm": "SHA-1",
+            "pqshift/purpose": "integrity",
+            "pqshift/quantum": "reduced",
+            "pqshift/classical": "broken",
+            "pqshift/action": "replace-now",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "test",
+            "pqshift/policy": [
+              "pqshift-baseline:BASE-BROKEN-HASH:note",
+              "nist-ir-8547:IR8547-SHA1:note:disallowed-after-2030-12-31"
+            ],
+            "pqshift/targets": [
+              "SHA-256",
+              "SHA-384",
+              "SHA3-256"
+            ],
+            "tags": [
+              "security",
+              "cryptography"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "pqshift/as-of": "2026-12-03",
+        "pqshift/policies": [
+          "pqshift-baseline@2026.12",
+          "nist-ir-8547@2026-10-final"
+        ]
+      }
+    }
+  ]
+}

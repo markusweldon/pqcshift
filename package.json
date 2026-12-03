@@ -1,0 +1,71 @@
+{
+  "name": "pqshift",
+  "version": "0.1.0",
+  "description": "Find every key that breaks on Q-Day, and prove you've fixed it. Local-first cryptographic discovery, post-quantum migration planning and migration verification, with CycloneDX CBOM, SARIF and an MCP server.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "pqshift": "dist/pqshift.mjs"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markusweldon/pqshift.git"
+  },
+  "homepage": "https://github.com/markusweldon/pqshift#readme",
+  "bugs": "https://github.com/markusweldon/pqshift/issues",
+  "keywords": [
+    "post-quantum",
+    "pqc",
+    "cryptography",
+    "crypto-agility",
+    "cbom",
+    "cyclonedx",
+    "sarif",
+    "ml-kem",
+    "ml-dsa",
+    "quantum",
+    "security",
+    "mcp",
+    "mcp-server",
+    "static-analysis"
+  ],
+  "scripts": {
+    "pqshift": "tsx src/cli/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "vite build",
+    "bench": "tsx benchmarks/run.ts",
+    "examples": "tsx scripts/examples.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@babel/parser": "8.1.5",
+    "@babel/types": "8.1.5",
+    "@lezer/common": "1.5.7",
+    "@lezer/python": "1.1.20",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@types/node": "22.19.0",
+    "ajv": "8.20.0",
+    "ajv-draft-04": "1.0.0",
+    "ajv-formats": "3.0.1",
+    "commander": "15.1.0",
+    "ignore": "7.0.17",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,116 @@
+/**
+ * Annotated fixtures: every line that must produce a finding says so in a trailing comment,
+ *   // pqs: <algorithm|?> <purpose> [param=value ...] [; <next finding on the same line>]
+ * and every other line must produce none. So each fixture is both a positive and a negative test.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { detect, languageOf } from '../src/detectors/index';
+import type { Observation } from '../src/core/model';
+import { FIXTURES } from './helpers';
+
+const DIR = join(FIXTURES, 'detect');
+
+interface Expectation {
+  algorithm?: string;
+  purpose: string;
+  params: Record<string, string>;
+  text: string;
+}
+
+function expectations(source: string): Map<number, Expectation[]> {
+  const out = new Map<number, Expectation[]>();
+  source.split('\n').forEach((line, i) => {
+    const m = /(?:\/\/|#)\s*pqs:\s*(.+)$/.exec(line);
+    if (!m) return;
+    out.set(
+      i + 1,
+      m[1].split(';').map((item) => {
+        const [algorithm, purpose, ...kv] = item.trim().split(/\s+/);
+        return { algorithm: algorithm === '?' ? undefined : algorithm, purpose, params: Object.fromEntries(kv.map((x) => x.split('='))), text: item.trim() };
+      }),
+    );
+  });
+  return out;
+}
+
+const matches = (o: Observation, e: Expectation) =>
+  o.algorithm === e.algorithm && o.purpose === e.purpose && Object.entries(e.params).every(([k, v]) => String((o.params as Record<string, unknown>)[k]) === v);
+
+describe.each(readdirSync(DIR))('%s', (file) => {
+  const source = readFileSync(join(DIR, file), 'utf8');
+  const out = detect({ path: file, source }, languageOf(file)!);
+  const want = expectations(source);
+
+  it('parses', () => expect(out.parseError).toBeUndefined());
+
+  it('finds every annotated usage with the right algorithm, purpose and parameters', () => {
+    const problems: string[] = [];
+    for (const [line, es] of want) {
+      const found = out.observations.filter((o) => o.location.line === line);
+      const unused = [...found];
+      for (const e of es) {
+        const i = unused.findIndex((o) => matches(o, e));
+        if (i < 0) problems.push(`line ${line}: expected ${e.text}; found ${found.map((o) => `${o.algorithm ?? '?'} ${o.purpose} ${JSON.stringify(o.params)}`).join(' | ') || 'nothing'}`);
+        else unused.splice(i, 1);
+      }
+      for (const o of unused) problems.push(`line ${line}: unexpected extra ${o.ruleId} ${o.algorithm ?? '?'} ${o.purpose}`);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('reports nothing on unannotated lines', () => {
+    const extra = out.observations.filter((o) => !want.has(o.location.line)).map((o) => `line ${o.location.line}: ${o.ruleId} ${o.snippet}`);
+    expect(extra).toEqual([]);
+  });
+
+  it('captures snippets without key material and with repository-relative paths', () => {
+    for (const o of out.observations) {
+      expect(o.location.path).toBe(file);
+      expect(o.snippet.length).toBeLessThanOrEqual(160);
+      expect(o.snippet).not.toMatch(/PRIVATE KEY/);
+    }
+  });
+});
+
+describe('front-end resolution', () => {
+  const js = (source: string, path = 'x.ts') => detect({ path, source }, 'typescript').observations;
+
+  it('follows aliases, concatenation, spreads and template literals', () => {
+    const o = js(`import * as c from 'crypto';
+const base = { modulusLength: 1024 };
+const opts = { ...base, modulusLength: 4096 };
+const kind = 'r' + 'sa';
+c.generateKeyPairSync(kind, opts);
+const bits = 128;
+c.createCipheriv(\`aes-\${bits}-cbc\`, k, iv);`);
+    expect(o.map((x) => [x.algorithm, x.params.keySize])).toEqual([['RSA', 4096], ['AES', 128]]);
+  });
+
+  it('does not report shadowed or locally defined names', () => {
+    expect(js(`function f(createHash: (s: string) => void) { createHash('md5'); }\nconst crypto = { createHash: (s: string) => s }; crypto.createHash('md5');`)).toEqual([]);
+  });
+
+  it('reports values it cannot resolve as unresolved, never guessed', () => {
+    const [o] = js(`import { createHash } from 'node:crypto'; export const h = (alg: string) => createHash(alg);`);
+    expect(o.algorithm).toBeUndefined();
+    expect(o.resolution).toBe('unresolved');
+  });
+
+  it('marks code inside describe/it blocks', () => {
+    const [o] = js(`import { createHash } from 'crypto'; describe('x', () => { it('y', () => createHash('sha1')); });`, 'src/a.ts');
+    expect(o.notes).toContain('Inside a test block.');
+  });
+
+  it('treats a Python name assigned twice as unknown', () => {
+    const o = detect({ path: 'a.py', source: `import hashlib\nalg = "md5"\nalg = "sha256"\nhashlib.new(alg)\n` }, 'python').observations;
+    expect(o).toHaveLength(1);
+    expect(o[0].algorithm).toBeUndefined();
+  });
+
+  it('survives syntax errors', () => {
+    expect(detect({ path: 'a.ts', source: 'const = = (' }, 'typescript').parseError).toBeTruthy();
+    expect(() => detect({ path: 'a.py', source: 'def (:\n  hashlib.md5(' }, 'python')).not.toThrow();
+  });
+});

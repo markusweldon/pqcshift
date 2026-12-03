@@ -1,0 +1,603 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:a7634fde-c978-4339-bf67-f60ff87d080c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T12:00:00.000Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqshift",
+          "version": "0.1.0",
+          "externalReferences": [
+            {
+              "type": "website",
+              "url": "https://github.com/markusweldon/pqshift"
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "application",
+      "name": "project"
+    },
+    "properties": [
+      {
+        "name": "pqshift:as-of",
+        "value": "2026-12-03"
+      },
+      {
+        "name": "pqshift:policies",
+        "value": "pqshift-baseline@2026.12,nist-ir-8547@2026-10-final"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-GCM",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/vault.py",
+            "line": 13,
+            "offset": 20,
+            "symbol": "cryptography.hazmat.primitives.ciphers.aead.AESGCM",
+            "additionalContext": "AESGCM(key)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:quantum-status",
+          "value": "reduced"
+        },
+        {
+          "name": "pqshift:classical-status",
+          "value": "unknown"
+        },
+        {
+          "name": "pqshift:purpose",
+          "value": "data-encryption"
+        },
+        {
+          "name": "pqshift:migration-action",
+          "value": "retain"
+        },
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-ba8156f1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ECDSA-P-384-SHA-1",
+      "name": "ECDSA-P-384-SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-384",
+          "cryptoFunctions": [
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.10045.2.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/legacy-sha1.crt",
+            "line": 1,
+            "offset": 1,
+            "symbol": "pem.certificate",
+            "additionalContext": "-----BEGIN CERTIFICATE----- CN=legacy.invalid (ECDSA P-384)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:quantum-status",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqshift:classical-status",
+          "value": "weak"
+        },
+        {
+          "name": "pqshift:purpose",
+          "value": "authentication"
+        },
+        {
+          "name": "pqshift:migration-action",
+          "value": "replace-now"
+        },
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-148cbc43"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/MD5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "MD5",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/tokens.ts",
+            "line": 14,
+            "offset": 39,
+            "symbol": "crypto.createHash",
+            "additionalContext": "createHash('md5')"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:quantum-status",
+          "value": "reduced"
+        },
+        {
+          "name": "pqshift:classical-status",
+          "value": "broken"
+        },
+        {
+          "name": "pqshift:purpose",
+          "value": "integrity"
+        },
+        {
+          "name": "pqshift:migration-action",
+          "value": "replace-now"
+        },
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-7ab1c434"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA-2048-PKCS1V15-SHA-256",
+      "name": "RSA-2048-PKCS1V15-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "parameterSetIdentifier": "2048",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "verify"
+          ],
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/server.crt",
+            "line": 1,
+            "offset": 1,
+            "symbol": "pem.certificate",
+            "additionalContext": "-----BEGIN CERTIFICATE----- CN=pqshift-fixture.invalid (RSA-2048)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:quantum-status",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqshift:classical-status",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqshift:purpose",
+          "value": "authentication"
+        },
+        {
+          "name": "pqshift:migration-action",
+          "value": "migrate-pqc"
+        },
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-afac44d3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA-PKCS1V15-SHA-256",
+      "name": "RSA-PKCS1V15-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/tokens.ts",
+            "line": 7,
+            "offset": 10,
+            "symbol": "jsonwebtoken.sign",
+            "additionalContext": "jwt.sign({ sub }, privateKey, { algorithm: 'RS256', expiresIn: '15m' })"
+          },
+          {
+            "location": "src/tokens.ts",
+            "line": 11,
+            "offset": 10,
+            "symbol": "jsonwebtoken.verify",
+            "additionalContext": "jwt.verify(token, publicKey, { algorithms: ['RS256'] })"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:quantum-status",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqshift:classical-status",
+          "value": "unknown"
+        },
+        {
+          "name": "pqshift:purpose",
+          "value": "authentication"
+        },
+        {
+          "name": "pqshift:migration-action",
+          "value": "migrate-pqc"
+        },
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-3c9ac02c,PQS-75b80ae3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA-3072",
+      "name": "RSA-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "parameterSetIdentifier": "3072",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/tokens.ts",
+            "line": 4,
+            "offset": 35,
+            "symbol": "crypto.generateKeyPairSync",
+            "additionalContext": "generateKeyPairSync('rsa', { modulusLength: 3072 })"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:quantum-status",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqshift:classical-status",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqshift:purpose",
+          "value": "unknown"
+        },
+        {
+          "name": "pqshift:migration-action",
+          "value": "investigate"
+        },
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-00f25993"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/SHA-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-1",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 63,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/tokens.test.ts",
+            "line": 3,
+            "offset": 20,
+            "symbol": "crypto.createHash",
+            "additionalContext": "createHash('sha1')"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:quantum-status",
+          "value": "reduced"
+        },
+        {
+          "name": "pqshift:classical-status",
+          "value": "broken"
+        },
+        {
+          "name": "pqshift:purpose",
+          "value": "integrity"
+        },
+        {
+          "name": "pqshift:migration-action",
+          "value": "replace-now"
+        },
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-1cf0a742"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/X25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "cryptoFunctions": [
+            "keyderive",
+            "keygen"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.3.101.110"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/vault.py",
+            "line": 7,
+            "offset": 15,
+            "symbol": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate",
+            "additionalContext": "x25519.X25519PrivateKey.generate()"
+          },
+          {
+            "location": "src/vault.py",
+            "line": 8,
+            "offset": 12,
+            "symbol": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate().exchange",
+            "additionalContext": "private.exchange(peer_public)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:quantum-status",
+          "value": "vulnerable"
+        },
+        {
+          "name": "pqshift:classical-status",
+          "value": "acceptable"
+        },
+        {
+          "name": "pqshift:purpose",
+          "value": "key-establishment"
+        },
+        {
+          "name": "pqshift:migration-action",
+          "value": "migrate-pqc"
+        },
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-66756f51,PQS-a9d5a572"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/pem",
+      "name": "PEM"
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/node-crypto",
+      "name": "node:crypto"
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/jsonwebtoken",
+      "name": "jsonwebtoken",
+      "purl": "pkg:npm/jsonwebtoken",
+      "properties": [
+        {
+          "name": "pqshift:declared-in",
+          "value": "package.json"
+        },
+        {
+          "name": "pqshift:version-range",
+          "value": "^9.0.2"
+        },
+        {
+          "name": "pqshift:quantum-status",
+          "value": "vulnerable"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/cryptography",
+      "name": "cryptography",
+      "version": "44.0.0",
+      "purl": "pkg:pypi/cryptography@44.0.0",
+      "properties": [
+        {
+          "name": "pqshift:declared-in",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "pqshift:version-range",
+          "value": "==44.0.0"
+        },
+        {
+          "name": "pqshift:quantum-status",
+          "value": "unknown"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/node-forge",
+      "name": "node-forge",
+      "version": "1.3.1",
+      "purl": "pkg:npm/node-forge@1.3.1",
+      "properties": [
+        {
+          "name": "pqshift:declared-in",
+          "value": "package.json"
+        },
+        {
+          "name": "pqshift:version-range",
+          "value": "1.3.1"
+        },
+        {
+          "name": "pqshift:quantum-status",
+          "value": "vulnerable"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lib/pyjwt",
+      "name": "pyjwt",
+      "purl": "pkg:pypi/pyjwt",
+      "properties": [
+        {
+          "name": "pqshift:declared-in",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "pqshift:version-range",
+          "value": ">=2.8"
+        },
+        {
+          "name": "pqshift:quantum-status",
+          "value": "vulnerable"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "application",
+      "dependsOn": [
+        "lib/cryptography",
+        "lib/jsonwebtoken",
+        "lib/node-crypto",
+        "lib/node-forge",
+        "lib/pem",
+        "lib/pyjwt"
+      ]
+    },
+    {
+      "ref": "lib/cryptography",
+      "provides": [
+        "crypto/algorithm/AES-GCM",
+        "crypto/algorithm/X25519"
+      ]
+    },
+    {
+      "ref": "lib/jsonwebtoken",
+      "provides": [
+        "crypto/algorithm/RSA-PKCS1V15-SHA-256"
+      ]
+    },
+    {
+      "ref": "lib/node-crypto",
+      "provides": [
+        "crypto/algorithm/MD5",
+        "crypto/algorithm/RSA-3072",
+        "crypto/algorithm/SHA-1"
+      ]
+    },
+    {
+      "ref": "lib/node-forge"
+    },
+    {
+      "ref": "lib/pem",
+      "provides": [
+        "crypto/algorithm/ECDSA-P-384-SHA-1",
+        "crypto/algorithm/RSA-2048-PKCS1V15-SHA-256"
+      ]
+    },
+    {
+      "ref": "lib/pyjwt"
+    }
+  ]
+}

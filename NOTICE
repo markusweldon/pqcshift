@@ -1,0 +1,15 @@
+PQShift
+Copyright 2026 Markus Weldon
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+schemas/vendor/bom-1.7.schema.json, cryptography-defs.schema.json, spdx.schema.json and
+jsf-0.82.schema.json are from the CycloneDX specification (https://github.com/CycloneDX/specification),
+Copyright OWASP Foundation, licensed under the Apache License, Version 2.0
+(schemas/vendor/LICENSE-CycloneDX).
+
+schemas/vendor/sarif-schema-2.1.0.json is from the OASIS Static Analysis Results Interchange
+Format (SARIF) Version 2.1.0 standard, Copyright OASIS Open, published under the OASIS IPR Policy.
+
+The published bundle (dist/pqshift.mjs) includes third-party packages; their licenses are in
+dist/THIRD-PARTY-LICENSES.txt.
