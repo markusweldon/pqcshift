@@ -10,7 +10,7 @@ import type { Finding, PolicyLevel, ScanResult } from '../core/model';
 import { openProject, scanProject, UsageError, type Overrides } from '../core/project';
 import { VERSION } from '../core/version';
 import { FORMATS, render, type Format } from '../export/index';
-import { ConfigError } from '../policy/config';
+import { ConfigError, loadPacks } from '../policy/config';
 import { LEVEL_RANK, worst } from '../policy/engine';
 import { BUILTIN_PACKS, DEFAULT_PACKS } from '../policy/packs';
 import { COLOR, PLAIN, diffText, explainText, inventoryText, scanText, useColor, verifyText, type Paint } from './text';
@@ -38,7 +38,7 @@ interface ScanFlags {
   color?: boolean;
 }
 
-const INIT_TEMPLATE = `# PQShift configuration. Every key is optional. Docs: https://github.com/markusweldon/pqshift#configuration
+const INIT_TEMPLATE = `# PQShift configuration. Every key is optional. Docs: https://github.com/markusweldon/pqshift/blob/main/docs/POLICIES.md#configuration
 
 # Policy packs, evaluated in order. Built-in: ${Object.keys(BUILTIN_PACKS).join(', ')}.
 policies:
@@ -211,11 +211,11 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
     });
   policy
     .command('show')
-    .description('show the rules of a policy pack')
-    .argument('<id>')
+    .description('show the rules of a built-in pack, or validate and show a custom pack file')
+    .argument('<id|file>')
     .action((pid: string) => {
-      const p = BUILTIN_PACKS[pid];
-      if (!p) throw new UsageError(`Unknown policy pack "${pid}". Built-in: ${Object.keys(BUILTIN_PACKS).join(', ')}.`);
+      const p = BUILTIN_PACKS[pid] ?? (/\.ya?ml$/i.test(pid) ? loadPacks([], [pid], io.cwd)[0] : undefined);
+      if (!p) throw new UsageError(`Unknown policy pack "${pid}". Built-in: ${Object.keys(BUILTIN_PACKS).join(', ')}; or give a .yaml pack file.`);
       io.out(`${p.title} (${p.id}@${p.version})\n${p.description}\nScope: ${p.scope}\nSource: ${p.source.title}, ${p.source.url} (${p.source.verification}, retrieved ${p.source.retrieved})${p.source.notes ? `\n  ${p.source.notes}` : ''}\n\n`);
       for (const r of p.rules) {
         const lvl = r.phases ? `${r.phases.levels.before}${r.phases.deprecatedAfter ? `, ${r.phases.levels.deprecated} after ${r.phases.deprecatedAfter}` : ''}${r.phases.disallowedAfter ? `, ${r.phases.levels.disallowed} after ${r.phases.disallowedAfter}` : ''}` : r.level;

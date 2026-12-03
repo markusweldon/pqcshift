@@ -61,13 +61,15 @@ export function ifcBits(modulus?: number): number | undefined {
   if (modulus >= 3072) return 128;
   if (modulus >= 2048) return 112;
   if (modulus >= 1024) return 80;
-  return 0;
+  return undefined;
 }
 
 function ifc(name: string) {
   return (p: CryptoParams): ClassicalVerdict => {
+    if (!p.keySize) return { status: 'unknown', reason: `${name} modulus size not resolved from the source.` };
     const bits = ifcBits(p.keySize);
-    if (bits === undefined) return { status: 'unknown', reason: `${name} modulus size not resolved from the source.` };
+    if (bits === undefined)
+      return { status: 'broken', reason: `${name}-${p.keySize} is below 1024 bits; public academic records have reached 829-bit factoring and 795-bit discrete logarithms (2019-2020).` };
     if (bits < 112) return { status: 'weak', reason: `${name}-${p.keySize} gives about ${bits} bits of security, below the 112-bit minimum (SP 800-131A).`, bits };
     return acceptable(`${name}-${p.keySize} gives about ${bits} bits of classical security.`, bits);
   };

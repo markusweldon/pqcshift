@@ -50,6 +50,15 @@
         "Certificate for legacy.invalid, valid until 2036-11-30 (self-signed).",
         "Signed with ECDSA and SHA-1."
       ],
+      "certificate": {
+        "subject": "CN=legacy.invalid",
+        "issuer": "CN=legacy.invalid",
+        "serialNumber": "44db2aa98dd5c099df130f7679416a1478cd2e9b",
+        "notValidBefore": "2026-12-03T22:23:29.000Z",
+        "notValidAfter": "2036-11-30T22:23:29.000Z",
+        "sha256": "c2854396a3688a7f81c2c3d8c281b96ced12da3fafb3a517067f8d4644cc67ed",
+        "selfSigned": true
+      },
       "primitive": "signature",
       "quantum": "vulnerable",
       "classical": "weak",
@@ -149,6 +158,15 @@
         "Certificate for pqshift-fixture.invalid, valid until 2036-11-30 (self-signed).",
         "Signed with RSA and SHA-256."
       ],
+      "certificate": {
+        "subject": "CN=pqshift-fixture.invalid",
+        "issuer": "CN=pqshift-fixture.invalid",
+        "serialNumber": "15437fa966c8070129e9fc9da1fef9dd83787ed2",
+        "notValidBefore": "2026-12-03T22:23:29.000Z",
+        "notValidAfter": "2036-11-30T22:23:29.000Z",
+        "sha256": "8ed7f2e2978adff1cafc080fe0258b88eaed47668a1bec5fbd97add8e0f6fb03",
+        "selfSigned": true
+      },
       "primitive": "signature",
       "quantum": "vulnerable",
       "classical": "acceptable",
@@ -618,7 +636,7 @@
           "packVersion": "2026.12",
           "rule": "BASE-BROKEN-HASH",
           "level": "warning",
-          "message": "Collisions are practical. If this is not a security use (checksum, cache key, ETag), mark it non-security or suppress it with a reason."
+          "message": "Collisions are practical. If this is not a security use (checksum, cache key, ETag), suppress it with that reason; in Python, pass usedforsecurity=False."
         }
       ]
     },
@@ -970,7 +988,7 @@
           "packVersion": "2026.12",
           "rule": "BASE-BROKEN-HASH",
           "level": "note",
-          "message": "Collisions are practical. If this is not a security use (checksum, cache key, ETag), mark it non-security or suppress it with a reason."
+          "message": "Collisions are practical. If this is not a security use (checksum, cache key, ETag), suppress it with that reason; in Python, pass usedforsecurity=False."
         },
         {
           "pack": "nist-ir-8547",

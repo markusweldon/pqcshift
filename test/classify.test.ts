@@ -29,6 +29,8 @@ describe('quantum and classical status are separate questions', () => {
 
   it('weakens RSA by modulus size (SP 800-57)', () => {
     expect(check('rsa', 'authentication', 1024).classical).toBe('weak');
+    expect(check('rsa', 'authentication', 512).classical).toBe('broken');
+    expect(check('rsa', 'authentication', 512).classicalReason).not.toMatch(/0 bits/);
     expect(check('rsa', 'authentication', 2048).classicalSecurityBits).toBe(112);
     expect(check('RSA-3072', 'authentication').classicalSecurityBits).toBe(128);
   });

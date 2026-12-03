@@ -3,8 +3,8 @@
  * and optional business context. Everything is optional; unknown keys are rejected so typos fail
  * loudly instead of silently doing nothing.
  */
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import { BUILTIN_PACKS, DEFAULT_PACKS } from './packs';
@@ -89,18 +89,38 @@ export function loadPacks(ids: string[] | undefined, custom: string[] | undefine
     packs.push(p);
   }
   for (const file of custom ?? []) {
-    const abs = resolve(baseDir, file);
+    const abs = confinedPack(baseDir, file);
     let raw: unknown;
     try {
-      raw = parseYaml(readFileSync(abs, 'utf8'), { maxAliasCount: 50 });
+      raw = parseYaml(readFileSync(abs, 'utf8'), { maxAliasCount: 50, prettyErrors: false });
     } catch (e) {
-      throw new ConfigError(`${file}: ${e instanceof Error ? e.message : String(e)}`);
+      // The message only: YAML errors can quote file content.
+      throw new ConfigError(`${file}: not valid YAML (${e instanceof Error ? e.message.split('\n')[0].slice(0, 120) : 'parse error'})`);
     }
     const r = PolicyPackSchema.safeParse(raw);
     if (!r.success) throw new ConfigError(`${file}: ${zodMessage(r.error)}`);
     packs.push(r.data);
   }
   return packs;
+}
+
+/**
+ * A custom pack must be a .yaml/.yml file inside the directory of the configuration that names it, so a
+ * repository's pqshift.yaml cannot make PQShift read, and echo errors about, files elsewhere on the machine.
+ */
+function confinedPack(baseDir: string, file: string): string {
+  if (!/\.ya?ml$/i.test(file)) throw new ConfigError(`${file}: a policy pack must be a .yaml or .yml file.`);
+  let base: string;
+  let real: string;
+  try {
+    base = realpathSync(baseDir);
+    real = realpathSync(resolve(baseDir, file));
+  } catch {
+    throw new ConfigError(`${file}: policy pack not found.`);
+  }
+  if (real !== base && !real.startsWith(base + sep)) throw new ConfigError(`${file}: a policy pack must be inside ${baseDir}, the directory of the configuration that names it.`);
+  if (statSync(real).size > 1024 * 1024) throw new ConfigError(`${file}: policy pack larger than 1 MiB.`);
+  return real;
 }
 
 export function contextFrom(c: Config): ScanContext {

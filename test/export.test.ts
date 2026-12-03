@@ -39,6 +39,25 @@ describe('CycloneDX 1.7 CBOM', () => {
     expect(bom.dependencies.some((d) => d.provides?.length)).toBe(true);
   });
 
+  it('records certificates as certificate assets linked to their algorithm', () => {
+    type C = { type: string; name: string; 'bom-ref': string; cryptoProperties?: { assetType: string; certificateProperties?: { subjectName: string; notValidAfter: string; fingerprint: { content: string }; relatedCryptographicAssets?: { ref: string }[] } } };
+    const bom = toCbom(project) as { components: C[] };
+    const certs = bom.components.filter((c) => c.cryptoProperties?.assetType === 'certificate');
+    expect(certs.map((c) => c.name).sort()).toEqual(['legacy.invalid', 'pqshift-fixture.invalid']);
+    for (const c of certs) {
+      expect(c.cryptoProperties!.certificateProperties!.fingerprint.content).toMatch(/^[0-9a-f]{64}$/);
+      const rel = c.cryptoProperties!.certificateProperties!.relatedCryptographicAssets![0].ref;
+      expect(bom.components.some((x) => x['bom-ref'] === rel)).toBe(true);
+    }
+  });
+
+  it('judges certificate expiry by the as-of date, not the clock', () => {
+    const later = scan(PROJECT, { packs, now: NOW, asOf: '2037-01-01' }).result;
+    const expired = (r: typeof project) => r.findings.filter((f) => f.notes.some((n) => n.startsWith('The certificate expired'))).length;
+    expect(expired(project)).toBe(0);
+    expect(expired(later)).toBe(2);
+  });
+
   it('is byte-for-byte reproducible for the same scan', () => {
     expect(JSON.stringify(toCbom(project))).toBe(JSON.stringify(toCbom(project)));
   });

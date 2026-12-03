@@ -70,6 +70,8 @@ language-neutral tables keyed by a canonical API name such as `crypto.createHash
 **Files.** PEM blocks are decoded and parsed with Node's `X509Certificate` and `createPublicKey`, plus a
 small DER reader for certificate signature OIDs and private-key headers (PKCS#8, PKCS#1, SEC1). OpenSSH
 private keys are read only up to their public section. Private-key bytes never enter a finding.
+Certificates also record subject, issuer, serial number, validity and SHA-256 fingerprint; whether one has
+expired is judged against the scan's as-of date, never the clock.
 
 ## Resolution, confidence and purpose
 

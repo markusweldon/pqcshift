@@ -96,6 +96,32 @@ describe('pqshift', () => {
     expect((await cli(tempProject(BAD), 'policy', 'check')).code).toBe(1);
   });
 
+  it('policy show validates a custom pack file, and custom packs apply to scans', async () => {
+    const pack = `id: acme\nversion: "1"\ntitle: ACME\ndescription: d\nscope: s\nsource: { title: t, url: "https://example.com/", verification: none, retrieved: "2026-01-01" }\nrules:\n  - { id: ACME-DES, title: No DES, match: { algorithm: [DES] }, level: error, message: No DES. }\n`;
+    const dir = tempProject({ ...BAD, 'acme.yaml': pack, 'bad.yaml': pack.replace('level: error', 'level: fatal'), 'pqshift.yaml': 'policies: []\ncustomPolicies: [acme.yaml]\n' });
+    const shown = await cli(dir, 'policy', 'show', 'acme.yaml');
+    expect(shown.code).toBe(0);
+    expect(shown.out).toContain('ACME-DES');
+    const bad = await cli(dir, 'policy', 'show', 'bad.yaml');
+    expect(bad.code).toBe(2);
+    expect(bad.err).toContain('rules.0.level');
+    const scan = await cli(dir, 'scan', '-f', 'json');
+    expect(scan.code).toBe(1);
+    expect(JSON.parse(scan.out).findings[0].policy.map((p: { rule: string }) => p.rule)).toEqual(['ACME-DES']);
+  });
+
+  it('refuses custom packs outside the configuration directory and never echoes their content', async () => {
+    const secret = tempProject({ 'secret.yaml': 'SECRET-CONTENT: [unclosed\n' });
+    const dir = tempProject({ ...BAD, 'pqshift.yaml': `customPolicies: [${JSON.stringify(join(secret, 'secret.yaml'))}]\n` });
+    const out = await cli(dir, 'scan');
+    expect(out.code).toBe(2);
+    expect(out.err).toContain('must be inside');
+    const inside = tempProject({ ...BAD, 'p.yaml': 'SECRET-CONTENT: [unclosed\n', 'pqshift.yaml': 'customPolicies: [p.yaml]\n' });
+    const parse = await cli(inside, 'scan');
+    expect(parse.code).toBe(2);
+    expect(parse.err).not.toContain('SECRET-CONTENT');
+  });
+
   it('init writes a config that loads, and refuses to overwrite', async () => {
     const dir = tempProject({});
     expect((await cli(dir, 'init')).code).toBe(0);

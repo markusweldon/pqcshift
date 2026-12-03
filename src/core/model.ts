@@ -147,6 +147,20 @@ export interface Observation {
   resolution: Resolution;
   confidence: Confidence;
   notes: string[];
+  /** X.509 metadata, for certificates found in PEM files. Public data only. */
+  certificate?: CertificateInfo;
+}
+
+export interface CertificateInfo {
+  subject: string;
+  issuer: string;
+  serialNumber: string;
+  /** ISO-8601. */
+  notValidBefore: string;
+  notValidAfter: string;
+  /** SHA-256 over the DER encoding, lowercase hex. */
+  sha256: string;
+  selfSigned: boolean;
 }
 
 export interface Finding extends Observation {

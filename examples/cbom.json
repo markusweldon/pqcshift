@@ -461,6 +461,88 @@
       ]
     },
     {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/8ed7f2e2978adff1",
+      "name": "pqshift-fixture.invalid",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "15437fa966c8070129e9fc9da1fef9dd83787ed2",
+          "subjectName": "CN=pqshift-fixture.invalid",
+          "issuerName": "CN=pqshift-fixture.invalid",
+          "notValidBefore": "2026-12-03T22:23:29.000Z",
+          "notValidAfter": "2036-11-30T22:23:29.000Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "crt",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "8ed7f2e2978adff1cafc080fe0258b88eaed47668a1bec5fbd97add8e0f6fb03"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto/algorithm/RSA-2048-PKCS1V15-SHA-256"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/server.crt",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-afac44d3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/c2854396a3688a7f",
+      "name": "legacy.invalid",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "serialNumber": "44db2aa98dd5c099df130f7679416a1478cd2e9b",
+          "subjectName": "CN=legacy.invalid",
+          "issuerName": "CN=legacy.invalid",
+          "notValidBefore": "2026-12-03T22:23:29.000Z",
+          "notValidAfter": "2036-11-30T22:23:29.000Z",
+          "certificateFormat": "X.509",
+          "certificateFileExtension": "crt",
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "c2854396a3688a7f81c2c3d8c281b96ced12da3fafb3a517067f8d4644cc67ed"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto/algorithm/ECDSA-P-384-SHA-1"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "certs/legacy-sha1.crt",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqshift:finding-ids",
+          "value": "PQS-148cbc43"
+        }
+      ]
+    },
+    {
       "type": "library",
       "bom-ref": "lib/pem",
       "name": "PEM"

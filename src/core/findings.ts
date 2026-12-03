@@ -55,6 +55,7 @@ export function buildFindings(observations: Observation[], opts: BuildOptions): 
     const fp = fingerprint(o, occurrence);
     const c = classify(o, opts.scopeOf(o.location.path));
     const f: Finding = { ...c, fingerprint: fp, id: shortId(fp), policy: [] };
+    if (f.certificate && f.certificate.notValidAfter.slice(0, 10) < opts.asOf) f.notes = [...f.notes, `The certificate expired on ${f.certificate.notValidAfter.slice(0, 10)}.`];
     f.policy = evaluate(f, opts.packs, opts.asOf, opts.testCode);
     const hit = matchers.find(({ m }) => m(f));
     if (hit) f.suppressed = { reason: hit.s.reason, ...(hit.s.expires ? { expires: hit.s.expires } : {}) };

@@ -209,15 +209,25 @@ export function detectPem(path: string, source: string): Observation[] {
         const notes: string[] = [];
         const cn = /CN=([^\n,]+)/.exec(cert.subject)?.[1];
         const expires = new Date(cert.validTo);
-        notes.push(`Certificate${cn ? ` for ${cn}` : ''}, valid until ${expires.toISOString().slice(0, 10)}${cert.subject === cert.issuer ? ' (self-signed)' : ''}.`);
-        if (expires.getTime() < Date.now()) notes.push('The certificate has expired.');
+        const selfSigned = cert.subject === cert.issuer;
+        // Expiry is judged against the scan's as-of date in buildFindings, never the clock, so scans stay reproducible.
+        notes.push(`Certificate${cn ? ` for ${cn}` : ''}, valid until ${expires.toISOString().slice(0, 10)}${selfSigned ? ' (self-signed)' : ''}.`);
+        const certificate = {
+          subject: cert.subject.split('\n').join(', '),
+          issuer: cert.issuer.split('\n').join(', '),
+          serialNumber: cert.serialNumber.toLowerCase(),
+          notValidBefore: new Date(cert.validFrom).toISOString(),
+          notValidAfter: expires.toISOString(),
+          sha256: cert.fingerprint256.replace(/:/g, '').toLowerCase(),
+          selfSigned,
+        };
         if (sig) notes.push(`Signed with ${sig.alg}${sig.hash ? ` and ${sig.hash}` : ''}.`);
         const algorithm = key.algorithm === 'EC' ? 'ECDSA' : key.algorithm;
         out.push({
           ...base(line, 'certificate'),
           snippet: `-----BEGIN CERTIFICATE----- ${cn ? `CN=${cn}` : ''} (${algorithm ?? 'unknown key'}${key.params.keySize ? `-${key.params.keySize}` : ''}${key.params.curve ? ` ${key.params.curve}` : ''})`.replace(/\s+/g, ' '),
           algorithmRaw: algorithm, algorithm, params: { ...key.params, ...(sig?.hash ? { hash: sig.hash } : {}), ...(sig?.padding && algorithm === 'RSA' ? { padding: sig.padding } : {}) },
-          operation: 'verify', purpose: 'authentication', resolution: 'resolved', confidence: 'high', notes,
+          operation: 'verify', purpose: 'authentication', resolution: 'resolved', confidence: 'high', notes, certificate,
         });
       } catch {
         out.push({ ...base(line, 'certificate'), snippet: '-----BEGIN CERTIFICATE----- (unparseable)', params: {}, operation: 'other', purpose: 'authentication', resolution: 'unresolved', confidence: 'low', notes: ['Certificate block could not be parsed.'] });

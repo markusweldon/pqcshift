@@ -14,7 +14,7 @@ export const BASELINE: PolicyPack = {
   source: { title: 'NIST SP 800-131A and IETF deprecations', url: REF.sp800131a.url, verification: 'primary', retrieved: '2026-12-03' },
   rules: [
     { id: 'BASE-BROKEN', title: 'Classically broken cryptography', match: { classical: ['broken'], notPrimitive: ['hash'] }, level: 'error', message: 'Broken today, regardless of quantum computers.' },
-    { id: 'BASE-BROKEN-HASH', title: 'Collision-broken hash', match: { classical: ['broken'], primitive: ['hash'], notPurpose: ['non-security'] }, level: 'warning', message: 'Collisions are practical. If this is not a security use (checksum, cache key, ETag), mark it non-security or suppress it with a reason.' },
+    { id: 'BASE-BROKEN-HASH', title: 'Collision-broken hash', match: { classical: ['broken'], primitive: ['hash'], notPurpose: ['non-security'] }, level: 'warning', message: 'Collisions are practical. If this is not a security use (checksum, cache key, ETag), suppress it with that reason; in Python, pass usedforsecurity=False.' },
     { id: 'BASE-WEAK', title: 'Classically weak cryptography', match: { classical: ['weak'] }, level: 'warning', message: 'Below current classical minimums.' },
     { id: 'BASE-PRIVATE-KEY', title: 'Private key committed to the repository', match: { ruleId: ['pem.private-key'] }, level: 'error', message: 'A private key is committed to the repository.' },
     { id: 'BASE-UNPINNED', title: 'Signature or key-exchange algorithm decided at runtime', match: { unresolved: true, purpose: ['authentication', 'key-establishment'] }, level: 'note', message: 'The algorithm is not visible in the source; inventory it from configuration or runtime.' },

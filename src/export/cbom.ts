@@ -68,6 +68,7 @@ export function toCbom(r: ScanResult): object {
 
   const components: object[] = [];
   const providers = new Map<string, Set<string>>();
+  const assetOf = new Map<string, string>();
   const libRef = (name: string) => `lib/${slug(name.toLowerCase())}`;
 
   for (const [, fs] of [...groups.entries()].sort(([a], [b]) => (a < b ? -1 : 1))) {
@@ -118,9 +119,41 @@ export function toCbom(r: ScanResult): object {
       ],
     });
     for (const x of fs) {
+      assetOf.set(x.fingerprint, ref);
       const lr = libRef(x.library.name);
       providers.set(lr, (providers.get(lr) ?? new Set()).add(ref));
     }
+  }
+
+  // Certificates: one certificate asset each, related to the algorithm asset of its key and signature.
+  const certs = new Map<string, Finding>();
+  for (const f of findings) if (f.certificate && !certs.has(f.certificate.sha256)) certs.set(f.certificate.sha256, f);
+  for (const [hash, f] of [...certs.entries()].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const c = f.certificate!;
+    const cn = /(?:^|, )CN=([^,]+)/.exec(c.subject)?.[1];
+    const ext = /\.([A-Za-z0-9]+)$/.exec(f.location.path)?.[1];
+    const algRef = assetOf.get(f.fingerprint);
+    components.push({
+      type: 'cryptographic-asset',
+      'bom-ref': uniqueRef(`crypto/certificate/${hash.slice(0, 16)}`),
+      name: cn ?? c.subject,
+      cryptoProperties: {
+        assetType: 'certificate',
+        certificateProperties: {
+          serialNumber: c.serialNumber,
+          subjectName: c.subject,
+          issuerName: c.issuer,
+          notValidBefore: c.notValidBefore,
+          notValidAfter: c.notValidAfter,
+          certificateFormat: 'X.509',
+          ...(ext ? { certificateFileExtension: ext.toLowerCase() } : {}),
+          fingerprint: { alg: 'SHA-256', content: hash },
+          ...(algRef ? { relatedCryptographicAssets: [{ type: 'algorithm', ref: algRef }] } : {}),
+        },
+      },
+      evidence: { occurrences: findings.filter((x) => x.certificate?.sha256 === hash).map((x) => ({ location: x.location.path, line: x.location.line })) },
+      properties: [{ name: 'pqshift:finding-ids', value: findings.filter((x) => x.certificate?.sha256 === hash).map((x) => x.id).join(',') }],
+    });
   }
 
   const libs = new Map<string, object>();

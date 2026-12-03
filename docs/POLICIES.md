@@ -1,0 +1,197 @@
+# Policies
+
+A finding says *what* the cryptography is: algorithm, parameters, purpose, quantum and classical status.
+A **policy pack** says *what that means for you*: a level (`error`, `warning`, `note` or `pass`) under a
+named standard, as of a date. Findings never change between packs; only levels do.
+
+```sh
+pqshift policy list                      # built-in packs, versions and sources
+pqshift policy show nist-ir-8547         # rules, levels, dates
+pqshift policy show policy/acme.yaml     # validate and show a custom pack
+pqshift policy check                     # evaluate policies only; exit 1 on failure (CI)
+pqshift scan --policy nist-ir-8547 cnsa-2.0 --as-of 2031-01-01
+```
+
+## Built-in packs
+
+Every pack records its source, whether that source was read directly (`primary`) or through summaries
+(`secondary`), and the date it was retrieved. `pqshift policy show <id>` prints all of it.
+
+| Pack | Version | Default | Source | Verification |
+|---|---|:---:|---|---|
+| `pqshift-baseline` | `2026.12` | ✓ | [NIST SP 800-131A Rev. 2](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final) and IETF deprecations | primary |
+| `nist-ir-8547` | `2026-10-final` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, October 2026), Tables 2, 4, 6–8, §3.2, §4.1 | primary |
+| `us-omb-m-26-15` | `2026-10` | | NIST IR 8547 Executive Summary and §4.1.2, citing EO 14412 and OMB M-26-15 | primary (the memorandum itself was not read) |
+| `cnsa-2.0` | `2022-09-faq-2.1` | | [NSA CNSA 2.0](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF) and FAQ | **secondary**: the NSA site refused automated download; verify dates against the NSA documents |
+
+### `pqshift-baseline`: classical hygiene
+
+Cryptography that is unsafe today, with or without a quantum computer.
+
+| Rule | Level | Matches |
+|---|---|---|
+| `BASE-BROKEN` | error | Classically broken algorithms and modes (DES, 3DES, RC4, ECB, RSA and DH below 1024 bits, …) |
+| `BASE-BROKEN-HASH` | warning | Collision-broken hashes (MD5, SHA-1). A warning, not an error, because checksums and cache keys are common: suppress a non-security use with that reason, or in Python pass `usedforsecurity=False` |
+| `BASE-WEAK` | warning | Below current classical minimums (RSA-1024, P-192, PKCS#1 v1.5 encryption, signatures over SHA-1, …) |
+| `BASE-PRIVATE-KEY` | error | A private key committed to the repository |
+| `BASE-UNPINNED` | note | A signature or key-exchange algorithm decided at runtime |
+
+### `nist-ir-8547`: the NIST transition
+
+| Rule | Before | Deprecated after | Disallowed after |
+|---|---|---|---|
+| `IR8547-QV-SIGNATURE`: quantum-vulnerable signatures (Table 2) | warning | 2030-12-31: warning | 2035-12-31: **error** |
+| `IR8547-QV-KEY-ESTABLISHMENT`: quantum-vulnerable key establishment (Table 4) | warning | 2030-12-31: warning | 2035-12-31: **error** |
+| `IR8547-QV-UNKNOWN-PURPOSE`: a quantum-vulnerable key whose purpose the source does not show | warning | 2030-12-31: warning | 2035-12-31: **error** |
+| `IR8547-SHA1`: SHA-1 for any use (Table 8, note 4) | warning | | 2030-12-31: **error** |
+| `IR8547-SYM-112`: 112-bit symmetric strength (§4.1.3) | warning | | 2029-12-31: **error** |
+
+Deprecated means "allowed, with risk accepted", so it stays a warning. IR 8547 also notes that
+application guidance may require earlier migration for key establishment because recorded traffic can be
+decrypted later; the migration plan ranks key establishment ahead of signatures for that reason.
+
+### `us-omb-m-26-15`: prioritized US federal systems (opt in)
+
+For high value assets, high impact systems and systems with highly sensitive data only.
+
+| Rule | Before | Error after |
+|---|---|---|
+| `M2615-KEY-ESTABLISHMENT` | warning | 2030-12-31 |
+| `M2615-SIGNATURE` | warning | 2031-12-31 |
+
+### `cnsa-2.0`: US National Security Systems (opt in)
+
+| Rule | Level | Matches |
+|---|---|---|
+| `CNSA-QV` | warning; **error** after 2032-12-31 | Any quantum-vulnerable public-key algorithm |
+| `CNSA-AES` | warning | AES below 256 bits |
+| `CNSA-HASH` | warning | SHA-2 below SHA-384 |
+| `CNSA-PQ-PARAMS` | warning | ML-KEM below 1024, ML-DSA below 87 |
+
+The pack uses CNSA 2.0's 2033 "exclusively use" date for browsers, servers and cloud services. Software
+and firmware signing and networking equipment have 2030 dates: evaluate with `--as-of` accordingly.
+
+## Dates and `--as-of`
+
+Phased rules pick their level from the **as-of date**, which defaults to today (UTC). A level changes on
+the day *after* the date in the rule, so `disallowedAfter: 2035-12-31` makes a finding an error from
+2036-01-01. To see what a deadline will do to your codebase before it arrives:
+
+```sh
+pqshift scan --as-of 2036-01-01 --fail-on error
+```
+
+The as-of date and pack versions are recorded in every output (JSON `asOf` and `policies`, CBOM metadata
+properties, SARIF run properties), so a result can be reproduced later.
+
+## Test, example and vendored code
+
+Paths are classified as `production`, `test`, `example` or `vendored` (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+`testCode` decides what policies do with the rest:
+
+| `testCode` | Effect |
+|---|---|
+| `note` (default) | Levels are capped at `note`: visible, never failing the build |
+| `same` | Treated like production code |
+| `ignore` | Policies are not evaluated (the finding stays in the inventory) |
+
+## Configuration
+
+`pqshift.yaml` (or `.pqshift.yaml`) in the scanned directory, or `--config <file>`. `pqshift init` writes a
+commented one. Every key is optional; unknown keys are rejected so a typo fails instead of silently doing
+nothing.
+
+```yaml
+policies: [pqshift-baseline, nist-ir-8547]   # built-in packs, in order
+customPolicies: [policy/acme.yaml]           # paths relative to this file
+failOn: error                                # error | warning | note | none
+asOf: "2031-01-01"                           # default: today
+testCode: note                               # note | same | ignore
+exclude: ["legacy/**", "*.min.js"]           # gitignore syntax, on top of .gitignore
+maxFileKiB: 1024
+suppressions:
+  - id: PQS-1a2b3c4d
+    reason: "Partner API pins RS256; partner migrates in 2027"
+    expires: "2027-06-30"
+context:                                     # optional; only used in the plan's scenario section
+  dataSensitivity: confidential              # public | internal | confidential | restricted
+  confidentialityLifetimeYears: 10
+  exposure: internet                         # internet | internal | offline
+  migrationYears: 4
+  scenarioCrqcYear: 2035
+```
+
+Command-line flags override the file: `--policy`, `--as-of`, `--test-code`, `--exclude`, `--max-file-kib`,
+`--fail-on`.
+
+## Suppressions
+
+A suppression accepts a finding on the record. It needs a `reason` and at least one selector; every
+selector given must match:
+
+| Selector | Matches |
+|---|---|
+| `id` | The display id, `PQS-1a2b3c4d` |
+| `fingerprint` | The full fingerprint or a prefix of it |
+| `rule` | A detection rule id, such as `node.crypto.hash` |
+| `path` | A gitignore-style pattern, such as `scripts/**` |
+| `algorithm` | An algorithm name, such as `MD5` |
+
+Suppressed findings stay in every output (SARIF `suppressions` with status `accepted` and the reason; JSON
+`suppressed`) but do not count toward `--fail-on`. When `expires` is earlier than the as-of date, the
+suppression stops applying, the finding is back, and the scan prints
+`Suppression expired on … and no longer applies: <reason>` on stderr.
+
+Ids and fingerprints follow the code: if the line at the site changes, the suppression no longer matches,
+which is intended. Use `path` with `algorithm` for a broader, deliberate decision.
+
+## Custom packs
+
+A pack is YAML validated against a strict schema (`src/policy/types.ts`). `pqshift policy show <file>.yaml`
+validates one and prints it; list it under `customPolicies` to use it. With `policies: []`, only your
+custom packs apply.
+
+```yaml
+id: acme-crypto
+version: "2027.1"
+title: ACME cryptography standard
+description: Internal standard CS-12.
+scope: All ACME production services.
+source:
+  title: ACME CS-12 v3
+  url: https://intranet.example.com/cs-12
+  verification: primary      # primary | secondary | none
+  retrieved: "2027-01-15"
+rules:
+  - id: ACME-NO-RSA-ENC
+    title: No RSA encryption
+    match: { algorithm: [RSA], purpose: [data-encryption, key-establishment] }
+    level: error
+    message: RSA encryption is not allowed by CS-12 §4. Use ML-KEM-768 hybrid.
+  - id: ACME-QV-SIGN
+    title: Quantum-vulnerable signatures
+    match: { quantum: [vulnerable], purpose: [authentication] }
+    phases:
+      deprecatedAfter: "2028-12-31"
+      disallowedAfter: "2030-12-31"
+      levels: { before: note, deprecated: warning, disallowed: error }
+    message: CS-12 retires classical signatures by 2031.
+```
+
+A rule needs `level` or `phases`. Every `match` field narrows the match; all given fields must hold:
+
+| Field | Values |
+|---|---|
+| `quantum` | `vulnerable`, `resistant`, `reduced`, `hybrid`, `unknown` |
+| `classical` | `broken`, `weak`, `acceptable`, `unknown` |
+| `purpose`, `notPurpose` | `authentication`, `key-establishment`, `data-encryption`, `integrity`, `password-storage`, `key-derivation`, `transport-security`, `non-security`, `unknown` |
+| `primitive`, `notPrimitive` | CycloneDX primitives: `signature`, `kem`, `key-agree`, `pke`, `ae`, `block-cipher`, `stream-cipher`, `hash`, `xof`, `mac`, `kdf`, `drbg`, `key-wrap`, `combiner`, `other`, `unknown` |
+| `algorithm` | Algorithm names as they appear in findings (`RSA`, `ECDSA`, `AES`, `ML-KEM`, …) |
+| `ruleId` | Detection rule ids from [RULES.md](RULES.md) |
+| `parameterSet` | `ML-KEM-768`, `ML-DSA-65`, … |
+| `hash` | The hash parameter of a signature or MAC (`SHA-1`, `SHA-256`, …) |
+| `keySizeBelow` | Key size in bits |
+| `unresolved` | `true` for findings whose algorithm is not visible in the source |
+| `scope` | `production`, `test`, `example`, `vendored` |
+
+Packs are data only: no expressions, no code, no network. A pack cannot change a finding's facts.
