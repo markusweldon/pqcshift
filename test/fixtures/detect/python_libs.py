@@ -77,3 +77,22 @@ def hashed_host(salt, hostname):
     if salt is None:
         salt = os.urandom(sha1().digest_size)
     return HMAC(salt, hostname, sha1).digest()  # pqs: HMAC integrity hash=SHA-1
+
+
+def hybrid(peer_x25519, peer_mlkem_bytes):
+    from cryptography.hazmat.primitives.asymmetric import mlkem
+    pub = mlkem.MLKEM768PublicKey.from_public_bytes(peer_mlkem_bytes)  # pqs: ML-KEM key-establishment parameterSet=ML-KEM-768
+    shared, ct = pub.encapsulate()  # pqs: ML-KEM key-establishment parameterSet=ML-KEM-768
+    sk = mlkem.MLKEM1024PrivateKey.generate()  # pqs: ML-KEM key-establishment parameterSet=ML-KEM-1024
+    from cryptography.hazmat.primitives.asymmetric import mldsa
+    signer = mldsa.MLDSA65PrivateKey.generate()  # pqs: ML-DSA authentication parameterSet=ML-DSA-65
+    return signer.sign(b"x")  # pqs: ML-DSA authentication parameterSet=ML-DSA-65
+
+try:
+    from cryptography.hazmat.primitives.asymmetric import mlkem as optional_mlkem
+except ImportError:
+    optional_mlkem = None
+
+
+def optional_pq():
+    return optional_mlkem.MLKEM768PrivateKey.generate()  # pqs: ML-KEM key-establishment parameterSet=ML-KEM-768

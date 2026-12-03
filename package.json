@@ -45,7 +45,8 @@
     "build": "vite build",
     "bench": "tsx benchmarks/run.ts",
     "examples": "tsx scripts/examples.ts",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "docs:rules": "tsx scripts/rules-doc.ts"
   },
   "devDependencies": {
     "@babel/parser": "8.1.5",

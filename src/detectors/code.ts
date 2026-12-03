@@ -83,9 +83,20 @@ export function dropNested(obs: Observation[]): Observation[] {
   return obs.filter((o) => !obs.some((p) => p !== o && p.ruleId === o.ruleId && p.algorithm === o.algorithm && within(o.location, p.location)));
 }
 
+const CLASSICAL_KX = new Set(['X25519', 'X448', 'ECDH', 'EC', 'DH']);
+/**
+ * Classical key agreement in a file that also uses ML-KEM is often the classical half of a hybrid
+ * exchange (X25519 + ML-KEM-768). Said in a note so a person checks it; the advice is not changed on a
+ * heuristic.
+ */
+export function noteHybrid(obs: Observation[]): Observation[] {
+  if (!obs.some((o) => o.algorithm === 'ML-KEM')) return obs;
+  return obs.map((o) => (o.algorithm && CLASSICAL_KX.has(o.algorithm) && (o.purpose === 'key-establishment' || o.purpose === 'unknown') ? { ...o, notes: [...o.notes, 'This file also uses ML-KEM: this may be the classical half of a hybrid key exchange, which is the recommended transition design. Check before migrating it.'] } : o));
+}
+
 export function detect(file: FileInput, language: Language): DetectorOutput {
   const out = detectRaw(file, language);
-  return { ...out, observations: dropNested(out.observations) };
+  return { ...out, observations: noteHybrid(dropNested(out.observations)) };
 }
 
 function detectRaw(file: FileInput, language: Language): DetectorOutput {

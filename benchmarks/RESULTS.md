@@ -8,21 +8,21 @@ The corpus (`test/fixtures/detect`) annotates every line that must produce a fin
 
 | | |
 |---|---:|
-| Expected findings | 104 |
+| Expected findings | 112 |
 | Precision (call sites) | 100.0% |
 | Recall (call sites) | 100.0% |
-| Algorithm and purpose exactly right | 104 of 104 (100.0%) |
+| Algorithm and purpose exactly right | 112 of 112 (100.0%) |
 
 | File | Expected | Found | False positives | Missed |
 |---|---:|---:|---:|---:|
 | libraries.ts | 23 | 23 | 0 | 0 |
 | node-crypto.ts | 36 | 36 | 0 | 0 |
-| python_libs.py | 36 | 36 | 0 | 0 |
-| webcrypto-tls.ts | 9 | 9 | 0 | 0 |
+| python_libs.py | 43 | 43 | 0 | 0 |
+| webcrypto-tls.ts | 10 | 10 | 0 | 0 |
 
 ## Throughput
 
-560 files, 5.2 MiB, 4,160 findings: **1090 ms** (best of 3), about 514 files per second on one core.
+560 files, 5.3 MiB, 4,480 findings: **1119 ms** (best of 3), about 500 files per second on one core.
 
 ## Real projects
 

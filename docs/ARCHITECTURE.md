@@ -1,0 +1,152 @@
+# Architecture
+
+PQShift is a pipeline of pure functions over one canonical model (`src/core/model.ts`). Detectors
+produce **Observations**, the classifier turns them into **Findings**, policy packs add levels, and
+exporters, the migration plan, the CLI and the MCP server only read Findings. Nothing in the pipeline
+talks to the network, and nothing executes code from the scanned repository.
+
+```
+            ┌──────────── src/discovery ────────────┐
+ directory ─┤ walk: .gitignore, excludes, size cap, ├─ files + coverage
+            │ symlinks skipped, binary sniffing     │   (unsupported languages counted)
+            └───────────────────────────────────────┘
+                              │
+            ┌──────────── src/detectors ────────────┐
+            │ js/frontend.ts      Babel AST          │
+            │ python/frontend.ts  Lezer tree         │──► CallSite (api, args, kwargs, span)
+            │ pem/pem.ts          DER / OpenSSH      │
+            │ manifest/           package.json, PyPI │──► LibraryAsset
+            └───────────────────────────────────────┘
+                              │ rule table: api → handle(CallSite) → Draft[]
+            ┌──────────── src/rules ────────────────┐
+            │ js.ts, python.ts, helpers.ts          │──► Observation
+            │ src/registry/normalize.ts (names)     │    algorithm, params, operation, purpose,
+            └───────────────────────────────────────┘    resolution, confidence, notes
+                              │
+            ┌──────────── src/core ─────────────────┐
+            │ classify.ts  registry → quantum,      │
+            │              classical, reasons       │──► Finding (+ fingerprint, id, scope)
+            │ src/migration/advise.ts → action      │
+            │ src/policy/engine.ts → levels by date │
+            └───────────────────────────────────────┘
+                              │
+     ┌──────────┬─────────────┼──────────────┬───────────────┐
+  text (cli)  JSON scan   CycloneDX CBOM   SARIF 2.1.0   Markdown plan
+                              │
+                    src/baseline/compare.ts: diff, judge, verify
+```
+
+## Language front-ends
+
+Both front-ends answer one question: *which known cryptographic API does this call reach, and with which
+arguments?* They produce the same intermediate representation (`src/detectors/ir.ts`), so rules are
+language-neutral tables keyed by a canonical API name such as `crypto.createHash` or
+`cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key`.
+
+**JavaScript and TypeScript** (`@babel/parser`, with TypeScript and JSX plugins; retried without JSX for
+`<T>x` casts):
+
+- Lexical scopes with hoisting. A binding is an API reference (`import { createHash } from 'node:crypto'`,
+  `const c = require('crypto')`, `const { subtle } = globalThis.crypto`), a constant value, a member of
+  either, or opaque. A parameter or local that shadows an import is opaque, so it is never reported.
+- Module names are normalized (`node:crypto` and `crypto`, `crypto-js/md5`, `@noble/curves/nist`).
+- Values are evaluated with bounded constant propagation: string and number literals, template literals,
+  `+` concatenation, object literals with spreads (later keys win), arrays, `as`/`satisfies`/`!`
+  wrappers. Anything else is `unknown` with its source text.
+- Builder chains are followed for fluent APIs (`new SignJWT(...).setProtectedHeader({ alg })`).
+- Calls inside `describe`/`it`/`test` blocks are marked as test code.
+
+**Python** (`@lezer/python`, which recovers from syntax errors):
+
+- Two passes: collect bindings (imports, aliases, assignments, class and function scopes), then report.
+- A name assigned more than once in a scope, and every function parameter, is opaque: PQShift does not
+  guess which assignment reaches a call.
+- Factory calls give typed instances (`k = rsa.generate_private_key(...)`, then `k.sign(...)`). On an
+  untyped receiver, a small set of method names (`.sign`, `.encrypt`, `.exchange`) is matched at
+  medium confidence when an argument names the algorithm (`ec.ECDSA(...)`, `padding.OAEP(...)`).
+- Calls whose result is only used for its size (`sha1().digest_size`) are not usages.
+- `test_*` functions, `Test*` classes, `conftest.py` and test directories mark test code.
+
+**Files.** PEM blocks are decoded and parsed with Node's `X509Certificate` and `createPublicKey`, plus a
+small DER reader for certificate signature OIDs and private-key headers (PKCS#8, PKCS#1, SEC1). OpenSSH
+private keys are read only up to their public section. Private-key bytes never enter a finding.
+
+## Resolution, confidence and purpose
+
+Every finding records how its algorithm was established:
+
+| Resolution | Example |
+|---|---|
+| `resolved` | `createHash('sha256')`, or a constant that flows into the call |
+| `api-implied` | `hashlib.md5()`, `Ed25519PrivateKey.generate()` |
+| `library-default` | `jwt.sign(claims, key)`: jsonwebtoken documents HS256 as the default |
+| `unresolved` | `createHash(process.env.ALG)`, `crypto.sign(null, data, key)` (follows the key type) |
+
+**Purpose** is set only when the API proves it: `createSign` signs, `diffieHellman` agrees on keys,
+`publicEncrypt` encrypts. `generateKeyPairSync('rsa')` alone does not say whether the key will sign or
+decrypt, so its purpose is `unknown`, and an unknown purpose never receives an automatic post-quantum
+target. The migration engine then says what to find out instead.
+
+## Classification
+
+`src/registry/algorithms.ts` holds one entry per algorithm family with its CycloneDX primitive, quantum
+status and reason, a function from parameters to classical status (SP 800-57 strength equivalences for
+RSA and DH, curve sizes for EC, mode for block ciphers, iterations for PBKDF2), the NIST PQC security
+category, and references. A few facts depend on purpose and are applied in `src/core/classify.ts`:
+signatures over SHA-1 or MD5 are weak; RSA PKCS#1 v1.5 encryption is weak; TLS pinned to classical groups
+is quantum-vulnerable.
+
+Quantum and classical status are never combined into one score. A finding can be classically broken and
+quantum-reduced (MD5), classically fine and quantum-vulnerable (X25519), or both bad (RSA-1024).
+
+## Fingerprints
+
+A finding's fingerprint is SHA-256 over the rule id, path, algorithm, operation, the whitespace-stripped
+snippet, and an occurrence index for identical snippets in one file. It survives line moves and
+reformatting, and changes when the code at the site changes. The display id `PQS-xxxxxxxx` is its first
+32 bits. SARIF carries it as `partialFingerprints["pqshiftFingerprint/v1"]`.
+
+## Verification
+
+`src/baseline/compare.ts` matches findings by fingerprint (unchanged), then by same file, compatible API
+and within five lines (changed in place); the rest are resolved or introduced. `judge(before, after)`
+decides whether a changed finding is an appropriate replacement *for the original purpose*, using only
+registry facts. Introduced broken, weak or quantum-vulnerable usage in production code is a regression.
+
+## Determinism
+
+For the same input files, registry version and policy versions, a scan produces the same findings in the
+same order with the same fingerprints; only `startedAt` and `durationMs` differ (a test checks this).
+The CBOM serial number is derived from the scan, so the same scan gives the same CBOM.
+
+## Browser-safe core
+
+`src/detectors/code.ts`, `src/core/findings.ts`, `src/core/check.ts`, the registry, rules, policy engine
+and exporters import no Node built-ins, so the website's in-browser demo runs the same engine.
+`src/detectors/index.ts` adds the PEM detector, which needs `node:crypto`.
+
+## Packaging
+
+`vite build` bundles the CLI and MCP server into `dist/pqshift.mjs` with every dependency inlined and a
+generated `THIRD-PARTY-LICENSES.txt`. The npm package therefore has no runtime dependencies: installing it
+fetches and runs no other package.
+
+## Limitations
+
+These are reported, not hidden: each scan's `coverage.limitations` lists them, and unsupported files are
+counted per language.
+
+- **Runtime decisions.** Algorithms chosen from configuration, environment variables, a loaded key's
+  type, or a KMS are `unresolved`.
+- **Cross-module values.** Constants are followed within a file only; a value imported from another
+  module is unknown.
+- **Wrappers.** Cryptography reached through your own helper (`sign(data)` that calls `crypto.sign`
+  inside) is reported at the inner call, not at every caller. Libraries that wrap others without being
+  modelled (for example `jws`, used inside `jsonwebtoken`) are not followed.
+- **Implementations.** Code that *implements* algorithms (for example `node-forge`'s own sources) is not
+  usage of a cryptographic API and produces no findings.
+- **Python simplifications.** Class-level names are visible to methods; a name assigned twice is unknown.
+- **JavaScript.** Dynamic property access (`crypto[name]`), `eval`, and untyped wrappers are not followed.
+- **Coverage.** Go, Java, Rust, C/C++, C#, Ruby and PHP are counted but not analyzed. Configuration files
+  (nginx, OpenSSL, SSH), lockfiles, binaries, containers and live TLS endpoints are not scanned yet.
+- **Dependencies.** Manifests are inventoried; code inside `node_modules` or `site-packages` is not scanned.

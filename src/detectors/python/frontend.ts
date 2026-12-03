@@ -132,7 +132,9 @@ export function analyzePython(source: string, opts: PyFrontendOptions): PyFronte
           if (ops.length === 1 && parts[0].name === 'VariableName' && parts[1]?.name === 'AssignOp') {
             const name = text(parts[0]);
             bump(scope, name);
-            scope.bindings.set(name, { kind: 'value', node: parts[2], scope });
+            // `try: from x import y` / `except ImportError: y = None` keeps the import: None is never an API.
+            const keepImport = parts[2] && text(parts[2]) === 'None' && scope.bindings.get(name)?.kind === 'api';
+            if (!keepImport) scope.bindings.set(name, { kind: 'value', node: parts[2], scope });
           } else {
             for (const p of parts) if (p.name === 'VariableName' && parts.indexOf(p) < parts.indexOf(ops[ops.length - 1] ?? p)) {
               bump(scope, text(p));

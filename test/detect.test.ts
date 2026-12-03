@@ -114,3 +114,15 @@ c.createCipheriv(\`aes-\${bits}-cbc\`, k, iv);`);
     expect(() => detect({ path: 'a.py', source: 'def (:\n  hashlib.md5(' }, 'python')).not.toThrow();
   });
 });
+
+describe('hybrid key exchange', () => {
+  it('notes classical key agreement next to ML-KEM, without changing the finding', () => {
+    const src = `from cryptography.hazmat.primitives.asymmetric import mlkem, x25519\nk = x25519.X25519PrivateKey.generate()\nm = mlkem.MLKEM768PrivateKey.generate()\n`;
+    const [x, m] = detect({ path: 'kex.py', source: src }, 'python').observations;
+    expect(x.algorithm).toBe('X25519');
+    expect(x.notes.join(' ')).toMatch(/classical half of a hybrid/);
+    expect(m.notes.join(' ')).not.toMatch(/hybrid/);
+    const alone = detect({ path: 'kex.py', source: src.split('\n').slice(0, 2).join('\n') }, 'python').observations;
+    expect(alone[0].notes.join(' ')).not.toMatch(/hybrid/);
+  });
+});

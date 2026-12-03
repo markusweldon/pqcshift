@@ -233,8 +233,8 @@ const webGenerate: Rule = {
   handle: (s) => [webDraft(s.args[0], 'keygen', s.args[2])],
 };
 const webImport: Rule = {
-  id: 'js.webcrypto.import', version: 1, library: WEB, apis: ['webcrypto.subtle.importKey', 'webcrypto.subtle.unwrapKey'],
-  handle: (s) => [webDraft(s.api.endsWith('unwrapKey') ? s.args[4] : s.args[2], 'key-import', s.api.endsWith('unwrapKey') ? s.args[6] : s.args[4])],
+  id: 'js.webcrypto.import', version: 1, library: WEB, apis: ['webcrypto.subtle.importKey'],
+  handle: (s) => [webDraft(s.args[2], 'key-import', s.args[4])],
 };
 const webSign: Rule = {
   id: 'js.webcrypto.sign', version: 1, library: WEB, apis: ['webcrypto.subtle.sign', 'webcrypto.subtle.verify'],
@@ -260,8 +260,10 @@ const webDerive: Rule = {
   },
 };
 const webWrap: Rule = {
-  id: 'js.webcrypto.wrap', version: 1, library: WEB, apis: ['webcrypto.subtle.wrapKey'],
-  handle: (s) => [{ ...webDraft(s.args[3], 'encrypt'), purpose: 'key-establishment' }],
+  id: 'js.webcrypto.wrap', version: 2, library: WEB, apis: ['webcrypto.subtle.wrapKey', 'webcrypto.subtle.unwrapKey'],
+  // wrapKey(format, key, wrappingKey, wrapAlgorithm) and unwrapKey(format, wrapped, unwrappingKey, unwrapAlgorithm, ...):
+  // the wrapping algorithm is the cryptographic operation; the unwrapped key's own algorithm is not.
+  handle: (s) => [{ ...webDraft(s.args[3], s.api.endsWith('unwrapKey') ? 'decrypt' : 'encrypt'), purpose: 'key-establishment' }],
 };
 const webKem: Rule = {
   id: 'js.webcrypto.kem', version: 1, library: WEB, apis: ['webcrypto.subtle.encapsulateKey', 'webcrypto.subtle.encapsulateBits', 'webcrypto.subtle.decapsulateKey', 'webcrypto.subtle.decapsulateBits'],

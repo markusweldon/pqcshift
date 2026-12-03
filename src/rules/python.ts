@@ -147,6 +147,26 @@ const edxUse: Rule = {
   },
 };
 
+// cryptography >= 47: ML-KEM and ML-DSA (FIPS 203, 204).
+const PQ_KEYS: Record<string, { alg: 'ML-KEM' | 'ML-DSA'; set: string }> = {
+  ...Object.fromEntries(['512', '768', '1024'].flatMap((n) => [`mlkem.MLKEM${n}PrivateKey`, `mlkem.MLKEM${n}PublicKey`].map((k) => [k, { alg: 'ML-KEM' as const, set: `ML-KEM-${n}` }]))),
+  ...Object.fromEntries(['44', '65', '87'].flatMap((n) => [`mldsa.MLDSA${n}PrivateKey`, `mldsa.MLDSA${n}PublicKey`].map((k) => [k, { alg: 'ML-DSA' as const, set: `ML-DSA-${n}` }]))),
+};
+const PQ_CTORS = ['generate', 'from_seed_bytes', 'from_public_bytes'];
+const PQ_USE: Record<string, Draft['operation']> = { encapsulate: 'encapsulate', decapsulate: 'decapsulate', sign: 'sign', verify: 'verify' };
+const pqRule: Rule = {
+  id: 'py.cryptography.pqc', version: 1, library: CRYPTOGRAPHY,
+  apis: Object.keys(PQ_KEYS).flatMap((k) => PQ_CTORS.flatMap((c) => [`${ASYM}.${k}.${c}`, ...Object.keys(PQ_USE).map((m) => `${ASYM}.${k}.${c}().${m}`)])),
+  handle: (s) => {
+    const rest = s.api.slice(ASYM.length + 1);
+    const key = Object.keys(PQ_KEYS).find((k) => rest.startsWith(`${k}.`))!;
+    const { alg, set } = PQ_KEYS[key];
+    const use = /\(\)\.(\w+)$/.exec(rest)?.[1];
+    const operation: Draft['operation'] = use ? PQ_USE[use] : rest.endsWith('.generate') ? 'keygen' : 'key-import';
+    return [implied(alg, { params: { parameterSet: set }, operation, purpose: alg === 'ML-KEM' ? 'key-establishment' : 'authentication' })];
+  },
+};
+
 /** `key.sign(data, padding, hash)`, `key.sign(data, ec.ECDSA(hash))`, `pub.encrypt(msg, padding.OAEP(...))`, `key.exchange(ec.ECDH(), peer)`. */
 function asymUse(s: CallSite, method: string): Draft[] {
   const pad = s.args.find((a) => /asymmetric\.padding\.(PSS|PKCS1v15|OAEP)$/.test(apiOf(a) ?? ''));
@@ -405,7 +425,7 @@ const sslCurve: Rule = {
 
 export const PY_RULES: Rule[] = [
   hashlibFixed, hashlibNew, hashlibPbkdf2, hashlibScrypt, hmacNew,
-  rsaGen, dsaGen, dhGen, ecGen, edxGen, edxUse, asymUseRule, cipherRule, aeadRule, hashRule, hmacRule, kdfRule, fernetRule, x509Sign,
+  rsaGen, dsaGen, dhGen, ecGen, edxGen, edxUse, pqRule, asymUseRule, cipherRule, aeadRule, hashRule, hmacRule, kdfRule, fernetRule, x509Sign,
   pcRsa, pcDsa, pcEcc, pcCipher, pcRsaCipher, pcSig, pcHash, pcHmac, pcKdf,
   pyjwtEncode, pyjwtDecode, pyjoseEncode, pyjoseDecode, oqs,
   sslContext, sslCiphers, sslCurve,
