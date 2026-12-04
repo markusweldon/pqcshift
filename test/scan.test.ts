@@ -83,3 +83,20 @@ describe('OpenSSH keys', () => {
     expect(opensshInfo(Buffer.from('openssh-key-v1\0\0\0\xff\xff'))).toEqual({});
   });
 });
+
+describe('in-memory scan (browser demo)', () => {
+  it('finds, classifies and evaluates code without the file system', async () => {
+    const { scanSnippets } = await import('../src/core/snippet');
+    const r = scanSnippets(
+      [
+        { path: 'auth.ts', source: "import jwt from 'jsonwebtoken';\nexport const t = jwt.sign({ sub: 1 }, key, { algorithm: 'RS256' });\n" },
+        { path: 'vault.py', source: 'import hashlib\nh = hashlib.md5(data).hexdigest()\n' },
+        { path: 'main.go', source: 'package main\n' },
+      ],
+      { asOf: '2026-12-04' },
+    );
+    expect(r.findings.map((f) => `${f.algorithm} ${f.purpose} ${f.quantum}/${f.classical}`)).toEqual(['RSA authentication vulnerable/unknown', 'MD5 integrity reduced/broken']);
+    expect(r.unsupported).toEqual(['main.go']);
+    expect(r.findings[1].policy.some((p) => p.rule === 'BASE-BROKEN-HASH')).toBe(true);
+  });
+});

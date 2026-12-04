@@ -34,7 +34,7 @@ describe('browser-safe core', () => {
         else if (spec.startsWith('.')) visit(res(dir(file), spec.endsWith('.ts') ? spec : `${spec}.ts`));
       }
     };
-    for (const entry of ['detectors/code.ts', 'core/findings.ts', 'core/check.ts', 'export/index.ts']) visit(res(root, entry));
+    for (const entry of ['detectors/code.ts', 'core/findings.ts', 'core/check.ts', 'core/snippet.ts', 'export/index.ts']) visit(res(root, entry));
     expect(bad).toEqual([]);
     expect(seen.size).toBeGreaterThan(10);
   });
