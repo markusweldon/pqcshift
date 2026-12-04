@@ -36,4 +36,12 @@ policy change; it applies to people too.
 - Do not add runtime dependencies.
 - Facts about standards must cite the primary source.
 
-By contributing, you agree that your contribution is licensed under the [Apache License 2.0](LICENSE).
+## Releasing
+
+1. Set `version` in `package.json` and move the CHANGELOG entry out of "unreleased".
+2. Merge to `main`, then tag it: `git tag v0.1.0 && git push origin v0.1.0`.
+3. The Release workflow checks the tag matches `package.json`, runs the tests, publishes to npm with
+   provenance (tags with a hyphen go to the `next` dist-tag) and creates the GitHub release with the
+   bundle attached. It needs the `NPM_TOKEN` secret and a public repository.
+
+By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).

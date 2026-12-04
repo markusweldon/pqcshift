@@ -16,4 +16,6 @@ First release.
 - Baseline, diff and verify with per-finding verdicts and regressions.
 - Outputs: terminal, JSON, CycloneDX 1.7 CBOM (algorithms, protocols, certificates, libraries), SARIF 2.1.0.
 - Read-only MCP server with seven tools.
-- Single-file npm bundle with no runtime dependencies.
+- Single-file npm bundle with no runtime dependencies, published with npm provenance.
+- Website at pqshift.dev with an in-browser playground running the same engine.
+- MIT License.

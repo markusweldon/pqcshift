@@ -1,0 +1,67 @@
+name: Release
+
+# Publishes to npm with provenance when a version tag (v0.1.0, v0.2.0-beta.1, ...) is pushed.
+# Needs the repository secret NPM_TOKEN (an npm automation or granular token with publish rights).
+# npm provenance requires the GitHub repository to be public.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Check the tag matches package.json
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Smoke-test the bundle
+        run: |
+          node dist/pqshift.mjs --version
+          node dist/pqshift.mjs scan test/fixtures/detect --format json --output /tmp/scan.json --fail-on none
+          node -e 'const r=require("/tmp/scan.json"); if (!r.findings.length) { console.error("no findings"); process.exit(1) }'
+
+      - name: Publish to npm
+        run: |
+          tag=latest
+          case "${GITHUB_REF_NAME}" in *-*) tag=next ;; esac
+          npm publish --provenance --access public --tag "$tag"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create the GitHub release
+        run: |
+          prerelease=""
+          case "${GITHUB_REF_NAME}" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "${GITHUB_REF_NAME}" dist/pqshift.mjs dist/THIRD-PARTY-LICENSES.txt \
+            --title "${GITHUB_REF_NAME}" --generate-notes $prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}

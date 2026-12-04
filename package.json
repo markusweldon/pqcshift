@@ -2,7 +2,7 @@
   "name": "pqshift",
   "version": "0.1.0",
   "description": "Find every key that breaks on Q-Day, and prove you've fixed it. Local-first cryptographic discovery, post-quantum migration planning and migration verification, with CycloneDX CBOM, SARIF and an MCP server.",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "pqshift": "dist/pqshift.mjs"

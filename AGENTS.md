@@ -39,7 +39,7 @@ Run `npm run typecheck && npm test` before every commit.
 7. **Deterministic.** No clocks, randomness or environment in findings; time-dependent judgments use the
    scan's `asOf` date.
 8. **No runtime dependencies.** Add packages as `devDependencies`; the bundle inlines them. Check the
-   license is compatible with Apache-2.0.
+   license is compatible with MIT.
 9. **The browser-safe core stays browser-safe.** `src/detectors/code.ts`, `src/core/findings.ts`,
    `src/core/check.ts`, `src/registry`, `src/rules`, `src/policy/engine.ts` and `src/export` must not import
    Node built-ins.

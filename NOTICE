@@ -1,7 +1,7 @@
 PQShift
 Copyright 2026 Markus Weldon
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+PQShift is licensed under the MIT License (see LICENSE). The files below keep their own licenses.
 
 schemas/vendor/bom-1.7.schema.json, cryptography-defs.schema.json, spdx.schema.json and
 jsf-0.82.schema.json are from the CycloneDX specification (https://github.com/CycloneDX/specification),

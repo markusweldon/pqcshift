@@ -7,7 +7,7 @@
 Local-first cryptographic discovery and post-quantum migration for JavaScript, TypeScript and Python.
 
 [![ci](https://github.com/markusweldon/pqshift/actions/workflows/ci.yml/badge.svg)](https://github.com/markusweldon/pqshift/actions/workflows/ci.yml)
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-c6f432?labelColor=0a0e16)](LICENSE)
+[![license: MIT](https://img.shields.io/badge/license-MIT-c6f432?labelColor=0a0e16)](LICENSE)
 [![CycloneDX 1.7 CBOM](https://img.shields.io/badge/CBOM-CycloneDX%201.7-7db2ff?labelColor=0a0e16)](docs/OUTPUTS.md#cyclonedx-17-cbom)
 [![SARIF 2.1.0](https://img.shields.io/badge/SARIF-2.1.0-7db2ff?labelColor=0a0e16)](docs/OUTPUTS.md#sarif-210)
 [![MCP](https://img.shields.io/badge/MCP-read--only-bfa2ff?labelColor=0a0e16)](#use-it-from-an-ai-agent-mcp)
@@ -283,4 +283,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as desc
 
 ## License
 
-[Apache-2.0](LICENSE). Vendored CycloneDX and SARIF schemas keep their own licenses; see [NOTICE](NOTICE).
+[MIT](LICENSE). Vendored CycloneDX and SARIF schemas keep their own licenses; see [NOTICE](NOTICE).
