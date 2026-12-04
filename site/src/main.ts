@@ -1,5 +1,7 @@
 import './style.css';
 import { SAMPLES } from './samples';
+import { initHero } from './hero';
+import { initMotion } from './motion';
 
 type Engine = typeof import('./engine');
 type Finding = ReturnType<Engine['scanSnippets']>['findings'][number];
@@ -56,122 +58,9 @@ for (const btn of $$<HTMLButtonElement>('.copy')) {
   });
 }
 
-// ---------------------------------------------------------------- hero lattice
-// A skewed lattice. Some points are classical keys (red); a wave shifts them to their post-quantum
-// replacement (lime), chosen by purpose, exactly as the migration plan would.
-const PAIRS: [string, string][] = [
-  ['RSA-2048 · sign', 'ML-DSA-65'],
-  ['X25519 · kex', 'X25519MLKEM768'],
-  ['ECDSA P-256', 'ML-DSA-44'],
-  ['RS256 JWT', 'ML-DSA-65'],
-  ['ECDH P-384', 'ML-KEM-1024'],
-  ['RSA-OAEP · wrap', 'ML-KEM-768'],
-];
-
-function initLattice() {
-  const canvas = $<HTMLCanvasElement>('#lattice');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  let w = 0;
-  let h = 0;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  const N = 7;
-  type P = { u: number; v: number; x: number; y: number; label?: [string, string]; phase: number };
-  const pts: P[] = [];
-  const chosen = [9, 16, 19, 30, 33, 38];
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) pts.push({ u: i, v: j, x: 0, y: 0, phase: Math.random() * Math.PI * 2 });
-  chosen.forEach((k, n) => (pts[k].label = PAIRS[n]));
-  const fit = () => {
-    const r = canvas.getBoundingClientRect();
-    w = r.width;
-    h = r.height;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  fit();
-  addEventListener('resize', fit, { passive: true });
-  let mx = -999;
-  let my = -999;
-  canvas.parentElement?.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    mx = e.clientX - r.left;
-    my = e.clientY - r.top;
-  });
-  canvas.parentElement?.addEventListener('pointerleave', () => (mx = my = -999));
-
-  const CYCLE = 9000;
-  const t0 = performance.now();
-  const frame = (now: number) => {
-    const t = reduced ? CYCLE * 0.62 : (now - t0) % CYCLE;
-    // wave position from -0.2 to 1.3 over the first 60% of the cycle, then hold, then fade back
-    const wave = t < CYCLE * 0.6 ? -0.2 + (t / (CYCLE * 0.6)) * 1.5 : t < CYCLE * 0.9 ? 1.3 : 1.3;
-    const reset = t > CYCLE * 0.9 ? (t - CYCLE * 0.9) / (CYCLE * 0.1) : 0;
-    ctx.clearRect(0, 0, w, h);
-    const pad = w * 0.1;
-    const step = (w - pad * 2) / (N - 1);
-    const skew = step * 0.32;
-    for (const p of pts) {
-      const wob = reduced ? 0 : Math.sin(now / 1400 + p.phase) * 1.6;
-      p.x = pad + p.u * step + (p.v - (N - 1) / 2) * skew * 0.5 - skew * 0.25 + wob;
-      p.y = (h - (N - 1) * step * 0.92) / 2 + p.v * step * 0.92 + Math.cos(now / 1700 + p.phase) * (reduced ? 0 : 1.6);
-    }
-    const shifted = (p: P) => (p.u + p.v) / (2 * (N - 1)) < wave && reset < 0.5;
-    // links
-    ctx.lineWidth = 1;
-    for (const p of pts) {
-      for (const [du, dv] of [[1, 0], [0, 1], [1, -1]] as const) {
-        const q = pts.find((x) => x.u === p.u + du && x.v === p.v + dv);
-        if (!q) continue;
-        const on = shifted(p) && shifted(q);
-        ctx.strokeStyle = on ? 'rgba(198,244,50,0.20)' : 'rgba(242,245,250,0.07)';
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(q.x, q.y);
-        ctx.stroke();
-      }
-    }
-    // points and labels
-    ctx.font = '500 11px "JetBrains Mono", ui-monospace, monospace';
-    ctx.textBaseline = 'middle';
-    for (const p of pts) {
-      const front = Math.abs((p.u + p.v) / (2 * (N - 1)) - wave) < 0.07 && reset === 0;
-      const near = Math.hypot(p.x - mx, p.y - my) < 60 || front;
-      const on = shifted(p);
-      if (!p.label) {
-        ctx.fillStyle = on ? 'rgba(198,244,50,0.55)' : near ? 'rgba(242,245,250,0.6)' : 'rgba(242,245,250,0.22)';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, near ? 2.6 : 1.8, 0, Math.PI * 2);
-        ctx.fill();
-        continue;
-      }
-      const color = on ? '#C6F432' : '#FF7B72';
-      ctx.shadowColor = color;
-      ctx.shadowBlur = near ? 26 : 16;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, near ? 6 : 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      const text = on ? p.label[1] : p.label[0];
-      const tw = ctx.measureText(text).width;
-      const lx = Math.min(w - tw - 22, p.x + 12);
-      const ly = p.y - 16;
-      ctx.fillStyle = 'rgba(15,20,31,0.92)';
-      ctx.strokeStyle = on ? 'rgba(198,244,50,0.45)' : 'rgba(255,123,114,0.45)';
-      ctx.beginPath();
-      ctx.roundRect(lx, ly - 10, tw + 14, 20, 10);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = color;
-      ctx.fillText(text, lx + 7, ly + 0.5);
-    }
-    if (!reduced) requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
-initLattice();
+// ---------------------------------------------------------------- hero
+initHero(reduced);
+initMotion(reduced);
 
 // ---------------------------------------------------------------- engine (loaded on demand)
 let enginePromise: Promise<Engine> | null = null;

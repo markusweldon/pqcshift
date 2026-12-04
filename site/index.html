@@ -48,8 +48,7 @@
         <a class="brand" href="/" aria-label="PQShift home">
           <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
             <rect width="64" height="64" rx="17.28" fill="#C6F432" />
-            <path d="M32 10.5 L51.5 31 H39.5 V44.5 H24.5 V31 H12.5 Z" fill="none" stroke="#0A0E16" stroke-width="5.5" stroke-linejoin="round" />
-            <circle cx="17" cy="52.5" r="3" fill="#0A0E16" /><circle cx="32" cy="52.5" r="3" fill="#0A0E16" /><circle cx="47" cy="52.5" r="3" fill="#0A0E16" />
+            <path d="M33.64 43.27 A15 15 0 1 1 43.27 33.64 M35 35 L49 49 M49 39.5 V49 H39.5" fill="none" stroke="#0A0E16" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span>PQShift</span>
         </a>
@@ -73,8 +72,8 @@
         <div class="hero-bg" aria-hidden="true"><div class="grid"></div><div class="glow"></div></div>
         <div class="wrap hero-in">
           <div>
-            <p class="eyebrow"><span class="pill pill-lime">v%PQSHIFT_VERSION% alpha</span> open source · MIT · runs locally</p>
-            <h1 id="hero-title">Every key that breaks on Q-Day.<br /><span class="lime">Found, planned, verified.</span></h1>
+            <p class="eyebrow"><span class="pill pill-lime">v%PQSHIFT_VERSION%</span> open source · MIT · runs locally</p>
+            <h1 id="hero-title">Every key that breaks on Q-Day.<br /><span class="lime" id="hero-lime">Found, planned, verified.</span></h1>
             <p class="lede">
               PQShift reads your JavaScript, TypeScript and Python, finds every cryptographic call, works out what each one is
               <em>for</em>, and tells you what to migrate first and to what. Then it proves the migration is done.
@@ -93,9 +92,24 @@
               <a class="btn btn-ghost" href="https://github.com/markusweldon/pqshift#quick-start">Quick start</a>
             </div>
           </div>
-          <div class="lattice" aria-hidden="true">
-            <canvas id="lattice"></canvas>
-            <div class="lattice-legend mono"><span class="lg-r">quantum-vulnerable</span><span class="lg-l">post-quantum</span></div>
+          <div class="hero-mark qm p0" id="qm" aria-hidden="true">
+            <span class="qm-glow"></span>
+            <span class="qm-tile"></span>
+            <canvas class="qm-cv" id="qm-cv" width="420" height="500"></canvas>
+            <p class="qm-tag mono">simulated scan<span class="qm-hint"> · hover a finding</span></p>
+            <div class="qm-count mono">
+              <span class="qc-q"><b id="qm-q">0</b>quantum-vulnerable</span>
+              <span class="qc-b"><b id="qm-b">0</b>broken today</span>
+              <span class="qc-u"><b id="qm-u">0</b>needs a decision</span>
+              <span class="qc-p"><b id="qm-p">0</b>post-quantum</span>
+            </div>
+            <div class="qm-bar"><i class="b-q"></i><i class="b-b"></i><i class="b-u"></i><i class="b-p"></i></div>
+            <p class="qm-status mono">
+              <span class="qs0">each dot is one crypto call <i class="k-q"></i>quantum <i class="k-b"></i>broken <i class="k-u"></i>unknown use</span>
+              <span class="qs1">planning · broken first, then key exchange, then signatures</span>
+              <span class="qs2">shifting · each target matched to its purpose</span>
+              <span class="qs3">verified · the rescan agrees · unknowns go to a person</span>
+            </p>
           </div>
         </div>
       </section>
@@ -121,6 +135,16 @@
             NIST has published the post-quantum standards and the retirement schedule for everything they replace. Data you
             encrypt with classical key exchange today can be recorded now and decrypted later.
           </p>
+          <div class="rail reveal" id="rail">
+            <div class="rail-track" aria-hidden="true">
+              <i class="rail-fill"></i>
+              <span class="rail-tick" style="--at: 0%"><b class="mono">Aug 2024</b>FIPS 203–205</span>
+              <span class="rail-tick" style="--at: 56.1%"><b class="mono">end 2030</b>deprecated</span>
+              <span class="rail-tick end" style="--at: 100%"><b class="mono">end 2035</b>disallowed</span>
+              <span class="rail-now" id="rail-now"><b class="mono">today</b></span>
+            </div>
+            <p class="rail-count mono"><span><b id="rail-dep">0</b> days until quantum-vulnerable signatures and key exchange are deprecated</span><span><b id="rail-dis" class="red-t">0</b> until they're disallowed <span class="dim">(NIST IR 8547)</span></span></p>
+          </div>
           <ol class="timeline reveal">
             <li data-hue="lime"><b class="mono">Aug 2024</b><span>FIPS 203, 204 and 205 published: ML-KEM, ML-DSA, SLH-DSA.</span></li>
             <li data-hue="amber"><b class="mono">2030</b><span>NIST IR 8547: quantum-vulnerable signatures and key establishment <em>deprecated</em>. SHA-1 and 112-bit strength disallowed.</span></li>
@@ -131,10 +155,24 @@
           <div class="hndl reveal">
             <div class="hndl-card">
               <p class="kicker mono">Harvest now, decrypt later</p>
+              <div class="hn viz" id="hn" aria-hidden="true">
+                <div class="hn-node mono"><b>your service</b><span>TLS · X25519</span></div>
+                <div class="hn-wire"><i></i><i></i><i></i><i></i></div>
+                <div class="hn-node hn-vault mono"><b>recorded</b><span><em id="hn-n">0</em> sessions</span></div>
+                <div class="hn-clock mono"><span id="hn-year">2026</span><span class="hn-q">Q-Day · year unknown · <b>every stored session opens</b></span></div>
+              </div>
               <p>Key exchange protects data <strong>long after</strong> the session ends. That's why PQShift puts it ahead of signatures, and why it never merges "broken today" with "broken by a quantum computer" into one number.</p>
             </div>
             <div class="hndl-card">
               <p class="kicker mono">The hard part isn't finding RSA</p>
+              <div class="fork viz" aria-hidden="true">
+                <div class="fk-src mono"><span class="c-blue">generateKeyPairSync</span>('rsa', { modulusLength: 2048 })</div>
+                <div class="fk-rows mono">
+                  <div class="fk fk1"><span class="dim">used by</span> jwt.sign(claims, <b>key</b>) <i>→</i> <b class="c-lime">ML-DSA-65</b></div>
+                  <div class="fk fk2"><span class="dim">used by</span> publicEncrypt(<b>key</b>, dek) <i>→</i> <b class="c-lime">ML-KEM-768</b></div>
+                  <div class="fk fk3"><span class="dim">used by</span> <b>?</b> <i>→</i> <b class="c-amber">no target: questions first</b></div>
+                </div>
+              </div>
               <p>It's knowing whether <em>this</em> RSA key signs tokens or wraps data keys, because the answer decides between ML-DSA and ML-KEM. Pick wrong and the migration doesn't work.</p>
             </div>
           </div>
@@ -203,13 +241,73 @@
         <div class="wrap">
           <p class="kicker mono">How it works</p>
           <h2 id="how-title">Find it. Plan it. <span class="lime">Prove it.</span></h2>
-          <p class="narrow">Five steps. The first three are deterministic and local. The fourth is your decision. The fifth is checked by code.</p>
+          <p class="narrow">Six steps. The first three are deterministic and local. The fourth is your decision. The last two are checked by code.</p>
           <ol class="steps">
-            <li class="step reveal" data-hue="blue"><span class="n mono">01</span><h3>Discover</h3><p>Parses JS, TS and Python into syntax trees and follows imports, aliases and constants. Reads PEM certificates and keys, and npm and PyPI manifests. Never runs your code.</p></li>
-            <li class="step reveal" data-hue="blue"><span class="n mono">02</span><h3>Classify</h3><p>Algorithm, parameters and the <em>purpose</em> the API proves. Quantum and classical status stay separate, each with a reason.</p></li>
-            <li class="step reveal" data-hue="blue"><span class="n mono">03</span><h3>Evaluate</h3><p>Versioned policy packs with sources and dates: NIST IR 8547, OMB M-26-15, CNSA 2.0, or your own. Preview any date with <code>--as-of</code>.</p></li>
-            <li class="step reveal" data-hue="amber"><span class="n mono">04</span><h3>Plan</h3><p>Broken today first, then key exchange, then signatures. Targets only when the purpose is known; otherwise, the questions to answer.</p></li>
-            <li class="step reveal" data-hue="lime"><span class="n mono">05</span><h3>Verify</h3><p>Rescan and compare with the baseline. Each finding gets a verdict, and new weak crypto anywhere is a regression.</p></li>
+            <li class="step reveal" data-hue="blue">
+              <span class="n mono">01</span><h3>Discover</h3>
+              <div class="viz v-disc mono" aria-hidden="true">
+                <i class="beam"></i>
+                <div class="ln hit h1"><code class="cd"><span class="c-blue">createHash</span>('md5')</code><em class="dtg dtg-b">MD5</em></div>
+                <div class="ln"><code class="cd">res.json(user)</code></div>
+                <div class="ln hit h2"><code class="cd"><span class="c-blue">jwt.sign</span>(c, key, { algorithm: 'RS256' })</code><em class="dtg dtg-q">RSA</em></div>
+                <div class="ln"><code class="cd">const id = randomUUID()</code></div>
+                <div class="ln hit h3"><code class="cd"><span class="c-blue">createECDH</span>('prime256v1')</code><em class="dtg dtg-q">ECDH</em></div>
+              </div>
+              <p>Parses JS, TS and Python into syntax trees and follows imports, aliases and constants. Reads PEM certificates and keys, and npm and PyPI manifests. Never runs your code.</p>
+            </li>
+            <li class="step reveal" data-hue="blue">
+              <span class="n mono">02</span><h3>Classify</h3>
+              <div class="viz v-cls mono" aria-hidden="true">
+                <div class="cl-src"><span class="c-blue">generateKeyPairSync</span>('x25519')</div>
+                <div class="kv r1"><span>algorithm</span><b>X25519</b></div>
+                <div class="kv r2"><span>purpose</span><b>key exchange</b></div>
+                <div class="kv r3"><span>classical</span><b class="st st-ok">acceptable · 128-bit</b></div>
+                <div class="kv r4"><span>quantum</span><b class="st st-bad">vulnerable</b></div>
+              </div>
+              <p>Algorithm, parameters and the <em>purpose</em> the API proves. Quantum and classical status stay separate, each with a reason.</p>
+            </li>
+            <li class="step reveal" data-hue="blue">
+              <span class="n mono">03</span><h3>Evaluate</h3>
+              <div class="viz v-eval mono" aria-hidden="true">
+                <div class="ev-alg">ECDSA P-256 · signatures <span class="dim">· nist-ir-8547</span></div>
+                <div class="ev-track"><i class="ev-fill"></i><i class="ev-knob"></i></div>
+                <div class="ev-ticks"><span>today</span><span>after 2030</span><span>after 2035</span></div>
+                <div class="ev-pills"><b class="evp e1">warning</b><b class="evp e2">deprecated · warning</b><b class="evp e3">disallowed · error</b></div>
+              </div>
+              <p>Versioned policy packs with sources and dates: NIST IR 8547, OMB M-26-15, CNSA 2.0, or your own. Preview any date with <code>--as-of</code>.</p>
+            </li>
+            <li class="step reveal" data-hue="amber">
+              <span class="n mono">04</span><h3>Plan</h3>
+              <div class="viz v-plan mono" aria-hidden="true">
+                <div class="pr p-md5"><i>1</i>MD5 <s>→</s> SHA-256<span>broken today</span></div>
+                <div class="pr p-kex"><i>2</i>ECDH P-256 <s>→</s> X25519MLKEM768<span>harvest risk</span></div>
+                <div class="pr p-sig"><i>3</i>RS256 <s>→</s> ML-DSA-65<span>signature</span></div>
+                <div class="pr p-unk"><i>?</i>RSA-2048 <s>→</s> sign or wrap?<span>ask</span></div>
+              </div>
+              <p>Broken today first, then key exchange, then signatures. Targets only when the purpose is known; otherwise, the questions to answer.</p>
+            </li>
+            <li class="step reveal" data-hue="lime">
+              <span class="n mono">05</span><h3>Verify</h3>
+              <div class="viz v-ver mono" aria-hidden="true">
+                <div class="vr v1"><span>MD5 → SHA-256</span><i><u></u></i><b class="ok">verified</b></div>
+                <div class="vr v2"><span>RS256 → ES256</span><i><u></u></i><b class="bad">still-vulnerable</b></div>
+                <div class="vr v3"><span>RS256 → ML-DSA-65</span><i><u></u></i><b class="ok">verified</b></div>
+                <div class="vr v4"><span>+ createHash('sha1')</span><i><u></u></i><b class="bad">regression</b></div>
+              </div>
+              <p>Rescan and compare with the baseline. Each finding gets a verdict, and new weak crypto anywhere is a regression.</p>
+            </li>
+            <li class="step reveal" data-hue="lime">
+              <span class="n mono">06</span><h3>Gate</h3>
+              <div class="viz v-gate mono" aria-hidden="true">
+                <div class="gl g1"><span class="c-lime">$</span> <span class="ty">pqshift verify</span></div>
+                <div class="gl g2"><span class="c-red">✗ NOT VERIFIED</span> <span class="dim">1 regression</span></div>
+                <div class="gl g3 dim">exit 1 · the check fails</div>
+                <div class="gl g4"><span class="c-lime">$</span> <span class="ty">pqshift verify</span></div>
+                <div class="gl g5"><span class="c-lime">✓ VERIFIED</span> <span class="dim">0 regressions</span></div>
+                <div class="gl g6 dim">exit 0 · a person merges</div>
+              </div>
+              <p>Exit codes for CI and SARIF with stable fingerprints for code scanning. Weak crypto added anywhere fails the check.</p>
+            </li>
           </ol>
         </div>
       </section>
@@ -300,6 +398,11 @@ createHash(ALG)  <span class="c-red">→ SHA-1</span></pre></article>
               <div class="install-cmd"><span class="prompt">$</span> <code id="mcp-code">claude mcp add pqshift -- npx -y pqshift mcp</code><button class="copy" data-copy-from="mcp-code" aria-label="Copy">Copy</button></div>
             </div>
           </div>
+          <div class="agent reveal">
+            <div class="session mono" id="session" aria-label="An agent using PQShift's MCP tools">
+              <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="dim">agent session · pqshift mcp</span><span class="live"><i></i>live</span></div>
+              <ol class="sess-log" id="sess-log"></ol>
+            </div>
           <ul class="tools reveal mono">
             <li><b>scan</b><span>findings, status, purpose, action</span></li>
             <li><b>explain_finding</b><span>evidence and the full plan</span></li>
@@ -310,6 +413,7 @@ createHash(ALG)  <span class="c-red">→ SHA-1</span></pre></article>
             <li><b>list_policies</b><span>packs, dates and sources</span></li>
             <li class="ro"><b>read-only</b><span>no writes · no shell · no network</span></li>
           </ul>
+          </div>
         </div>
       </section>
 
@@ -368,12 +472,11 @@ createHash(ALG)  <span class="c-red">→ SHA-1</span></pre></article>
           <a class="brand" href="/">
             <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
               <rect width="64" height="64" rx="17.28" fill="#C6F432" />
-              <path d="M32 10.5 L51.5 31 H39.5 V44.5 H24.5 V31 H12.5 Z" fill="none" stroke="#0A0E16" stroke-width="5.5" stroke-linejoin="round" />
-              <circle cx="17" cy="52.5" r="3" fill="#0A0E16" /><circle cx="32" cy="52.5" r="3" fill="#0A0E16" /><circle cx="47" cy="52.5" r="3" fill="#0A0E16" />
+              <path d="M33.64 43.27 A15 15 0 1 1 43.27 33.64 M35 35 L49 49 M49 39.5 V49 H39.5" fill="none" stroke="#0A0E16" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <span>PQShift</span>
           </a>
-          <p class="small dim">MIT. Alpha. Built by <a href="https://github.com/markusweldon">Markus Weldon</a>.</p>
+          <p class="small dim">MIT licensed. Built by <a href="https://github.com/markusweldon">Markus Weldon</a>.</p>
         </div>
         <nav class="foot-links small" aria-label="Footer">
           <a href="https://github.com/markusweldon/pqshift">GitHub</a>
