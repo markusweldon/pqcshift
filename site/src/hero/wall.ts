@@ -1,9 +1,9 @@
 // The hero: a cipher wall. Fourteen captured sessions, really encrypted in this browser: nine keyed
 // with ECDH P-256, five with X25519MLKEM768. A simulated Q-Day turns the nine back into their
-// secrets. Then the tape rewinds: the same nine, migrated first, are re-encrypted with real hybrid
-// keys, and the next Q-Day opens nothing. It closes on the fix: a file's flagged lines rewriting
-// themselves to ML-KEM and ML-DSA, and pqshift verify agreeing. That file, its scan and its verify
-// output are real: copied from running pqshift on it.
+// secrets. Then PQShift migrates the code, and the same nine, migrated, are re-encrypted with real hybrid
+// keys, and the next Q-Day opens nothing. Between the two sits the fix: a file's flagged lines
+// rewriting themselves to ML-KEM and ML-DSA, and pqshift verify agreeing. That file, its scan and
+// its verify output are real: copied from running pqshift on it.
 import { classical, hybrid } from './crypto';
 import { AMBER, BLUE, churn, decode, DIM, ease, FG, foot, hex, LIME, live, mix, noise, RED, rgba, SANS, span, text, VIOLET, WHITE, W, type Ctx, type RGB, type Scene } from './fx';
 
@@ -33,17 +33,18 @@ const NB = 13;
 
 // timeline
 const REC = 0;
+// before: record, then Q-Day reads the ECDH sessions · the fix · after: the same traffic, migrated
 const Q1 = 3600;
-const REW = 8000;
-const Q2 = 11200;
-const END = 13400;
-const FIX = 15200;
+const FIX = 8000;
+const REW = 14200;
+const Q2 = 17400;
+const END = 19600;
 
 type D = { first: string[][]; migrated: string[][] };
 
 export const wall: Scene<D> = {
-  duration: 21800,
-  still: 14800,
+  duration: 23000,
+  still: 22200,
   async prepare() {
     const first = await Promise.all(SECRETS.map(async (s, i) => hex((PQ.has(i) ? await hybrid(s) : await classical(s)).ct).slice(0, NB)));
     const migrated = await Promise.all(SECRETS.map(async (s, i) => (PQ.has(i) ? first[i] : hex((await hybrid(s)).ct).slice(0, NB))));
@@ -52,10 +53,18 @@ export const wall: Scene<D> = {
   draw(ctx, t, d) {
     const second = t >= REW;
     const phase =
-      t < Q1 ? 'recording encrypted traffic' : t < REW ? 'Q-Day (simulated)' : t < Q2 ? 'rewind: the same traffic, migrated first' : t < FIX ? 'Q-Day again (simulated)' : 'the fix: pqshift scan, shift, verify';
-    text(ctx, phase, 22, 30, 11.5, (t >= Q1 && t < REW) || (t >= Q2 && t < FIX) ? VIOLET : t >= FIX ? LIME : FG, 1, { w: 600 });
+      t < Q1
+        ? 'before: recording encrypted traffic'
+        : t < FIX
+          ? 'before: Q-Day (simulated)'
+          : t < REW
+            ? 'the fix: migrated with PQShift'
+            : t < Q2
+              ? 'after: same traffic, migrated with PQShift'
+              : 'after: Q-Day (simulated)';
+    text(ctx, phase, 22, 30, 11.5, (t >= Q1 && t < FIX) || t >= Q2 ? VIOLET : t >= FIX ? LIME : FG, 1, { w: 600 });
     const base = ctx.globalAlpha;
-    ctx.globalAlpha = base * (1 - 0.9 * span(t, FIX, FIX + 500));
+    ctx.globalAlpha = base * (1 - 0.9 * span(t, FIX, FIX + 500) * (1 - span(t, REW - 400, REW)));
     live(ctx, W - 22, 30);
 
     // Q-Day beams sweep left to right across the bytes.
@@ -151,21 +160,21 @@ export const wall: Scene<D> = {
     }
 
     // verdicts
-    const v1 = span(t, Q1 + 3000, Q1 + 3400) * (1 - span(t, REW - 300, REW));
+    const v1 = span(t, Q1 + 2600, Q1 + 3000) * (1 - span(t, FIX - 300, FIX));
     if (v1 > 0) {
       text(ctx, `${opened} of 14 read`, 22, 396, 24, RED, v1, { w: 700, font: SANS });
       text(ctx, 'Recorded today, decrypted on Q-Day.', 22, 418, 10.5, FG, v1 * 0.9);
       text(ctx, 'The five on ML-KEM stay sealed.', 22, 433, 10.5, LIME, v1 * 0.9);
     }
-    const v2 = span(t, END, END + 400) * (1 - span(t, FIX, FIX + 300));
+    const v2 = span(t, END, END + 400);
     if (v2 > 0) {
       text(ctx, `${sealed} of 14 sealed`, 22, 396, 24, LIME, v2, { w: 700, font: SANS });
-      decode(ctx, 'PQShift finds every ECDH and RSA call,', 22, 418, 10.5, FG, t, END + 200, { per: 14, cw: 6.3 });
-      decode(ctx, 'moves it to ML-KEM, and verifies the move.', 22, 433, 10.5, FG, t, END + 700, { per: 14, cw: 6.3 });
+      decode(ctx, 'Migrated with PQShift and verified:', 22, 418, 10.5, FG, t, END + 200, { per: 14, cw: 6.3 });
+      decode(ctx, 'recorded today, still sealed on Q-Day.', 22, 433, 10.5, FG, t, END + 700, { per: 14, cw: 6.3 });
     }
     ctx.globalAlpha = base;
-    if (t >= FIX) drawFix(ctx, t - FIX, base);
-    if (t < FIX) foot(ctx, 'Simulated attack. Every session is really encrypted in your', 'browser: ECDH P-256 or X25519MLKEM768, then AES-256-GCM.');
+    if (t >= FIX && t < REW) drawFix(ctx, t - FIX, base * (1 - span(t, REW - 400, REW)));
+    if (t < FIX || t >= REW) foot(ctx, 'Simulated attack. Every session is really encrypted in your', 'browser: ECDH P-256 or X25519MLKEM768, then AES-256-GCM.');
     else foot(ctx, 'Real scan and verify output for this file. The sessions', 'above were really encrypted in your browser.');
   },
 };
