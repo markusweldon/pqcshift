@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PQShift: every key that breaks on Q-Day, found, planned and verified</title>
+    <meta
+      name="description"
+      content="Open-source, local-first cryptographic discovery and post-quantum migration for JavaScript, TypeScript and Python. Purpose-aware plans, dated policy packs, CycloneDX CBOM, SARIF, an MCP server, and verification that a migration is actually done."
+    />
+    <meta name="theme-color" content="#0A0E16" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://pqshift.dev/" />
+    <link rel="preload" href="/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PQShift" />
+    <meta property="og:title" content="PQShift: every key that breaks on Q-Day, found, planned and verified" />
+    <meta property="og:description" content="Local-first post-quantum migration for JavaScript, TypeScript and Python. Models propose. Code verifies." />
+    <meta property="og:url" content="https://pqshift.dev/" />
+    <meta property="og:image" content="https://pqshift.dev/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://pqshift.dev/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "PQShift",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS, Windows",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://pqshift.dev/",
+        "codeRepository": "https://github.com/markusweldon/pqshift",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" id="nav">
+      <div class="wrap nav-in">
+        <a class="brand" href="/" aria-label="PQShift home">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="17.28" fill="#C6F432" />
+            <path d="M32 10.5 L51.5 31 H39.5 V44.5 H24.5 V31 H12.5 Z" fill="none" stroke="#0A0E16" stroke-width="5.5" stroke-linejoin="round" />
+            <circle cx="17" cy="52.5" r="3" fill="#0A0E16" /><circle cx="32" cy="52.5" r="3" fill="#0A0E16" /><circle cx="47" cy="52.5" r="3" fill="#0A0E16" />
+          </svg>
+          <span>PQShift</span>
+        </a>
+        <nav class="nav-links" aria-label="Sections">
+          <a href="#try">Try it</a>
+          <a href="#how">How it works</a>
+          <a href="#verify">Verify</a>
+          <a href="#standards">Standards</a>
+          <a href="#agents">Agents</a>
+        </nav>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/markusweldon/pqshift">
+          <svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ================= hero ================= -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-bg" aria-hidden="true"><div class="grid"></div><div class="glow"></div></div>
+        <div class="wrap hero-in">
+          <div>
+            <p class="eyebrow"><span class="pill pill-lime">v%PQSHIFT_VERSION% alpha</span> open source · Apache-2.0 · runs locally</p>
+            <h1 id="hero-title">Every key that breaks on Q-Day.<br /><span class="lime">Found, planned, verified.</span></h1>
+            <p class="lede">
+              PQShift reads your JavaScript, TypeScript and Python, finds every cryptographic call, works out what each one is
+              <em>for</em>, and tells you what to migrate first and to what. Then it proves the migration is done.
+            </p>
+            <div class="install" role="group" aria-label="Install">
+              <div class="install-tabs" role="tablist">
+                <button role="tab" aria-selected="true" data-cmd="npx pqshift scan">npx</button>
+                <button role="tab" aria-selected="false" data-cmd="npm install --save-dev pqshift">npm</button>
+                <button role="tab" aria-selected="false" data-cmd="claude mcp add pqshift -- npx -y pqshift mcp">MCP</button>
+                <button role="tab" aria-selected="false" data-cmd="npx -y pqshift scan --format sarif --output pqshift.sarif">CI</button>
+              </div>
+              <div class="install-cmd"><span class="prompt">$</span> <code id="install-code">npx pqshift scan</code><button class="copy" data-copy-from="install-code" aria-label="Copy command">Copy</button></div>
+            </div>
+            <div class="cta">
+              <a class="btn btn-lime" href="#try">Scan code in your browser</a>
+              <a class="btn btn-ghost" href="https://github.com/markusweldon/pqshift#quick-start">Quick start</a>
+            </div>
+          </div>
+          <div class="lattice" aria-hidden="true">
+            <canvas id="lattice"></canvas>
+            <div class="lattice-legend mono"><span class="lg-r">quantum-vulnerable</span><span class="lg-l">post-quantum</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= facts ================= -->
+      <section class="facts" aria-label="At a glance">
+        <div class="wrap facts-in">
+          <div><b>0</b><span>runtime dependencies</span></div>
+          <div><b>0</b><span>network requests</span></div>
+          <div><b>0</b><span>readiness scores</span></div>
+          <div><b>4</b><span>dated policy packs</span></div>
+          <div><b>CBOM</b><span>CycloneDX 1.7</span></div>
+          <div><b>SARIF</b><span>2.1.0</span></div>
+        </div>
+      </section>
+
+      <!-- ================= problem ================= -->
+      <section class="sec" id="problem" aria-labelledby="prob-title">
+        <div class="wrap">
+          <p class="kicker mono">The deadline is written down</p>
+          <h2 id="prob-title">RSA and elliptic curves have an end date. <span class="dimh">Your codebase doesn't know it yet.</span></h2>
+          <p class="narrow">
+            NIST has published the post-quantum standards and the retirement schedule for everything they replace. Data you
+            encrypt with classical key exchange today can be recorded now and decrypted later.
+          </p>
+          <ol class="timeline reveal">
+            <li data-hue="lime"><b class="mono">Aug 2024</b><span>FIPS 203, 204 and 205 published: ML-KEM, ML-DSA, SLH-DSA.</span></li>
+            <li data-hue="amber"><b class="mono">2030</b><span>NIST IR 8547: quantum-vulnerable signatures and key establishment <em>deprecated</em>. SHA-1 and 112-bit strength disallowed.</span></li>
+            <li data-hue="amber"><b class="mono">2030–31</b><span>US federal high value assets: quantum-resistant key establishment by end of 2030, signatures by end of 2031 (OMB M-26-15, as cited by IR 8547).</span></li>
+            <li data-hue="amber"><b class="mono">2033</b><span>CNSA 2.0: exclusive use for browsers, servers and cloud services in national security systems.</span></li>
+            <li data-hue="red"><b class="mono">2035</b><span>NIST IR 8547: RSA, ECDSA, EdDSA, DH and ECDH <em>disallowed</em>.</span></li>
+          </ol>
+          <div class="hndl reveal">
+            <div class="hndl-card">
+              <p class="kicker mono">Harvest now, decrypt later</p>
+              <p>Key exchange protects data <strong>long after</strong> the session ends. That's why PQShift puts it ahead of signatures, and why it never merges "broken today" with "broken by a quantum computer" into one number.</p>
+            </div>
+            <div class="hndl-card">
+              <p class="kicker mono">The hard part isn't finding RSA</p>
+              <p>It's knowing whether <em>this</em> RSA key signs tokens or wraps data keys, because the answer decides between ML-DSA and ML-KEM. Pick wrong and the migration doesn't work.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= try it ================= -->
+      <section class="sec sec-alt" id="try" aria-labelledby="try-title">
+        <div class="wrap">
+          <p class="kicker mono">Try it, right here</p>
+          <h2 id="try-title">The real engine, in your browser. <span class="lime">Edit the code.</span></h2>
+          <p class="narrow">
+            This is PQShift's own detector, classifier and policy engine, compiled for the web. Nothing is uploaded: change the
+            code and the findings update as you type.
+          </p>
+          <div class="play reveal">
+            <div class="play-code">
+              <div class="play-bar">
+                <div class="play-tabs" role="tablist" aria-label="Samples" id="samples"></div>
+                <span class="play-path mono" id="play-path"></span>
+              </div>
+              <div class="editor">
+                <pre class="gutter mono" id="gutter" aria-hidden="true"></pre>
+                <div class="ed-wrap">
+                  <pre class="hl mono" id="hl" aria-hidden="true"></pre>
+                  <textarea id="code" class="mono" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code to scan"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="play-out" aria-live="polite">
+              <div class="play-bar">
+                <span class="mono small">pqshift scan</span>
+                <label class="asof mono small">as of
+                  <select id="asof">
+                    <option value="2026-12-04">today</option>
+                    <option value="2031-01-01">2031</option>
+                    <option value="2036-01-01">2036</option>
+                  </select>
+                </label>
+              </div>
+              <div class="packs mono" id="packs"></div>
+              <div class="tally mono" id="tally">Loading the engine…</div>
+              <ol class="findings" id="findings"></ol>
+            </div>
+          </div>
+          <div class="check reveal">
+            <label for="alg" class="mono small">Is it OK? <span class="dim">check_algorithm, the same question agents ask</span></label>
+            <div class="check-row">
+              <input id="alg" class="mono" value="RS256" autocomplete="off" spellcheck="false" aria-describedby="alg-out" />
+              <select id="alg-purpose" class="mono" aria-label="Purpose">
+                <option value="">purpose from the name</option>
+                <option value="authentication">signing</option>
+                <option value="key-establishment">key exchange</option>
+                <option value="data-encryption">encryption</option>
+                <option value="integrity">integrity</option>
+              </select>
+            </div>
+            <div class="check-out" id="alg-out"></div>
+            <div class="check-try small dim">Try <button data-alg="ES256">ES256</button> <button data-alg="aes-128-ecb">aes-128-ecb</button> <button data-alg="X25519MLKEM768">X25519MLKEM768</button> <button data-alg="ml-dsa-65">ml-dsa-65</button> <button data-alg="rsa-1024">rsa-1024</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= how ================= -->
+      <section class="sec" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <p class="kicker mono">How it works</p>
+          <h2 id="how-title">Find it. Plan it. <span class="lime">Prove it.</span></h2>
+          <p class="narrow">Five steps. The first three are deterministic and local. The fourth is your decision. The fifth is checked by code.</p>
+          <ol class="steps">
+            <li class="step reveal" data-hue="blue"><span class="n mono">01</span><h3>Discover</h3><p>Parses JS, TS and Python into syntax trees and follows imports, aliases and constants. Reads PEM certificates and keys, and npm and PyPI manifests. Never runs your code.</p></li>
+            <li class="step reveal" data-hue="blue"><span class="n mono">02</span><h3>Classify</h3><p>Algorithm, parameters and the <em>purpose</em> the API proves. Quantum and classical status stay separate, each with a reason.</p></li>
+            <li class="step reveal" data-hue="blue"><span class="n mono">03</span><h3>Evaluate</h3><p>Versioned policy packs with sources and dates: NIST IR 8547, OMB M-26-15, CNSA 2.0, or your own. Preview any date with <code>--as-of</code>.</p></li>
+            <li class="step reveal" data-hue="amber"><span class="n mono">04</span><h3>Plan</h3><p>Broken today first, then key exchange, then signatures. Targets only when the purpose is known; otherwise, the questions to answer.</p></li>
+            <li class="step reveal" data-hue="lime"><span class="n mono">05</span><h3>Verify</h3><p>Rescan and compare with the baseline. Each finding gets a verdict, and new weak crypto anywhere is a regression.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================= verify ================= -->
+      <section class="sec sec-alt" id="verify" aria-labelledby="verify-title">
+        <div class="wrap">
+          <p class="kicker mono">Proof, not a checkbox</p>
+          <h2 id="verify-title">RSA to ECDSA is not a migration. <span class="lime">PQShift knows.</span></h2>
+          <p class="narrow">
+            Record a baseline, change the code (yourself, with <a href="https://openfix.dev">OpenFix</a>, or with an agent) and verify.
+            This is real output from the Node sample above after three changes.
+          </p>
+          <div class="term reveal" id="term">
+            <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono dim">~/service</span><button class="term-replay mono" id="term-replay">Replay</button></div>
+            <pre class="term-body mono" id="term-body" aria-label="pqshift verify output"></pre>
+          </div>
+          <div class="verdicts reveal">
+            <div><b class="v-ok mono">verified</b><span>Replaced by something appropriate for the same purpose.</span></div>
+            <div><b class="v-bad mono">still-vulnerable</b><span>Swapped for another quantum-vulnerable algorithm.</span></div>
+            <div><b class="v-bad mono">inappropriate</b><span>Wrong primitive for the job, such as a KEM where a signature was.</span></div>
+            <div><b class="v-bad mono">weakened</b><span>The replacement is classically weaker.</span></div>
+            <div><b class="v-dim mono">open</b><span>Unchanged, or still needs action.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= why ================= -->
+      <section class="sec" id="why" aria-labelledby="why-title">
+        <div class="wrap">
+          <p class="kicker mono">Why PQShift</p>
+          <h2 id="why-title">Other scanners count RSA. <span class="lime">PQShift tells you what to do with it.</span></h2>
+          <div class="why">
+            <article class="reveal"><h3>Purpose before target</h3><p>A key whose use isn't visible gets questions, not a guess. ML-KEM is never offered for a signature, ML-DSA never for key exchange.</p><pre class="mono small"><span class="c-dim">generateKeyPairSync('rsa')</span>
+<span class="c-amber">? purpose unknown: no target yet</span></pre></article>
+            <article class="reveal"><h3>Two statuses, no score</h3><p>MD5 is broken today. X25519 is fine today and quantum-vulnerable. One number can't say both, so PQShift doesn't make one up.</p><pre class="mono small">MD5     <span class="c-red">classical: broken</span>
+X25519  <span class="c-lime">classical: ok</span>  <span class="c-red">quantum: vulnerable</span></pre></article>
+            <article class="reveal"><h3>Syntax trees, not grep</h3><p>Follows imports, aliases, constants and scopes. A local function named <code>sign</code> is not RSA; <code>createHash(ALG)</code> resolves when <code>ALG</code> is a constant.</p><pre class="mono small"><span class="c-dim">const ALG = 'sha1';</span>
+createHash(ALG)  <span class="c-red">→ SHA-1</span></pre></article>
+            <article class="reveal"><h3>Unresolved is an answer</h3><p>Algorithms chosen at runtime are reported as unresolved, with what to find out. Coverage gaps are listed in every scan.</p><pre class="mono small">createHash(process.env.ALG)
+<span class="c-amber">unresolved: decided at runtime</span></pre></article>
+          </div>
+          <p class="small dim center more"><a href="https://github.com/markusweldon/pqshift/blob/main/docs/COMPETITIVE-ANALYSIS.md">How it compares with other post-quantum tools</a>, including where they're ahead.</p>
+        </div>
+      </section>
+
+      <!-- ================= standards ================= -->
+      <section class="sec sec-alt" id="standards" aria-labelledby="std-title">
+        <div class="wrap">
+          <p class="kicker mono">Standards as data</p>
+          <h2 id="std-title">Every policy cites its source. <span class="lime">And says when it was read.</span></h2>
+          <p class="narrow">Packs are versioned YAML: the rule, the level by date, the source URL, and whether it was read from the primary document. Add your own in minutes.</p>
+          <div class="packs-grid">
+            <article class="pk reveal"><div class="pk-top"><b class="mono">nist-ir-8547</b><span class="pk-tag lime-tag mono">default · primary</span></div><p>Quantum-vulnerable signatures and key establishment deprecated after 2030, disallowed after 2035. SHA-1 and 112-bit strength disallowed after 2030.</p></article>
+            <article class="pk reveal"><div class="pk-top"><b class="mono">pqshift-baseline</b><span class="pk-tag lime-tag mono">default · primary</span></div><p>Broken cryptography and committed private keys are errors; weak cryptography is a warning. SP 800-131A and IETF deprecations.</p></article>
+            <article class="pk reveal"><div class="pk-top"><b class="mono">us-omb-m-26-15</b><span class="pk-tag mono">opt in · via IR 8547</span></div><p>Prioritized federal systems: key establishment by 2030-12-31, signatures by 2031-12-31.</p></article>
+            <article class="pk reveal"><div class="pk-top"><b class="mono">cnsa-2.0</b><span class="pk-tag amber-tag mono">opt in · secondary</span></div><p>ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512. Marked secondary-sourced until verified against the NSA documents.</p></article>
+          </div>
+          <div class="code-card reveal">
+            <div class="term-bar"><span class="mono dim">pqshift.yaml</span></div>
+<pre class="mono small"><span class="c-blue">policies</span>: [pqshift-baseline, nist-ir-8547]
+<span class="c-blue">failOn</span>: error
+<span class="c-blue">suppressions</span>:
+  - <span class="c-blue">id</span>: PQS-4e7e1d5c
+    <span class="c-blue">reason</span>: <span class="c-lime">"Partner API pins RS256; partner migrates in 2027"</span>
+    <span class="c-blue">expires</span>: <span class="c-amber">"2027-06-30"</span>   <span class="c-dim"># then it's back, and the scan says so</span></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= agents ================= -->
+      <section class="sec" id="agents" aria-labelledby="agents-title">
+        <div class="wrap duo">
+          <div>
+            <p class="kicker mono">Built for agents</p>
+            <h2 id="agents-title">Models propose. <span class="lime">Code verifies.</span></h2>
+            <p>
+              The MCP server gives coding agents the same engine: scan, explain, plan, export, check an algorithm before writing
+              it, and verify the change. It is read-only, confined to its workspace, and tells the model to treat code from the
+              repository as untrusted.
+            </p>
+            <p>An agent doesn't get to say "migrated" until <code>verify_migration</code> agrees.</p>
+            <div class="install mcp-install">
+              <div class="install-tabs" role="tablist" id="mcp-tabs">
+                <button role="tab" aria-selected="true" data-cmd="claude mcp add pqshift -- npx -y pqshift mcp">Claude Code</button>
+                <button role="tab" aria-selected="false" data-cmd='{"mcpServers":{"pqshift":{"command":"npx","args":["-y","pqshift","mcp"]}}}'>JSON config</button>
+              </div>
+              <div class="install-cmd"><span class="prompt">$</span> <code id="mcp-code">claude mcp add pqshift -- npx -y pqshift mcp</code><button class="copy" data-copy-from="mcp-code" aria-label="Copy">Copy</button></div>
+            </div>
+          </div>
+          <ul class="tools reveal mono">
+            <li><b>scan</b><span>findings, status, purpose, action</span></li>
+            <li><b>explain_finding</b><span>evidence and the full plan</span></li>
+            <li><b>migration_plan</b><span>Markdown, ordered by evidence</span></li>
+            <li><b>check_algorithm</b><span>"is RS256 OK for signing?"</span></li>
+            <li><b>verify_migration</b><span>verdicts and regressions</span></li>
+            <li><b>export_report</b><span>CycloneDX CBOM or SARIF</span></li>
+            <li><b>list_policies</b><span>packs, dates and sources</span></li>
+            <li class="ro"><b>read-only</b><span>no writes · no shell · no network</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= CI + family ================= -->
+      <section class="sec sec-alt" id="ci" aria-labelledby="ci-title">
+        <div class="wrap duo">
+          <div>
+            <p class="kicker mono">In CI</p>
+            <h2 id="ci-title">Gate the pull request. <span class="lime">Hand the fix to OpenFix.</span></h2>
+            <p>SARIF with stable fingerprints goes straight into GitHub code scanning. The same file goes to OpenFix, which writes and proves the patch; <code>pqshift verify</code> confirms the migration.</p>
+            <div class="flow mono reveal">
+              <span class="fl-b">PQShift finds</span><i>→</i><span class="fl-v">OpenFix fixes</span><i>→</i><span class="fl-l">PQShift verifies</span>
+            </div>
+          </div>
+          <div class="code-card reveal">
+            <div class="term-bar"><span class="mono dim">.github/workflows/pqshift.yml</span></div>
+<pre class="mono small"><span class="c-dim">- uses: actions/setup-node@v4</span>
+  <span class="c-blue">with</span>: { node-version: 22 }
+- <span class="c-blue">run</span>: npx -y pqshift scan --format sarif \
+         --output pqshift.sarif --fail-on error
+- <span class="c-blue">uses</span>: github/codeql-action/upload-sarif@v3
+  <span class="c-blue">if</span>: always()
+  <span class="c-blue">with</span>: { sarif_file: pqshift.sarif }</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="family" aria-labelledby="fam-title">
+        <div class="wrap">
+          <p class="kicker mono center">One family, one rule</p>
+          <h2 id="fam-title" class="center">Models propose. <span class="lime">Code verifies.</span></h2>
+          <div class="family">
+            <a class="fam reveal" href="https://cverdict.dev"><b>CVErdict</b><span>Every CVE gets a verdict, with receipts.</span><i class="mono">cverdict.dev →</i></a>
+            <a class="fam reveal" href="https://openfix.dev"><b>OpenFix</b><span>Scanner findings in, verified fixes out.</span><i class="mono">openfix.dev →</i></a>
+            <div class="fam fam-here reveal"><b>PQShift</b><span>Every key that breaks on Q-Day, found, planned and verified.</span><i class="mono">you are here</i></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="final" aria-labelledby="final-title">
+        <div class="wrap center">
+          <h2 id="final-title">Find every key. <span class="lime">Prove every shift.</span></h2>
+          <p class="narrow center">One command, no account, nothing leaves your machine.</p>
+          <div class="install-cmd final-cmd"><span class="prompt">$</span> <code id="final-code">npx pqshift scan</code><button class="copy" data-copy-from="final-code" aria-label="Copy command">Copy</button></div>
+          <div class="cta center">
+            <a class="btn btn-lime" href="https://github.com/markusweldon/pqshift#quick-start">Quick start</a>
+            <a class="btn btn-ghost" href="https://github.com/markusweldon/pqshift">View on GitHub</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <div class="foot-brand">
+          <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="17.28" fill="#C6F432" />
+              <path d="M32 10.5 L51.5 31 H39.5 V44.5 H24.5 V31 H12.5 Z" fill="none" stroke="#0A0E16" stroke-width="5.5" stroke-linejoin="round" />
+              <circle cx="17" cy="52.5" r="3" fill="#0A0E16" /><circle cx="32" cy="52.5" r="3" fill="#0A0E16" /><circle cx="47" cy="52.5" r="3" fill="#0A0E16" />
+            </svg>
+            <span>PQShift</span>
+          </a>
+          <p class="small dim">Apache-2.0. Alpha. Built by <a href="https://github.com/markusweldon">Markus Weldon</a>.</p>
+        </div>
+        <nav class="foot-links small" aria-label="Footer">
+          <a href="https://github.com/markusweldon/pqshift">GitHub</a>
+          <a href="https://github.com/markusweldon/pqshift/blob/main/docs/RULES.md">Rules</a>
+          <a href="https://github.com/markusweldon/pqshift/blob/main/docs/POLICIES.md">Policies</a>
+          <a href="https://github.com/markusweldon/pqshift/blob/main/docs/OUTPUTS.md">Outputs</a>
+          <a href="https://github.com/markusweldon/pqshift/blob/main/docs/THREAT-MODEL.md">Threat model</a>
+          <a href="https://github.com/markusweldon/pqshift/blob/main/docs/REAL-WORLD.md">Real-world scans</a>
+          <a href="https://github.com/markusweldon/pqshift/blob/main/SECURITY.md">Report a vulnerability</a>
+        </nav>
+        <p class="small dim foot-also">Also by Markus: <a href="https://cverdict.dev">CVErdict</a>, open-source CVE triage, and <a href="https://openfix.dev">OpenFix</a>, verified security fixes.</p>
+      </div>
+      <p class="wrap tiny dim">Standards are cited from their publishers; PQShift is not affiliated with NIST, NSA or OMB.</p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

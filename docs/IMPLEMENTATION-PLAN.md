@@ -42,7 +42,7 @@ change before 1.0. Requirement numbers refer to the [PRD](PRD.md).
 - [x] CI: typecheck, tests, build, bundle smoke test, generated-docs drift
 - [ ] Publish to npm with provenance
 - [ ] GitHub Action wrapper (`uses: markusweldon/pqshift@v0`) (R24)
-- [ ] Website with an in-browser demo running the same engine
+- [x] Website with an in-browser demo running the same engine (`site/`, `npm run site:dev`)
 
 ## Phase 5: coverage (next)
 

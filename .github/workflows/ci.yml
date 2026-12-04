@@ -23,6 +23,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run site:build
       - name: Smoke-test the bundle
         run: |
           node dist/pqshift.mjs --version
