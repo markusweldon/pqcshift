@@ -1,411 +1,487 @@
-// The hero: a simulated scan, drawn as particles. Every dot is one cryptographic call.
+// The hero: what a quantum computer does to RSA, and why a lattice holds.
 //
-//   scan     a beam sweeps the code; calls light up by status (quantum-vulnerable, broken today,
-//            purpose unknown)
-//   plan     they converge into the mark, broken-today first, then key exchange, then signatures
-//   shift    a wave runs along the mark's arrow and shifts each call to its post-quantum target;
-//            calls whose purpose is unknown are not guessed: they leave for "needs a decision"
-//   verified the tile closes, the rescan agrees; then it dissolves and starts again
+// Act 1, Shor vs RSA. This browser generates a real RSA-2048 key. Its public modulus N is shown as
+// bytes. Shor's algorithm is simulated (no quantum computer can run it at this size yet): the
+// interference, then the quantum Fourier transform's periodic peaks, then N splits into this key's
+// real factors p and q (p × q = N is checked here with BigInt) and the private exponent d falls out.
 //
-// The named chips are examples of what PQShift reports. It is a simulation, and says so.
+// Act 2, the lattice. A real ML-KEM-768 key pair and a real encapsulation. A 2-D lattice stands in
+// for the 768-dimensional one: the public basis is long and skewed, the secret basis is short.
+// Guessing the hidden point from the public basis's cell lands on wrong lattice points; the secret
+// basis finds the right one. The numbers below are worked so that this is exactly what happens.
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T | null;
-const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll(sel)] as T[];
 
-// The mark's geometry, in its 64-unit tile (docs/brand/build.py).
-const MARK_PATHS = ['M33.64 43.27 A15 15 0 1 1 43.27 33.64', 'M35 35 L49 49 M49 39.5 V49 H39.5'];
+type Rsa = { n: string[]; p: string[]; q: string[]; d: string; ok: boolean };
+type Kem = { pk: string[]; ss: string; match: boolean };
+
+const hexOf = (u: Uint8Array) => Array.from(u, (b) => b.toString(16).padStart(2, '0'));
+const b64u = (s: string) => {
+  const t = s.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(t + '==='.slice((t.length + 3) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+const big = (u: Uint8Array) => BigInt(`0x${hexOf(u).join('') || '0'}`);
+
+async function newRsa(): Promise<Rsa> {
+  const k = await crypto.subtle.generateKey(
+    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    true,
+    ['sign', 'verify'],
+  );
+  const j = await crypto.subtle.exportKey('jwk', k.privateKey);
+  const n = b64u(j.n!);
+  const p = b64u(j.p!);
+  const q = b64u(j.q!);
+  const d = b64u(j.d!);
+  return { n: hexOf(n), p: hexOf(p), q: hexOf(q), d: hexOf(d).join(''), ok: big(p) * big(q) === big(n) };
+}
+
+async function newKem(): Promise<Kem> {
+  const { ml_kem768 } = await import('@noble/post-quantum/ml-kem.js');
+  const { publicKey, secretKey } = ml_kem768.keygen();
+  const { cipherText, sharedSecret } = ml_kem768.encapsulate(publicKey);
+  const back = ml_kem768.decapsulate(cipherText, secretKey);
+  return {
+    pk: hexOf(publicKey.slice(0, 64)),
+    ss: hexOf(sharedSecret).join(''),
+    match: back.length === sharedSecret.length && back.every((b, i) => b === sharedSecret[i]),
+  };
+}
 
 type RGB = [number, number, number];
+const FG: RGB = [226, 232, 240];
+const DIM: RGB = [120, 130, 150];
+const LIME: RGB = [198, 244, 50];
 const RED: RGB = [255, 123, 114];
 const AMBER: RGB = [255, 190, 92];
 const BLUE: RGB = [125, 178, 255];
-const LIME: RGB = [198, 244, 50];
-const WHITE: RGB = [245, 255, 220];
-const CODE: RGB = [70, 80, 100];
+const VIOLET: RGB = [191, 162, 255];
+const WHITE: RGB = [250, 255, 235];
 
-type Cat = 'q' | 'b' | 'u'; // quantum-vulnerable, broken today, purpose unknown
-const NAMED: { cat: Cat; lib: string; what: string; where: string; from: string; to: string; verdict: string }[] = [
-  { cat: 'q', lib: 'jsonwebtoken', what: 'RS256 · signs tokens', where: 'src/auth/tokens.ts:14', from: "jwt.sign(claims, key, { algorithm: 'RS256' })", to: 'ML-DSA-65', verdict: 'verified · signature for signature' },
-  { cat: 'q', lib: 'node:crypto', what: 'ECDH P-256 · key exchange', where: 'src/session.ts:31', from: "createECDH('prime256v1')", to: 'X25519MLKEM768 (hybrid)', verdict: 'first in the plan · harvest now, decrypt later' },
-  { cat: 'b', lib: 'hashlib', what: 'MD5 · integrity', where: 'app/cache.py:9', from: 'hashlib.md5(body)', to: 'SHA-256', verdict: 'broken today · fix before anything else' },
-  { cat: 'u', lib: 'cryptography', what: 'RSA-2048 · purpose unknown', where: 'keys/gen.py:4', from: 'rsa.generate_private_key(65537, 2048)', to: 'no target yet: sign or wrap keys?', verdict: 'needs a decision · never guessed' },
-  { cat: 'q', lib: 'node-forge', what: 'RSA-OAEP · wraps keys', where: 'lib/vault.js:22', from: "pub.encrypt(dek, 'RSA-OAEP')", to: 'ML-KEM-768', verdict: 'verified · KEM for key transport' },
-  { cat: 'q', lib: 'jose', what: 'ES256 · signs JWS', where: 'src/api/jws.ts:8', from: "setProtectedHeader({ alg: 'ES256' })", to: 'ML-DSA-44', verdict: 'ECDSA would be still-vulnerable' },
-  { cat: 'b', lib: 'node:crypto', what: 'SHA-1 · signatures', where: 'src/legacy/sign.ts:5', from: "createSign('RSA-SHA1')", to: 'ML-DSA-65', verdict: 'broken today and quantum-vulnerable' },
-  { cat: 'q', lib: 'cryptography', what: 'X25519 · key exchange', where: 'net/handshake.py:40', from: 'X25519PrivateKey.generate()', to: 'X25519MLKEM768 (hybrid)', verdict: 'classically fine · quantum-vulnerable' },
-];
+const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgba = (c: RGB, a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+const MONO = '"JetBrains Mono", ui-monospace, monospace';
+const SANS = '"Space Grotesk", ui-sans-serif, system-ui, sans-serif';
+
+// The lattice (act 2), in lattice units; screen y grows downward.
+type V = [number, number];
+const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1]];
+const mul = (k: number, a: V): V => [k * a[0], k * a[1]];
+const G1: V = [30, 7]; // the secret, short basis
+const G2: V = [9, 28];
+const B1: V = add(mul(2, G1), G2); // the public basis: long and skewed, the same lattice (det 777 both)
+const B2: V = add(G1, G2);
+const L: V = add(mul(4, G1), mul(2, G2)); // the hidden lattice point
+const E: V = [8, -2]; // the noise
+const T: V = add(L, E); // what the attacker sees
+const coords = (t: V, a: V, b: V): V => {
+  const det = a[0] * b[1] - a[1] * b[0];
+  return [(t[0] * b[1] - t[1] * b[0]) / det, (a[0] * t[1] - a[1] * t[0]) / det];
+};
+const at = (c: V, a: V, b: V): V => add(mul(c[0], a), mul(c[1], b));
+const round = (c: V): V => [Math.round(c[0]), Math.round(c[1])];
+const cell = (a: V, b: V): V[] => {
+  const c = coords(T, a, b);
+  return [[0, 0], [1, 0], [1, 1], [0, 1]].map(([i, j]) => at([Math.floor(c[0]) + i, Math.floor(c[1]) + j], a, b));
+};
+// Rounding with the public basis lands on L − B2, about 57 units away; with the secret basis, on L.
+const BAD = at(round(coords(T, B1, B2)), B1, B2);
+const GOOD = at(round(coords(T, G1, G2)), G1, G2);
+const PUB_CELL = cell(B1, B2);
+const SEC_CELL = cell(G1, G2);
+
+const ACT = 10_000;
+const CYCLE = ACT * 2;
 
 export function initHero(reduced: boolean) {
   const host = $('#qm');
   const cv = $<HTMLCanvasElement>('#qm-cv');
   const ctx = cv?.getContext('2d');
   if (!host || !cv || !ctx) return;
-  const el = { q: $('#qm-q')!, b: $('#qm-b')!, u: $('#qm-u')!, p: $('#qm-p')!, bar: $$('.qm-bar i', host) };
 
   const W = 420;
   const H = 500;
-  const S = 260; // the mark's size
-  const O = (W - S) / 2;
-  const C = W / 2;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = W * dpr;
   cv.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  let dest: [number, number] = [W * 0.625, 430]; // the "needs a decision" counter, in canvas coordinates
-  const measure = () => {
-    const r = cv.getBoundingClientRect();
-    if (!r.width) return;
-    const sc = W / r.width;
-    const b = el.u.getBoundingClientRect();
-    dest = [(b.left + b.width / 2 - r.left) * sc, (b.top + b.height / 2 - r.top) * sc];
-  };
   const fit = () => {
     const avail = host.parentElement?.clientWidth ?? W;
     host.style.setProperty('--ms', String(innerWidth >= 960 ? 1 : Math.min(1, avail / W)));
-    measure();
   };
   fit();
   addEventListener('resize', fit, { passive: true });
 
-  const T = { scan: 3400, plan: 2600, shift: 2000, hold: 3200, rel: 1100 };
-  const T1 = T.scan;
-  const T2 = T1 + T.plan;
-  const T3 = T2 + T.shift;
-  const T4 = T3 + T.hold;
-  const CYCLE = T4 + T.rel;
-  const FLASH = 220;
-  const FLY = 1000;
+  const say = (s: string) => {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = rgba(DIM, 1);
+    ctx.font = `500 12px ${MONO}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(s, 22, 44);
+  };
+  if (!globalThis.crypto?.subtle) return say('This needs Web Crypto (a secure page).');
 
-  type Kind = 'mark' | 'edge';
-  type P = { kind: Kind; cat: Cat; kex: boolean; tx: number; ty: number; a: number; r: number; w: number; d: number; ox: number; oy: number; found: number; hit: number };
-  const pts: P[] = [];
-  const add = (kind: Kind, cat: Cat, tx: number, ty: number) => {
-    const kex = Math.random() < 0.42;
-    // Plan order: broken today, then key exchange (harvest now, decrypt later), then signatures.
-    const d = cat === 'b' ? Math.random() * 0.14 : cat === 'u' ? 0.15 + Math.random() * 0.3 : kex ? 0.12 + Math.random() * 0.18 : 0.3 + Math.random() * 0.22;
-    pts.push({ kind, cat, kex, tx, ty, a: Math.random() * Math.PI * 2, r: 30 + Math.pow(Math.random(), 0.55) * 178, w: (0.16 + Math.random() * 0.5) * (Math.random() < 0.3 ? -1 : 1), d, ox: 0, oy: 0, found: -1, hit: -1 });
+  let rsa: Rsa | null = null;
+  let kem: Kem | null = null;
+  let nextRsa: Promise<Rsa> | null = null;
+  let nextKem: Promise<Kem> | null = null;
+  const refreshRsa = () => (nextRsa ??= newRsa().then((r) => ((rsa = r), (nextRsa = null), r)));
+  const refreshKem = () => (nextKem ??= newKem().then((k) => ((kem = k), (nextKem = null), k)));
+
+  const text = (s: string, x: number, y: number, size: number, c: RGB, a = 1, o: { w?: number; font?: string; align?: CanvasTextAlign } = {}) => {
+    ctx.font = `${o.w ?? 500} ${size}px ${o.font ?? MONO}`;
+    ctx.textAlign = o.align ?? 'left';
+    ctx.fillStyle = rgba(c, a);
+    ctx.fillText(s, x, y);
+    return ctx.measureText(s).width;
+  };
+  const line = (a: V, b: V, c: RGB, al: number, w = 1.5, dash: number[] = []) => {
+    ctx.strokeStyle = rgba(c, al);
+    ctx.lineWidth = w;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  const arrow = (a: V, b: V, c: RGB, al: number, k: number, w = 2) => {
+    const e: V = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    line(a, e, c, al, w);
+    if (k < 0.98) return;
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    ctx.fillStyle = rgba(c, al);
+    ctx.beginPath();
+    ctx.moveTo(b[0], b[1]);
+    ctx.lineTo(b[0] - 9 * Math.cos(ang - 0.4), b[1] - 9 * Math.sin(ang - 0.4));
+    ctx.lineTo(b[0] - 9 * Math.cos(ang + 0.4), b[1] - 9 * Math.sin(ang + 0.4));
+    ctx.closePath();
+    ctx.fill();
+  };
+  const dot = (p: V, r: number, c: RGB, al: number) => {
+    ctx.fillStyle = rgba(c, al);
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  const ring = (p: V, r: number, c: RGB, al: number, w = 1.5) => {
+    ctx.strokeStyle = rgba(c, al);
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+    ctx.stroke();
+  };
+  const cross = (p: V, c: RGB, al: number) => {
+    line([p[0] - 5, p[1] - 5], [p[0] + 5, p[1] + 5], c, al, 2);
+    line([p[0] - 5, p[1] + 5], [p[0] + 5, p[1] - 5], c, al, 2);
   };
 
-  // Targets: the mark, rasterised and sampled into points.
-  const oc = document.createElement('canvas');
-  oc.width = S;
-  oc.height = S;
-  const o = oc.getContext('2d')!;
-  const k = S / 64;
-  o.setTransform(k, 0, 0, k, 0, 0);
-  o.lineCap = 'round';
-  o.lineJoin = 'round';
-  o.lineWidth = 6.5;
-  o.strokeStyle = '#fff';
-  for (const d of MARK_PATHS) o.stroke(new Path2D(d));
-  const px = o.getImageData(0, 0, S, S).data;
-  const STEP = 4;
-  const spots: [number, number][] = [];
-  for (let y = STEP / 2; y < S; y += STEP)
-    for (let x = STEP / 2; x < S; x += STEP)
-      if (px[(Math.floor(y) * S + Math.floor(x)) * 4 + 3] > 140) spots.push([O + x + (Math.random() - 0.5), O + y + (Math.random() - 0.5)]);
-  // Status comes in clusters, as in real code: a random field cut into bands, plus a share of noise.
-  const ph = Array.from({ length: 4 }, () => Math.random() * Math.PI * 2);
-  const field = (x: number, y: number) => Math.sin(x * 0.1 + ph[0]) + Math.sin(y * 0.09 + ph[1]) + Math.sin((x + y) * 0.07 + ph[2]) + 0.8 * Math.sin((x - y) * 0.12 + ph[3]);
-  const vals = spots.map(([x, y]) => field(x, y)).sort((u, v) => u - v);
-  const q78 = vals[Math.floor(vals.length * 0.78)];
-  for (const [x, y] of spots) add('mark', Math.random() < 0.2 ? (Math.random() < 0.5 ? 'q' : 'b') : field(x, y) < q78 ? 'q' : 'b', x, y);
-  // Purpose unknown: a few calls whose use the code doesn't show.
-  for (let i = 0; i < 14; i++) {
-    const [x, y] = spots[(Math.random() * spots.length) | 0];
-    add('mark', 'u', x + 1.5, y - 1.5);
-  }
-  const N = pts.length;
-  // The tile's outline: not a finding; it closes as the migration is verified.
-  const R = 17.28 * k;
-  const straight = S - 2 * R;
-  const arc = (Math.PI * R) / 2;
-  const L = 4 * straight + 4 * arc;
-  const corner = (cx: number, cy: number, from: number, s: number): [number, number] => {
-    const t = from + (s / arc) * (Math.PI / 2);
-    return [cx + Math.cos(t) * R, cy + Math.sin(t) * R];
-  };
-  for (let s = 0; s < L; s += 6) {
-    let q = s;
-    let p: [number, number];
-    if (q < straight) p = [O + R + q, O];
-    else if ((q -= straight) < arc) p = corner(O + S - R, O + R, -Math.PI / 2, q);
-    else if ((q -= arc) < straight) p = [O + S, O + R + q];
-    else if ((q -= straight) < arc) p = corner(O + S - R, O + S - R, 0, q);
-    else if ((q -= arc) < straight) p = [O + S - R - q, O + S];
-    else if ((q -= straight) < arc) p = corner(O + R, O + S - R, Math.PI / 2, q);
-    else if ((q -= arc) < straight) p = [O, O + S - R - q];
-    else p = corner(O + R, O + R, Math.PI, q - straight);
-    add('edge', 'q', p[0], p[1]);
-  }
+  const GX = 22; // byte grid
+  const GY = 64;
+  const CW = 23.5;
+  const RH = 14.5;
 
-  // Named findings orbit with the swarm; hover one to pause and see its plan.
-  let paused = false;
-  const node = (tag: string, cls: string, text?: string) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text !== undefined) n.textContent = text;
-    return n;
-  };
-  const chips = NAMED.map((f, i) => {
-    const chip = node('div', `qm-chip mono cat-${f.cat}`);
-    const head = node('div', 'qc-head');
-    head.append(node('i', ''), node('b', '', f.lib), ` ${f.what}`);
-    const card = node('div', 'qc-card');
-    card.append(node('div', 'qc-where', f.where), node('div', 'qc-from', `- ${f.from}`), node('div', 'qc-to', `+ ${f.to}`), node('div', 'qc-verdict', f.verdict));
-    chip.append(head, card);
-    chip.addEventListener('pointerenter', () => {
-      paused = true;
-      chip.classList.add('open');
-    });
-    chip.addEventListener('pointerleave', () => {
-      paused = false;
-      chip.classList.remove('open');
-    });
-    host.append(chip);
-    return { el: chip, a: (i / NAMED.length) * Math.PI * 2 + 0.3, w: 0.12, s: 400 + i * 300, tx: C + (Math.random() - 0.5) * 80, ty: C + (Math.random() - 0.5) * 80 };
-  });
-
-  const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-  const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
-  const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-  const COL: Record<Cat, RGB> = { q: RED, b: AMBER, u: BLUE };
-  const fmt = new Intl.NumberFormat('en-US');
-  const shown: Record<string, string> = {};
-  const setText = (key: string, e: HTMLElement, v: string) => {
-    if (shown[key] !== v) e.textContent = shown[key] = v;
-  };
-  const setW = (i: number, v: number) => {
-    const w = `${((v / N) * 100).toFixed(2)}%`;
-    if (shown[`b${i}`] !== w) el.bar[i].style.width = shown[`b${i}`] = w;
-  };
-  let phase = '';
-  const setPhase = (n: string) => {
-    if (n === phase) return;
-    phase = n;
-    host.classList.remove('p0', 'p1', 'p2', 'p3');
-    host.classList.add(`p${n}`);
-  };
-
-  let mx = -999;
-  let my = -999;
-  const hero = host.closest('.hero') ?? document.body;
-  hero.addEventListener('pointermove', (e) => {
-    const r = cv.getBoundingClientRect();
-    const sc = W / r.width;
-    mx = ((e as PointerEvent).clientX - r.left) * sc;
-    my = ((e as PointerEvent).clientY - r.top) * sc;
-  });
-  hero.addEventListener('pointerleave', () => (mx = my = -999));
-
-  // The shift wave runs along the arrow: top-left to bottom-right.
-  const diag = (x: number, y: number) => (x + y) / Math.SQRT2;
-  const d0 = diag(O, O) - 14;
-  const d1 = diag(O + S, O + S) + 14;
-  const beamTop = 24;
-  const beamBottom = 404;
-
-  const draw = (t: number, now: number) => {
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = 'rgba(0,0,0,0.34)';
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'source-over';
-    const beamY = beamTop + (beamBottom - beamTop) * clamp(t / (T.scan * 0.86));
-    const front = d0 + (d1 - d0) * clamp((t - T2) / T.shift);
-    const n = { q: 0, b: 0, u: 0, p: 0 };
-    for (const p of pts) {
-      let col: RGB;
-      let alpha = 1;
-      let size = 0;
-      let e = 0;
-      let x: number;
-      let y: number;
-      let shiftOff = 0;
-      if (p.kind === 'edge') {
-        if (t < T1 + T.plan * 0.4 || t >= T4 + T.rel * 0.6) continue;
-        alpha = t < T2 ? clamp((t - T1 - T.plan * 0.4) / (T.plan * 0.6)) * 0.6 : t >= T4 ? 1 - clamp((t - T4) / (T.rel * 0.6)) : 1;
-        col = t >= T2 && diag(p.tx, p.ty) < front ? LIME : BLUE;
-        x = p.tx;
-        y = p.ty;
-        e = 1;
-      } else {
-        const ang = p.a + (p.w * now) / 1000;
-        const rr = p.r * (1 + 0.07 * Math.sin(now / 900 + p.a * 3));
-        let sx = C + Math.cos(ang) * rr;
-        let sy = C + Math.sin(ang) * rr * 0.88;
-        if (t < 60) p.found = p.hit = -1;
-        if (p.found < 0 && sy < beamY) p.found = t;
-        const lit = p.found >= 0;
-        col = lit ? COL[p.cat] : CODE;
-        alpha = lit ? 0.5 + 0.5 * clamp((t - p.found) / 260) : 0.35;
-        if (lit && t - p.found < 180) col = WHITE;
-        let flying = false;
-        if (t >= T1 && t < T2) {
-          e = ease(clamp(((t - T1) / T.plan - p.d) / 0.38));
-        } else if (t >= T2 && t < T4) {
-          e = 1;
-          const passed = diag(p.tx, p.ty) < front || t >= T3;
-          if (passed) {
-            if (p.hit < 0) p.hit = t;
-            const since = t - p.hit;
-            if (p.cat === 'u') {
-              // Not guessed: it lights up and leaves for a person to decide.
-              if (since >= FLASH + FLY) {
-                n.u++;
-                continue;
-              }
-              flying = true;
-              n.u++;
-              size = 3.2;
-              if (since < FLASH) col = mix(WHITE, BLUE, since / FLASH);
-              else {
-                const u = ease((since - FLASH) / FLY);
-                col = BLUE;
-                sx = p.tx + (dest[0] - p.tx) * u;
-                sy = p.ty + (dest[1] - p.ty) * u - Math.sin(u * Math.PI) * 36;
-                e = 0;
-              }
-            } else {
-              col = t < T3 && front - diag(p.tx, p.ty) < 12 ? WHITE : LIME;
-              // The shift itself: a short step along the arrow.
-              shiftOff = Math.sin(clamp(since / 320) * Math.PI) * 4.5;
-            }
-          }
-        } else if (t >= T4) {
-          if (p.cat === 'u') {
-            n.u++;
-            continue;
-          }
-          const u = clamp((t - T4) / T.rel);
-          e = 1 - ease(u);
-          col = mix(LIME, COL[p.cat], clamp(u * 1.4));
-          alpha = 1 - u * 0.6;
-        }
-        if (!flying) {
-          if (t >= T2 && t < T4 && p.hit >= 0) n.p++;
-          else if (t >= T4) n.p++;
-          else if (lit) n[p.cat]++;
-        }
-        const shimmer = e === 1 ? Math.sin(now / 260 + p.a * 9) * 0.35 : 0;
-        x = sx + (p.tx - sx) * e + shimmer;
-        y = sy + (p.ty - sy) * e;
-      }
-      const dx = x - mx;
-      const dy = y - my;
-      const dd = dx * dx + dy * dy;
-      if (dd < 4900 && dd > 0.01) {
-        const dist = Math.sqrt(dd);
-        const f = (1 - dist / 70) * 16;
-        p.ox += ((dx / dist) * f - p.ox) * 0.18;
-        p.oy += ((dy / dist) * f - p.oy) * 0.18;
-      } else {
-        p.ox *= 0.9;
-        p.oy *= 0.9;
-      }
-      x += p.ox + shiftOff;
-      y += p.oy + shiftOff;
-      const formed = e > 0.92;
-      if (!size) size = p.kind === 'edge' ? 1.3 : formed ? 2.3 : 1.7;
-      const a = (p.kind === 'edge' ? 0.55 : formed ? 0.95 : 0.8) * alpha;
-      ctx.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${a})`;
-      ctx.fillRect(x - size / 2, y - size / 2, size, size);
-    }
-    // The scan beam.
-    if (t < T.scan * 0.9) {
-      const fade = 1 - clamp((t - T.scan * 0.82) / (T.scan * 0.08));
-      const g = ctx.createLinearGradient(0, 0, W, 0);
-      g.addColorStop(0, 'rgba(125,178,255,0)');
-      g.addColorStop(0.5, `rgba(125,178,255,${0.7 * fade})`);
-      g.addColorStop(1, 'rgba(125,178,255,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(10, beamY - 1, W - 20, 2);
-      const g2 = ctx.createLinearGradient(0, beamY - 26, 0, beamY);
-      g2.addColorStop(0, 'rgba(125,178,255,0)');
-      g2.addColorStop(1, `rgba(125,178,255,${0.07 * fade})`);
-      ctx.fillStyle = g2;
-      ctx.fillRect(10, beamY - 26, W - 20, 26);
-    }
-    // The shift wave: a lime line across the arrow's direction.
-    if (t >= T2 && t < T3) {
-      const m = front * Math.SQRT2; // x + y on the front
-      const ax = Math.max(O + 4, m - (O + S - 4));
-      const bx = Math.min(O + S - 4, m - (O + 4));
-      if (bx > ax) {
-        ctx.strokeStyle = 'rgba(198,244,50,0.55)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(ax, m - ax);
-        ctx.lineTo(bx, m - bx);
-        ctx.stroke();
-      }
-    }
-    // Verified: one ripple off the tile.
-    if (t >= T3 && t < T3 + 1200) {
-      const u = (t - T3) / 1200;
-      const sc = 1 + u * 0.3;
-      const half = (S * sc) / 2;
-      const rr = R * sc;
-      ctx.strokeStyle = `rgba(198,244,50,${0.5 * (1 - u)})`;
-      ctx.lineWidth = 1.5;
+  // The two tabs double as buttons: a click jumps to that act.
+  const tabs: [number, number][] = [];
+  const header = (act: 0 | 1) => {
+    const names = ['RSA-2048', 'ML-KEM-768'];
+    let x = GX;
+    tabs.length = 0;
+    names.forEach((s, i) => {
+      ctx.font = `600 11px ${MONO}`;
+      const w = ctx.measureText(s).width + 20;
+      const on = i === act;
+      const c = i === 0 ? RED : LIME;
+      ctx.fillStyle = on ? rgba(c, 0.14) : 'rgba(0,0,0,0)';
+      ctx.strokeStyle = on ? rgba(c, 0.6) : rgba(DIM, 0.35);
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(C - half + rr, C - half);
-      ctx.arcTo(C + half, C - half, C + half, C + half, rr);
-      ctx.arcTo(C + half, C + half, C - half, C + half, rr);
-      ctx.arcTo(C - half, C + half, C - half, C - half, rr);
-      ctx.arcTo(C - half, C - half, C + half, C - half, rr);
-      ctx.closePath();
+      ctx.roundRect(x, 16, w, 22, 11);
+      ctx.fill();
       ctx.stroke();
-    }
-    for (const c of chips) {
-      let op = 0;
-      let x = 0;
-      let y = 0;
-      let sc = 1;
-      if (t < T1 + T.plan * 0.5 && t >= c.s) {
-        const ang = c.a + (c.w * now) / 1000;
-        const inK = ease(clamp((t - c.s) / 700));
-        const ox = C + Math.cos(ang) * (126 + (1 - inK) * 60);
-        const oy = C + Math.sin(ang) * (170 + (1 - inK) * 40);
-        const e = t < T1 ? 0 : ease(clamp((t - T1) / (T.plan * 0.5)));
-        x = ox + (c.tx - ox) * e;
-        y = oy + (c.ty - oy) * e;
-        op = inK * (1 - e);
-        sc = 1 - 0.55 * e;
-      }
-      c.el.style.opacity = op.toFixed(3);
-      c.el.style.pointerEvents = op > 0.6 ? 'auto' : 'none';
-      if (op > 0) c.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
-    }
-    setText('q', el.q, fmt.format(n.q));
-    setText('b', el.b, fmt.format(n.b));
-    setText('u', el.u, fmt.format(n.u));
-    setText('p', el.p, fmt.format(n.p));
-    setW(0, n.q);
-    setW(1, n.b);
-    setW(2, n.u);
-    setW(3, n.p);
-    setPhase(t < T1 || t >= T4 ? '0' : t < T2 ? '1' : t < T3 + 400 ? '2' : '3');
+      text(s, x + 10, 31, 11, on ? c : DIM, 1, { w: 600 });
+      tabs.push([x, x + w]);
+      x += w + 6;
+    });
+    text('vs Shor', x + 2, 31, 11, DIM, 1);
+    dot([W - GX - 68, 27], 3, LIME, 0.6 + 0.4 * Math.sin(performance.now() / 300));
+    text('live keys', W - GX, 31, 10.5, LIME, 0.9, { align: 'right' });
+  };
+  const foot = (a: string, b: string) => {
+    text(a, GX, H - 30, 9.5, DIM, 1);
+    text(b, GX, H - 16, 9.5, DIM, 1);
   };
 
-  if (reduced) {
-    for (let i = 0; i < 16; i++) draw(T3 + 600 + i * 120, 0);
-    return;
-  }
-  let visible = false;
-  new IntersectionObserver((es) => es.forEach((en) => (visible = en.isIntersecting))).observe(host);
-  let t = 300;
-  let clock = 0;
-  let last = performance.now();
-  const frame = (now: number) => {
-    const dt = Math.min(64, now - last);
-    last = now;
-    if (visible && !document.hidden && !paused) {
-      t = (t + dt) % CYCLE;
-      clock += dt;
-      draw(t, clock);
+  // ---------------------------------------------------------------- act 1: Shor vs RSA
+  const SHOR0 = 1300;
+  const SHOR1 = 4900;
+  const SPLIT = 5000;
+  const drawShor = (a: number, k: Rsa) => {
+    header(0);
+    const labA = clamp((a - SPLIT - 300) / 300);
+    text('public modulus N · 2048 bits · made just now', GX, GY - 10, 10, DIM, 1 - labA);
+    if (labA > 0) {
+      const w = text('p, 1024 bits ↓', GX, GY - 10, 10, RED, labA);
+      text('   q, 1024 bits, below the line', GX + w, GY - 10, 10, AMBER, labA);
     }
-    requestAnimationFrame(frame);
+    const shor = a > SHOR0 && a < SHOR1 ? Math.sin(Math.PI * clamp((a - SHOR0) / (SHOR1 - SHOR0))) : 0;
+    ctx.font = `500 10.5px ${MONO}`;
+    ctx.textAlign = 'left';
+    for (let r = 0; r < 16; r++) {
+      const rowIn = clamp((a - r * 50) / 300);
+      if (rowIn <= 0) continue;
+      const flipAt = SPLIT + r * 70;
+      for (let c = 0; c < 16; c++) {
+        const i = r * 16 + c;
+        let s = k.n[i];
+        let col = FG;
+        let al = 0.5 * rowIn;
+        if (a >= flipAt) {
+          s = r < 8 ? k.p[i] : k.q[i - 128];
+          col = a - flipAt < 140 ? WHITE : r < 8 ? RED : AMBER;
+          al = 0.95;
+        } else if (shor > 0) {
+          const w = 0.5 + 0.5 * Math.sin(c * 0.72 + a / 190) * Math.cos(r * 0.5 - a / 300);
+          col = mix(FG, VIOLET, w * shor);
+          al = 0.5 + 0.5 * w * shor;
+          if (Math.random() < 0.05 * shor) s = ((Math.random() * 256) | 0).toString(16).padStart(2, '0');
+        }
+        ctx.fillStyle = rgba(col, al);
+        ctx.fillText(s ?? '··', GX + c * CW, GY + 4 + r * RH);
+      }
+    }
+    if (a >= SPLIT + 8 * 70) {
+      const k2 = clamp((a - SPLIT - 560) / 400);
+      const y = GY + 7 * RH + 7;
+      line([GX - 4, y], [GX - 4 + (W - 2 * GX + 8) * k2, y], DIM, 0.7, 1, [3, 3]);
+    }
+    // Shor, simulated: interference, then the quantum Fourier transform's peaks
+    const hy = GY + 16 * RH + 16;
+    const histA = clamp((a - SHOR0 + 200) / 400) * (1 - clamp((a - SHOR1 + 300) / 300));
+    if (histA > 0) {
+      text("Shor's algorithm (simulated) · QFT", GX, hy, 10, VIOLET, histA);
+      const kk = ease(clamp((a - SHOR0 - 500) / 2400));
+      const n = 56;
+      const step = (W - 2 * GX) / n;
+      for (let i = 0; i < n; i++) {
+        const noise = 0.35 + 0.65 * Math.abs(Math.sin(i * 12.9898 + Math.floor(a / 90) * 0.37));
+        const peak = i % 7 === 0 ? 1 : 0.05;
+        const h = 56 * ((1 - kk) * noise * 0.55 + kk * peak);
+        const on = i % 7 === 0;
+        ctx.fillStyle = rgba(on && kk > 0.5 ? VIOLET : mix(VIOLET, DIM, 0.5), histA * (0.45 + 0.55 * (on ? kk : 0)));
+        ctx.fillRect(GX + i * step, hy + 72 - h, step - 2.5, h);
+      }
+      text(kk > 0.92 ? 'peaks repeat every r → period found → gcd → p, q' : 'measuring… amplitudes interfere', GX, hy + 90, 10, VIOLET, histA * 0.95);
+    }
+    // The result: the real factors, checked here
+    const resA = clamp((a - SPLIT - 700) / 400);
+    if (resA > 0) {
+      const y = hy + 4;
+      const w = text('N = p × q', GX, y, 13, FG, resA, { w: 700 });
+      if (k.ok) text('  ✓ checked in your browser', GX + w, y, 10.5, LIME, resA);
+      const dA = clamp((a - SPLIT - 1300) / 200);
+      if (dA > 0) {
+        const chars = Math.floor(clamp((a - SPLIT - 1300) / 1300) * 34);
+        const w2 = text('private key d = ', GX, y + 22, 10.5, DIM, dA);
+        text(`${k.d.slice(0, chars)}${chars >= 34 ? '…' : ''}`, GX + w2, y + 22, 10.5, RED, dA);
+      }
+      const vA = clamp((a - SPLIT - 2600) / 350);
+      if (vA > 0) {
+        text('BROKEN', GX, y + 62, 30, RED, vA, { w: 700, font: SANS });
+        text('RSA, ECC and Diffie-Hellman all fall', GX + 132, y + 48, 10.5, FG, vA * 0.9);
+        text('to Shor on a large quantum computer.', GX + 132, y + 62, 10.5, FG, vA * 0.9);
+      }
+    }
+    foot('Simulated attack: no quantum computer can do this yet.', 'The key, p, q and d are real, generated in your browser.');
   };
-  requestAnimationFrame(frame);
+
+  // ---------------------------------------------------------------- act 2: the lattice holds
+  const VX = GX;
+  const VY = 118;
+  const VW = W - 2 * GX;
+  const VH = 238;
+  const O: V = [VX + 70, VY + 60];
+  const S = (p: V): V => [O[0] + p[0], O[1] + p[1]];
+  const pts: V[] = [];
+  for (let i = -14; i <= 14; i++)
+    for (let j = -14; j <= 14; j++) {
+      const p = S(at([i, j], G1, G2));
+      if (p[0] > VX + 4 && p[0] < VX + VW - 4 && p[1] > VY + 4 && p[1] < VY + VH - 4) pts.push(p);
+    }
+  const R0 = Math.hypot(VW, VH);
+  const tp = S(T);
+  const outline = (corners: V[], c: RGB, k: number) => {
+    const q = corners.map(S);
+    ctx.strokeStyle = rgba(c, 0.8);
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(q[0][0], q[0][1]);
+    for (let i = 1; i <= 4; i++) {
+      const seg = clamp(k * 4 - (i - 1));
+      const p = q[i % 4];
+      const prev = q[i - 1];
+      ctx.lineTo(prev[0] + (p[0] - prev[0]) * seg, prev[1] + (p[1] - prev[1]) * seg);
+      if (seg < 1) break;
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  const probe = (to: V, c: RGB, k: number, end: (p: V) => void) => {
+    if (k <= 0) return;
+    const sp = S(to);
+    const q: V = [tp[0] + (sp[0] - tp[0]) * k, tp[1] + (sp[1] - tp[1]) * k];
+    line(tp, q, c, 0.8, 1.4, [2, 3]);
+    if (k >= 1) end(sp);
+    else dot(q, 3, c, 1);
+  };
+  const drawLattice = (b: number, k: Kem) => {
+    header(1);
+    text('public key · 1,184 bytes (first 48) · made just now', GX, GY - 10, 10, DIM, 1);
+    ctx.font = `500 10.5px ${MONO}`;
+    ctx.textAlign = 'left';
+    for (let r = 0; r < 3; r++) {
+      const rowIn = clamp((b - r * 60) / 300);
+      for (let c = 0; c < 16; c++) {
+        ctx.fillStyle = rgba(FG, 0.5 * rowIn);
+        ctx.fillText(k.pk[r * 16 + c], GX + c * CW, GY + 4 + r * RH);
+      }
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(VX, VY, VW, VH, 12);
+    ctx.fillStyle = 'rgba(10,14,22,0.7)';
+    ctx.fill();
+    ctx.strokeStyle = rgba(DIM, 0.3);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.clip();
+    // More dimensions: rotated copies of the lattice drift in, then out.
+    const fog = clamp((b - 4900) / 900) * (1 - clamp((b - 6300) / 700));
+    if (fog > 0)
+      for (let l = 1; l <= 5; l++) {
+        const ang = l * 0.55 + b / 5200;
+        const sc = 1 + l * 0.09;
+        ctx.fillStyle = rgba(BLUE, 0.22 * fog);
+        for (const p of pts) {
+          const x = p[0] - tp[0];
+          const y = p[1] - tp[1];
+          ctx.fillRect(tp[0] + sc * (x * Math.cos(ang) - y * Math.sin(ang)) - 1, tp[1] + sc * (x * Math.sin(ang) + y * Math.cos(ang)) - 1, 2, 2);
+        }
+      }
+    for (const p of pts) {
+      const dd = Math.hypot(p[0] - O[0], p[1] - O[1]);
+      const inA = clamp((b * 0.3 - dd) / 40);
+      if (inA > 0) dot(p, 1.8, LIME, 0.6 * inA * (1 - 0.4 * (dd / R0)));
+    }
+    dot(O, 3, FG, clamp(b / 300));
+    const label = (s: string, c: RGB, t0: number, t1: number) => {
+      const al = clamp((b - t0) / 250) * (t1 ? 1 - clamp((b - t1 + 250) / 250) : 1);
+      if (al > 0) text(s, VX + 12, VY + VH - 12, 10, c, al);
+    };
+    // the public basis: long and skewed
+    const pubK = ease(clamp((b - 900) / 800));
+    if (pubK > 0) {
+      arrow(O, S(B1), BLUE, 0.95, pubK);
+      arrow(O, S(B2), BLUE, 0.95, pubK);
+    }
+    label('the public basis: long, skewed vectors', BLUE, 1200, 2400);
+    // the noisy target
+    const tA = clamp((b - 2000) / 400);
+    if (tA > 0) {
+      ring(tp, 8 + 2 * Math.sin(b / 160), RED, 0.9 * tA, 2);
+      dot(tp, 2.4, RED, tA);
+      text('b = A·s + e', tp[0] - 16, tp[1] + 4, 10.5, RED, tA, { w: 600, align: 'right' });
+    }
+    label('a lattice point plus secret noise: which point?', RED, 2400, 3500);
+    // the attack: round in the public basis's cell; it picks the wrong corner
+    const pubCell = ease(clamp((b - 3300) / 600));
+    if (pubCell > 0) outline(PUB_CELL, VIOLET, pubCell);
+    probe(BAD, VIOLET, ease(clamp((b - 3900) / 450)), (p) => cross(p, VIOLET, 1));
+    label('the attack rounds with the public basis: wrong point', VIOLET, 4100, 5100);
+    label('2-D here. ML-KEM-768 hides it in 768 dimensions.', BLUE, 5100, 6600);
+    // the secret: a short basis, whose small cell rounds to the right point
+    const secK = ease(clamp((b - 6500) / 700));
+    if (secK > 0) {
+      outline(SEC_CELL, LIME, secK);
+      probe(GOOD, LIME, ease(clamp((b - 7000) / 300)), (p) => ring(p, 9, LIME, 1, 2));
+    }
+    label('the secret short basis rounds to the right point', LIME, 7000, 0);
+    ctx.restore();
+    // the result
+    const y = VY + VH + 40;
+    const vA = clamp((b - 7400) / 350);
+    if (vA > 0) {
+      text('HOLDS', GX, y, 30, LIME, vA, { w: 700, font: SANS });
+      text('No known quantum algorithm solves', GX + 112, y - 14, 10.5, FG, vA * 0.9);
+      text('this efficiently. FIPS 203, NIST cat. 3.', GX + 112, y, 10.5, FG, vA * 0.9);
+    }
+    const kA = clamp((b - 7900) / 350);
+    if (kA > 0 && k.match) {
+      const w = text('encapsulate → decapsulate: secrets match ✓ ', GX, y + 26, 10.5, LIME, kA);
+      text(`${k.ss.slice(0, 10)}…`, GX + w, y + 26, 10.5, DIM, kA);
+    }
+    foot('A 2-D picture of a 768-dimension problem. The key pair', 'and the encapsulation are real ML-KEM-768, made in your browser.');
+  };
+
+  const draw = (t: number) => {
+    ctx.clearRect(0, 0, W, H);
+    const act = t < ACT ? 0 : 1;
+    const local = act === 0 ? t : t - ACT;
+    ctx.globalAlpha = reduced ? 1 : clamp(Math.min(local / 350, (ACT - local) / 450));
+    if (act === 0 && rsa) drawShor(local, rsa);
+    else if (act === 1 && kem) drawLattice(local, kem);
+    else {
+      header(act);
+      text('generating a key in your browser…', GX, GY + 4, 10.5, DIM, 1);
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  let t = 0;
+  cv.addEventListener('click', (e) => {
+    const r = cv.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W;
+    const y = ((e.clientY - r.top) / r.height) * H;
+    if (y > 46) return;
+    const i = tabs.findIndex(([a, b]) => x >= a && x <= b);
+    if (i < 0) return;
+    t = i === 0 ? 0 : ACT;
+    if (reduced) draw(i === 0 ? ACT - 1 : CYCLE - 1);
+  });
+
+  (async () => {
+    say('generating keys in your browser…');
+    await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))]);
+    try {
+      await Promise.all([refreshRsa(), refreshKem()]);
+    } catch {
+      return say('Could not generate keys in this browser.');
+    }
+    if (reduced) return draw(ACT - 1);
+    let visible = false;
+    new IntersectionObserver((es) => es.forEach((en) => (visible = en.isIntersecting))).observe(host);
+    let last = performance.now();
+    let lastAct = 0;
+    const frame = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      if (visible && !document.hidden) {
+        t = (t + dt) % CYCLE;
+        const act = t < ACT ? 0 : 1;
+        // Fresh keys every loop: a new RSA key while the lattice plays, a new ML-KEM key while Shor does.
+        if (act !== lastAct) {
+          if (act === 1) void refreshRsa();
+          else void refreshKem();
+          lastAct = act;
+        }
+        draw(t);
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  })();
 }
