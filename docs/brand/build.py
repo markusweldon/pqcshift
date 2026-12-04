@@ -205,22 +205,26 @@ def font_css(glyphs: dict[tuple[str, int], set[str]]) -> str:
 
 
 # --------------------------------------------------------------------------------------------
-# The mark: the Shift key's arrow. Moving up a level, from classical to post-quantum. The base is a
-# single lattice row (ML-KEM and ML-DSA are lattice schemes) that the arrow rises from.
+# The mark: Q-shift. A "Q" (quantum, Q-Day) whose tail is an arrow breaking out of the ring: the
+# shift from classical to post-quantum. Same line language as OpenFix's ring-and-check mark.
 # --------------------------------------------------------------------------------------------
 
-MARK_ARROW = "M32 10.5 L51.5 31 H39.5 V44.5 H24.5 V31 H12.5 Z"
-MARK_DOTS = [(17, 52.5), (32, 52.5), (47, 52.5)]
+MARK_PATHS = (
+    "M33.64 43.27 A15 15 0 1 1 43.27 33.64",  # the ring, open where the tail leaves it
+    "M35 35 L49 49 M49 39.5 V49 H39.5",  # the tail: a shift arrow
+)
+MARK_STROKE = 6.5
 
 
 def mark(c: Canvas, x: float, y: float, size: float, tile: str, ink: str, rx_ratio: float = 0.27) -> None:
     s = size / 64
-    dots = "".join(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="3" fill="{ink}"/>' for cx, cy in MARK_DOTS)
+    paths = "".join(
+        f'<path d="{d}" fill="none" stroke="{ink}" stroke-width="{MARK_STROKE}" stroke-linecap="round" stroke-linejoin="round"/>'
+        for d in MARK_PATHS
+    )
     c.add(
         f'<g transform="translate({f(x)} {f(y)}) scale({f(s)})">'
-        f'<rect width="64" height="64" rx="{f(64 * rx_ratio)}" fill="{tile}"/>'
-        f'<path d="{MARK_ARROW}" fill="none" stroke="{ink}" stroke-width="5.5" stroke-linejoin="round"/>'
-        f"{dots}</g>"
+        f'<rect width="64" height="64" rx="{f(64 * rx_ratio)}" fill="{tile}"/>{paths}</g>'
     )
 
 

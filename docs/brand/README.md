@@ -13,8 +13,8 @@ Edit `build.py` and rerun it; don't hand-edit the SVGs in `docs/assets/`.
 
 ## Mark
 
-The Shift key's arrow rising from a row of lattice points: moving up a level, from classical to
-post-quantum cryptography, on the lattice schemes (ML-KEM, ML-DSA) NIST standardized.
+Q-shift: a "Q" (quantum, and Q-Day) whose tail is an arrow breaking out of the ring, the shift from
+classical to post-quantum cryptography. It uses the same line weight and ring language as OpenFix's mark.
 
 | Use | File |
 | --- | --- |
