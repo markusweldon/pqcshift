@@ -221,6 +221,8 @@ function initPlay() {
   const asof = $<HTMLSelectElement>('#asof');
   const packsEl = $('#packs');
   if (!code || !hl || !gutter || !tabs || !list || !tally || !asof || !packsEl || !pathEl) return;
+  const now = new Date();
+  asof.options[0].value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   let current = SAMPLES[0];
   const edits = new Map<string, string>();
