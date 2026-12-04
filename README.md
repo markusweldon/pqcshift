@@ -133,7 +133,7 @@ fingerprints. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ```sh
 pqshift baseline create                       # writes .pqshift/baseline.json
 # ... change the code ...
-pqshift verify --baseline .pqshift/baseline.json
+pqshift verify                                # compares with .pqshift/baseline.json
 ```
 
 ```console

@@ -268,11 +268,12 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
     program
       .command('verify')
       .description('verify a migration against a baseline; exit 1 unless every target is resolved or appropriately replaced with no regressions')
-      .requiredOption('-b, --baseline <file>', 'scan JSON from before the change')
+      .option('-b, --baseline <file>', 'scan JSON from before the change', '.pqshift/baseline.json')
       .argument('[path]', 'directory to scan now, or a scan JSON file', '.')
       .option('-t, --target <id...>', 'only these findings (ids or fingerprint prefixes); default: every finding that needed action')
       .option('--json', 'machine-readable output'),
   ).action((path: string, flags: ScanFlags & { baseline: string; target?: string[]; json?: boolean }) => {
+    if (!existsSync(at(flags.baseline))) throw new UsageError(`${flags.baseline}: no baseline. Record one before changing the code with \`pqshift baseline create\`, or pass --baseline <scan.json>.`);
     const v = verify(loadScan(at(flags.baseline)), scanOrFile(path, flags), flags.target ?? []);
     io.out(flags.json ? JSON.stringify(v, null, 2) + '\n' : verifyText(v, paint(flags)));
     if (!v.pass) code = 1;

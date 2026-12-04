@@ -66,8 +66,28 @@ export function diff(before: ScanResult, after: ScanResult): Diff {
       usedAfter.add(m.fingerprint);
     } else resolved.push(f);
   }
+  // Second pass: a replacement through another library (createSign -> ml_dsa65.sign) in the same place,
+  // doing the same operation or serving the same known purpose.
+  const stillResolved: Finding[] = [];
+  for (const f of resolved) {
+    const m = restAfter
+      .filter((x) => !usedAfter.has(x.fingerprint) && x.location.path === f.location.path && Math.abs(x.location.line - f.location.line) <= 5 && replaces(f, x))
+      .sort((x, y) => Math.abs(x.location.line - f.location.line) - Math.abs(y.location.line - f.location.line))[0];
+    if (m) {
+      changed.push({ before: f, after: m });
+      usedAfter.add(m.fingerprint);
+    } else stillResolved.push(f);
+  }
   const introduced = restAfter.filter((x) => !usedAfter.has(x.fingerprint));
-  return { unchanged, changed, resolved, introduced };
+  return { unchanged, changed, resolved: stillResolved, introduced };
+}
+
+/** A different API in the same place counts as a replacement when it does the same job. */
+function replaces(x: Finding, y: Finding): boolean {
+  // Key generation and import say little about the job, so they do not pair across libraries on their own.
+  const vague = new Set(['keygen', 'key-import', 'configure', 'other']);
+  if (x.operation === y.operation && !vague.has(x.operation)) return true;
+  return x.purpose === y.purpose && x.purpose !== 'unknown';
 }
 
 /** Same call site if the API family matches, or both are the same kind of operation on the same purpose. */

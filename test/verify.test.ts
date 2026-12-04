@@ -17,6 +17,8 @@ describe('verify', () => {
     const after = run(JS(`export const s = ml_dsa65.sign(m, k);\nexport const h = crypto.createHash('sha256');\nexport const x = ml_kem768.encapsulate(p);`));
     const v = verify(before, after);
     expect(v.targeted.map((t) => t.verdict).sort()).toEqual(expect.arrayContaining(['verified']));
+    // jwt.sign(RS256) -> ml_dsa65.sign: another library in the same place doing the same job is judged, not just "resolved".
+    expect(v.targeted.find((t) => t.before.startsWith('RSA'))!.verdict).toBe('verified');
     expect(v.targeted.every((t) => t.verdict === 'verified' || t.verdict === 'resolved')).toBe(true);
     expect(v.regressions).toEqual([]);
     expect(v.pass).toBe(true);
