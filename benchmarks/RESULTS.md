@@ -1,6 +1,6 @@
 # Benchmark results
 
-PQShift 0.1.0 on Node v22.23.5, 2026-12-03. Reproduce with `npm run bench`.
+PQShift 0.1.0 on Node v22.23.5, 2026-12-04. Reproduce with `npm run bench`.
 
 ## Detection on the annotated corpus
 
@@ -8,13 +8,15 @@ The corpus (`test/fixtures/detect`) annotates every line that must produce a fin
 
 | | |
 |---|---:|
-| Expected findings | 112 |
+| Expected findings | 184 |
 | Precision (call sites) | 100.0% |
 | Recall (call sites) | 100.0% |
-| Algorithm and purpose exactly right | 112 of 112 (100.0%) |
+| Algorithm and purpose exactly right | 184 of 184 (100.0%) |
 
 | File | Expected | Found | False positives | Missed |
 |---|---:|---:|---:|---:|
+| Jca.java | 39 | 39 | 0 | 0 |
+| go_crypto.go | 33 | 33 | 0 | 0 |
 | libraries.ts | 23 | 23 | 0 | 0 |
 | node-crypto.ts | 36 | 36 | 0 | 0 |
 | python_libs.py | 43 | 43 | 0 | 0 |
@@ -22,7 +24,7 @@ The corpus (`test/fixtures/detect`) annotates every line that must produce a fin
 
 ## Throughput
 
-560 files, 5.3 MiB, 4,480 findings: **1119 ms** (best of 3), about 500 files per second on one core.
+640 files, 5.6 MiB, 7,360 findings: **1730 ms** (best of 3), about 370 files per second on one core.
 
 ## Real projects
 

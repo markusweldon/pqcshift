@@ -167,7 +167,7 @@ function initPlay() {
     list.innerHTML = fs
       .map((f) => {
         const lvl = level(f, e);
-        const params = e.paramsLabel(f.params);
+        const params = e.paramsLabel(f.params, f.algorithm);
         const what = `${f.algorithm ?? 'Unresolved'}${params ? ` (${params})` : ''}`;
         const q = f.quantum === 'vulnerable' ? 'red' : f.quantum === 'resistant' || f.quantum === 'hybrid' ? 'lime' : '';
         const c = f.classical === 'broken' || f.classical === 'weak' ? 'red' : f.classical === 'acceptable' ? 'lime' : '';
@@ -283,7 +283,7 @@ function initPlay() {
       return;
     }
     const f = r.finding;
-    const params = e.paramsLabel(f.params);
+    const params = e.paramsLabel(f.params, f.algorithm);
     const q = f.quantum === 'vulnerable' ? 'red' : f.quantum === 'resistant' || f.quantum === 'hybrid' ? 'lime' : '';
     const c = f.classical === 'broken' || f.classical === 'weak' ? 'red' : f.classical === 'acceptable' ? 'lime' : '';
     out.innerHTML =

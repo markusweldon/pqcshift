@@ -1,7 +1,8 @@
 # Real-world scans
 
-Public repositories scanned with PQShift 0.1.0 on 2026-12-03 (Node 22, one core, default policies), at
-the commits shown. Reproduce with `git clone` at that commit and `npx pqshift scan`.
+Public repositories scanned with PQShift 0.1.0 (Node 22, one core, default policies) at the commits
+shown: the JavaScript, TypeScript and Python repositories on 2026-12-03, the Go and Java repositories on
+2026-12-04. Reproduce with `git clone` at that commit and `npx pqshift scan`.
 
 "Production" excludes test, example, fixture and vendored paths. Each production finding was reviewed by
 hand against the source.
@@ -14,10 +15,14 @@ hand against the source.
 | [mpdavis/python-jose](https://github.com/mpdavis/python-jose/tree/018b310ddb8b) `018b310ddb8b` | python 38 | 118 ms | 13 | 4 | 0 | 2 | 153 |
 | [paramiko/paramiko](https://github.com/paramiko/paramiko/tree/0e9ccb91e0f9) `0e9ccb91e0f9` | python 70, pem 26 | 287 ms | 26 | 13 | 2 | 3 | 23 |
 | [digitalbazaar/forge](https://github.com/digitalbazaar/forge/tree/da92fbd668dc) `da92fbd668dc` | javascript 125, python 1, pem 2 | 291 ms | 0 | 0 | 0 | 0 | 12 |
+| [golang-jwt/jwt](https://github.com/golang-jwt/jwt/tree/fbcecfe98dc2) `fbcecfe98dc2` | go 49, pem 11, manifest 1 | 217 ms | 12 | 9 | 0 | 1 | 22 |
+| [FiloSottile/age](https://github.com/FiloSottile/age/tree/27282b6f4fee) `27282b6f4fee` | go 48, manifest 1 | 254 ms | 44 | 14 | 0 | 0 | 15 |
+| [auth0/java-jwt](https://github.com/auth0/java-jwt/tree/1a0366de1de0) `1a0366de1de0` | java 77, pem 15, manifest 2 | 229 ms | 5 | 0 | 0 | 5 | 234 |
+| [apache/commons-codec](https://github.com/apache/commons-codec/tree/ae4d4f39a817) `ae4d4f39a817` | java 189, manifest 1 | 540 ms | 3 | 0 | 0 | 3 | 6 |
 
 ## What the review found
 
-**No false positives in production code** in these six repositories after the fixes below. Every
+**No false positives in production code** in these ten repositories after the fixes below. Every
 production finding is a real cryptographic call with the algorithm and purpose stated correctly or marked
 unresolved.
 
@@ -32,6 +37,19 @@ Notable findings, all correct:
 - **jose / python-jose / pyjwt**: the JOSE algorithm implementations (RSA PKCS#1 v1.5 and PSS, ECDSA,
   RSA-OAEP, AES-GCM and AES-CBC-HMAC); `unresolved` where the algorithm comes from the token header or
   the key at runtime, which is correct for a library.
+- **age**: X25519 recipients and the SSH recipients (RSA-OAEP, and X25519 derived from Ed25519 keys) are
+  quantum-vulnerable. Its post-quantum recipients are found as hybrids and marked retain: X25519MLKEM768
+  in `pq.go` and the P-256 + ML-KEM-768 tag recipient (`SecP256r1MLKEM768`) in `tag/tag.go`, both through
+  `filippo.io/hpke`. The classical `hpke.DHKEM(ecdh.P256())` tag recipient is ECDH, marked migrate.
+  ChaCha20-Poly1305, HKDF and scrypt are reported with reduced (Grover) quantum impact, which needs no
+  change.
+- **golang-jwt**: RSA PKCS#1 v1.5 and PSS, ECDSA and HMAC signing methods; key parsing in `rsa_utils.go` as
+  RSA with purpose unknown; and `unresolved` for the `cmd/jwt` tool, where the signing method comes from a
+  command-line flag.
+- **java-jwt, commons-codec**: every production finding is `unresolved`, because both libraries take the
+  algorithm name as a parameter (`Signature.getInstance(algorithm)`, `MessageDigest.getInstance(algorithm)`).
+  That is correct for a library. Applications that call `Algorithm.RSA256(...)` or
+  `DigestUtils.sha1Hex(...)` are where the algorithm becomes visible.
 
 **Improvements made from this review** (each now has a test):
 
@@ -50,10 +68,21 @@ Notable findings, all correct:
    not modelled. They are now, including the optional-import pattern
    `try: from … import mlkem` / `except ImportError: mlkem = None` that paramiko uses.
 9. Classical X25519, X448 or ECDH in a file that also uses ML-KEM now carries a hybrid note.
+10. Go: `_test.go` files were scanned as production. They are test code now.
+11. Go: `cipher.NewGCM` and the other mode constructors are folded into the block cipher call, and a hash
+    constructor passed to `rsa.EncryptOAEP` or `hmac.New` is a parameter of that call, not a separate
+    finding.
+12. Go: `len(pub) == hpke.MLKEM768P256().ID()` was missed because the Lezer Go grammar parses the right-hand
+    side of `==` as a selector on the comparison. PQShift now reads past it; this found the comparison on
+    line 117 of age's `tag/tag.go`.
+13. Java and Go: a Maven `test` scope or Gradle `testImplementation` dependency (java-jwt's Bouncy Castle) is
+    labelled as such in the library inventory, as npm devDependencies already were.
 
 **Known gaps these repositories show:**
 
 - **node-jsonwebtoken** has no production findings because it delegates to the `jws` package, which is not
   modelled. Applications calling `jsonwebtoken` are covered; the library's own internals are not.
+- **age** `tag/internal/tagtest/` is a test helper package whose path does not look like test code, so its
+  two findings count as production. Mark such paths with `--exclude` or a `pqshift.yaml` exclude.
 - **forge** has no production findings because it *implements* the algorithms rather than calling a
   cryptographic API. PQShift inventories usage, not implementations.

@@ -48,14 +48,14 @@ const esc = (s: string) => s.replace(/\|/g, '\\|').replace(/`/g, 'ˋ');
 const code = (s: string) => '`' + s.replace(/`/g, 'ˋ') + '`';
 
 function groupTitle(f: Finding): string {
-  const p = paramsLabel(f.params);
+  const p = paramsLabel(f.params, f.algorithm);
   return `${f.algorithm ?? `Unresolved (${f.api})`}${p ? ` (${p})` : ''} for ${purposeLabel(f.purpose)}`;
 }
 
 function groups(findings: Finding[]): Group[] {
   const m = new Map<string, Group>();
   for (const f of findings) {
-    const key = [f.migration.action, f.algorithm ?? f.api, f.purpose, paramsLabel(f.params), f.migration.summary].join('|');
+    const key = [f.migration.action, f.algorithm ?? f.api, f.purpose, paramsLabel(f.params, f.algorithm), f.migration.summary].join('|');
     const g = m.get(key);
     if (g) g.findings.push(f);
     else m.set(key, { key, title: groupTitle(f), findings: [f], rank: rankOf(f) });
@@ -148,7 +148,7 @@ export function toMarkdown(r: ScanResult): string {
   if (retained.length) {
     out.push('## Appropriate today', '');
     out.push('| ID | Algorithm | Purpose | Location | Why |', '|---|---|---|---|---|');
-    for (const f of retained) out.push(`| ${f.id} | ${esc(f.algorithm ?? '?')}${paramsLabel(f.params) ? ` (${esc(paramsLabel(f.params))})` : ''} | ${purposeLabel(f.purpose)} | ${code(`${f.location.path}:${f.location.line}`)} | ${esc(f.migration.summary)} |`);
+    for (const f of retained) out.push(`| ${f.id} | ${esc(f.algorithm ?? '?')}${paramsLabel(f.params, f.algorithm) ? ` (${esc(paramsLabel(f.params, f.algorithm))})` : ''} | ${purposeLabel(f.purpose)} | ${code(`${f.location.path}:${f.location.line}`)} | ${esc(f.migration.summary)} |`);
     out.push('');
   }
 

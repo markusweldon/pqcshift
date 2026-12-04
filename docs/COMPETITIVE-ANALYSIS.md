@@ -26,11 +26,12 @@ than any of them.
 
 Being honest about this is the point of the page.
 
-- **Languages.** PQShift analyzes JavaScript, TypeScript and Python only. pqc-tools covers 14 languages;
-  ShorStop, CBOMkit and PQC-MAT cover Go, Java, C and C++, which PQShift only counts.
+- **Languages.** PQShift analyzes JavaScript, TypeScript, Python, Java and Go. pqc-tools covers 14
+  languages; PQC-MAT and others cover C and C++, and several tools cover Rust and C#, which PQShift only
+  counts.
 - **Beyond source code.** CBOMkit-theia scans container images; ShorStop reads configuration files and
   many manifest formats; open-quantum-secure, PostQuant and pqc-tools probe live TLS endpoints. PQShift
-  reads source, PEM files and npm/PyPI manifests, and makes no network connections.
+  reads source, PEM files and npm, PyPI, Go and Maven/Gradle manifests, and makes no network connections.
 - **Ecosystem.** CBOMkit is the most established CBOM toolset and integrates with SonarQube. pqc-tools ships more MCP tools and an optional LLM triage step.
 - **Maturity.** PQShift is alpha.
 
@@ -52,7 +53,7 @@ Being honest about this is the point of the page.
 ## Where PQShift fits
 
 PQShift is for teams that need to answer *what do we migrate first, to what, and is it done?* for
-JavaScript, TypeScript and Python services, in CI and in agent workflows. If you need Java or C coverage,
+JavaScript, TypeScript, Python, Java and Go services, in CI and in agent workflows. If you need C, C++ or Rust coverage,
 container images or endpoint scanning today, use one of the tools above alongside it: CycloneDX CBOMs from
 several tools can be combined.
 

@@ -12,14 +12,17 @@ talks to the network, and nothing executes code from the scanned repository.
             └───────────────────────────────────────┘
                               │
             ┌──────────── src/detectors ────────────┐
-            │ js/frontend.ts      Babel AST          │
-            │ python/frontend.ts  Lezer tree         │──► CallSite (api, args, kwargs, span)
-            │ pem/pem.ts          DER / OpenSSH      │
-            │ manifest/           package.json, PyPI │──► LibraryAsset
+            │ js/frontend.ts      Babel AST         │
+            │ python/frontend.ts  Lezer tree        │
+            │ java/frontend.ts    Lezer tree        │──► CallSite (api, args, kwargs, span)
+            │ go/frontend.ts      Lezer tree        │
+            │ pem/pem.ts          DER / OpenSSH     │
+            │ manifest/  npm, PyPI, Go, Maven       │──► LibraryAsset
             └───────────────────────────────────────┘
                               │ rule table: api → handle(CallSite) → Draft[]
             ┌──────────── src/rules ────────────────┐
-            │ js.ts, python.ts, helpers.ts          │──► Observation
+            │ js.ts, python.ts, java.ts, go.ts      │──► Observation
+            │ tls.ts, helpers.ts                    │
             │ src/registry/normalize.ts (names)     │    algorithm, params, operation, purpose,
             └───────────────────────────────────────┘    resolution, confidence, notes
                               │
@@ -38,7 +41,7 @@ talks to the network, and nothing executes code from the scanned repository.
 
 ## Language front-ends
 
-Both front-ends answer one question: *which known cryptographic API does this call reach, and with which
+Every front-end answers one question: *which known cryptographic API does this call reach, and with which
 arguments?* They produce the same intermediate representation (`src/detectors/ir.ts`), so rules are
 language-neutral tables keyed by a canonical API name such as `crypto.createHash` or
 `cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key`.
@@ -66,6 +69,43 @@ language-neutral tables keyed by a canonical API name such as `crypto.createHash
   medium confidence when an argument names the algorithm (`ec.ECDSA(...)`, `padding.OAEP(...)`).
 - Calls whose result is only used for its size (`sha1().digest_size`) are not usages.
 - `test_*` functions, `Test*` classes, `conftest.py` and test directories mark test code.
+
+**Java** (`@lezer/java`):
+
+- Single-type, on-demand (`import java.security.*`) and static imports; `java.lang` is implicit. A simple
+  name from an on-demand import resolves only to a class some rule knows, so an unrelated `Signature`
+  class is never mistaken for `java.security.Signature`. Fully qualified calls (`javax.crypto.Cipher.getInstance`)
+  resolve directly.
+- Fields and locals assigned once are followed (`static final String ALG = "RSA"`, string concatenation,
+  integer arithmetic). A name assigned again anywhere in the file, and every parameter, is opaque.
+- JCA chooses the algorithm with a string, so most rules read strings: `"SHA256withRSA"`,
+  `"RSA/ECB/OAEPWithSHA-256AndMGF1Padding"`, `"PBKDF2WithHmacSHA256"`. Provider defaults are stated:
+  `Cipher.getInstance("AES")` is ECB in SunJCE, and the finding says so.
+- Follow-up calls on the object a `getInstance` returned are folded into that one finding:
+  `initialize(2048)` or `initialize(new ECGenParameterSpec(...))` gives the key size or curve,
+  `init(Cipher.WRAP_MODE, ...)` turns RSA encryption into key transport, `initVerify` makes a signature a
+  verification.
+- A constructor passed straight into a reported one is part of it: `new OAEPEncoding(new RSAEngine())`
+  and `new GCMBlockCipher(new AESEngine())` are one finding each.
+- On a receiver whose type is not known, a few distinctive methods are matched at medium confidence
+  (`setNamedGroups`, `setEnabledProtocols`, `setEnabledCipherSuites`, JJWT `signWith` with an algorithm).
+- Methods annotated `@Test` (JUnit 4 and 5) and classes named `*Test`, `*Tests`, `*IT` or `Test*` mark
+  test code.
+
+**Go** (`@lezer/go`):
+
+- Imports are resolved by path, with aliases; the default package name drops a major-version element, and
+  so does the API name (`github.com/golang-jwt/jwt/v5` is `github.com/golang-jwt/jwt`), so one rule
+  covers every major version.
+- Package-level and function-level `const`, `var` and `:=` bindings assigned once are followed; `a, err :=
+  f()` binds `a` to the call. Parameters, range variables and reassigned names are opaque.
+- Calls on values from a known call are named after it (`ecdh.P256().GenerateKey`,
+  `curve := ecdh.X25519(); curve.GenerateKey(...)`).
+- A block cipher and its mode are one finding: `cipher.NewGCM(block)` is folded into the
+  `aes.NewCipher` that made `block`, and calling `block.Encrypt` directly is reported as ECB.
+- Composite literals are read like calls: `&tls.Config{MinVersion: tls.VersionTLS10, CurvePreferences:
+  ...}`, and so are later assignments to those fields.
+- `Test*`, `Benchmark*` and `Fuzz*` functions and `_test.go` files mark test code.
 
 **Files.** PEM blocks are decoded and parsed with Node's `X509Certificate` and `createPublicKey`, plus a
 small DER reader for certificate signature OIDs and private-key headers (PKCS#8, PKCS#1, SEC1). OpenSSH
@@ -149,6 +189,12 @@ counted per language.
   usage of a cryptographic API and produces no findings.
 - **Python simplifications.** Class-level names are visible to methods; a name assigned twice is unknown.
 - **JavaScript.** Dynamic property access (`crypto[name]`), `eval`, and untyped wrappers are not followed.
-- **Coverage.** Go, Java, Rust, C/C++, C#, Ruby and PHP are counted but not analyzed. Configuration files
+- **Java.** Types are not inferred across methods: a `Signature` passed in as a parameter is matched only
+  through the few distinctive method names above. Kotlin, Scala and Groovy are not analyzed.
+- **Go.** Interface calls (`crypto.Signer.Sign`) and methods on values whose constructor is in another
+  function are not followed.
+- **Coverage.** Rust, C/C++, C#, Kotlin, Scala, Ruby, PHP and Swift are counted but not analyzed. Configuration files
   (nginx, OpenSSL, SSH), lockfiles, binaries, containers and live TLS endpoints are not scanned yet.
-- **Dependencies.** Manifests are inventoried; code inside `node_modules` or `site-packages` is not scanned.
+- **Dependencies.** Manifests (`package.json`, `requirements*.txt`, `pyproject.toml`, `go.mod`, `pom.xml`,
+  Gradle) are inventoried; code inside `node_modules` or `site-packages` is not scanned, and a Go `vendor/`
+  directory is scanned but marked vendored.

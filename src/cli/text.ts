@@ -46,7 +46,7 @@ export const SECTIONS: { action: MigrationAction; title: string }[] = [
 ];
 
 export function what(f: Finding): string {
-  const p = paramsLabel(f.params);
+  const p = paramsLabel(f.params, f.algorithm);
   return `${f.algorithm ?? 'unresolved'}${p ? ` (${p})` : ''} · ${purposeLabel(f.purpose)}`;
 }
 
@@ -132,7 +132,7 @@ export function inventoryText(r: ScanResult, c: Paint): string {
   const live = r.findings.filter((f) => !f.suppressed);
   const rows = new Map<string, { f: Finding; n: number; files: Set<string> }>();
   for (const f of live) {
-    const k = `${f.algorithm ?? 'unresolved'}|${paramsLabel(f.params)}|${f.purpose}`;
+    const k = `${f.algorithm ?? 'unresolved'}|${paramsLabel(f.params, f.algorithm)}|${f.purpose}`;
     const row = rows.get(k) ?? { f, n: 0, files: new Set() };
     row.n++;
     row.files.add(f.location.path);

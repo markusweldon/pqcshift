@@ -41,7 +41,7 @@ export function toSarif(r: ScanResult): object {
     if (level === 'pass') continue;
     const rule = sarifRuleFor(f);
     usedRules.add(rule);
-    const params = paramsLabel(f.params);
+    const params = paramsLabel(f.params, f.algorithm);
     const what = `${f.algorithm ?? 'Unresolved algorithm'}${params ? ` (${params})` : ''} for ${purposeLabel(f.purpose)}`;
     results.push({
       ruleId: `pqshift/${rule}`,

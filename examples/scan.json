@@ -248,6 +248,187 @@
       ]
     },
     {
+      "ruleId": "go.hash",
+      "ruleVersion": 1,
+      "location": {
+        "path": "main.go",
+        "line": 5,
+        "column": 19,
+        "endLine": 5,
+        "endColumn": 39
+      },
+      "language": "go",
+      "evidence": "ast-call",
+      "snippet": "md5.Sum([]byte(\"x\"))",
+      "api": "crypto/md5.Sum",
+      "library": {
+        "name": "crypto",
+        "ecosystem": "builtin"
+      },
+      "algorithmRaw": "md5.Sum",
+      "algorithm": "MD5",
+      "params": {},
+      "operation": "digest",
+      "purpose": "integrity",
+      "resolution": "api-implied",
+      "confidence": "high",
+      "notes": [],
+      "primitive": "hash",
+      "quantum": "reduced",
+      "classical": "broken",
+      "quantumReason": "Hash; quantum attacks are not the issue.",
+      "classicalReason": "MD5 collisions are practical (RFC 6151); never use it for signatures, integrity against attackers or passwords.",
+      "scope": "production",
+      "migration": {
+        "targets": [
+          "SHA-256",
+          "SHA-384",
+          "SHA3-256"
+        ],
+        "preconditions": [],
+        "steps": [
+          "Replace the hash; if digests are stored or compared across systems, migrate stored values or keep dual verification for a window."
+        ],
+        "validation": [
+          "Tests covering every read and write path of the affected data.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [],
+        "rollback": [
+          "Keep the old algorithm for verification or decryption only, never for new data."
+        ],
+        "references": [
+          {
+            "title": "NIST SP 800-131A: Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+            "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [],
+        "expertReview": false,
+        "action": "replace-now",
+        "summary": "Broken today, independent of quantum computers: fix this first. MD5 collisions are practical (RFC 6151); never use it for signatures, integrity against attackers or passwords."
+      },
+      "fingerprint": "99ee17714ca7dd2ded1111455c273565",
+      "id": "PQS-99ee1771",
+      "policy": [
+        {
+          "pack": "pqshift-baseline",
+          "packVersion": "2026.12",
+          "rule": "BASE-BROKEN-HASH",
+          "level": "warning",
+          "message": "Collisions are practical. If this is not a security use (checksum, cache key, ETag), suppress it with that reason; in Python, pass usedforsecurity=False."
+        }
+      ]
+    },
+    {
+      "ruleId": "java.jca.key-agreement",
+      "ruleVersion": 1,
+      "location": {
+        "path": "src/Session.java",
+        "line": 9,
+        "column": 23,
+        "endLine": 9,
+        "endColumn": 55
+      },
+      "language": "java",
+      "evidence": "ast-call",
+      "snippet": "KeyAgreement.getInstance(\"ECDH\")",
+      "api": "javax.crypto.KeyAgreement.getInstance",
+      "library": {
+        "name": "JCA/JCE",
+        "ecosystem": "builtin"
+      },
+      "algorithmRaw": "ECDH",
+      "algorithm": "ECDH",
+      "params": {},
+      "operation": "key-agree",
+      "purpose": "key-establishment",
+      "resolution": "resolved",
+      "confidence": "high",
+      "notes": [],
+      "primitive": "key-agree",
+      "quantum": "vulnerable",
+      "classical": "unknown",
+      "quantumReason": "Shor's algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).",
+      "classicalReason": "ECDH curve not resolved from the source.",
+      "scope": "production",
+      "nistQuantumLevel": 0,
+      "migration": {
+        "targets": [
+          "X25519MLKEM768 (hybrid) where the protocol supports it",
+          "ML-KEM-768 (FIPS 203), NIST's recommended default",
+          "ML-KEM-1024 where CNSA 2.0 applies"
+        ],
+        "preconditions": [
+          "Both ends of the exchange must support the new KEM or hybrid group.",
+          "ML-KEM is a KEM, not a Diffie-Hellman drop-in: the API shape changes from agree(private, peerPublic) to encapsulate(peerPublic) / decapsulate(private, ciphertext)."
+        ],
+        "steps": [
+          "Prefer a protocol-level hybrid (TLS 1.3 X25519MLKEM768, or HPKE with an ML-KEM suite) over hand-built constructions.",
+          "If building a custom exchange, combine the classical and ML-KEM shared secrets with an approved combiner (NIST SP 800-56C / SP 800-227).",
+          "Roll out to responders first, then initiators."
+        ],
+        "validation": [
+          "Interop tests between every pair of peer implementations.",
+          "Confirm the negotiated group or KEM in logs or telemetry, not just configuration.",
+          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+        ],
+        "interoperability": [
+          "ML-KEM-768 public keys are 1,184 bytes and ciphertexts 1,088 bytes: check message size limits and MTU-sensitive paths."
+        ],
+        "rollback": [
+          "A hybrid exchange can fall back to classical-only by configuration while peers are upgraded."
+        ],
+        "references": [
+          {
+            "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)",
+            "url": "https://doi.org/10.6028/NIST.FIPS.203",
+            "status": "final"
+          },
+          {
+            "title": "NIST SP 800-227: Recommendations for Key-Encapsulation Mechanisms",
+            "url": "https://csrc.nist.gov/pubs/sp/800/227/final",
+            "status": "final"
+          },
+          {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        ],
+        "openQuestions": [
+          "How long must data protected by this exchange stay confidential?"
+        ],
+        "expertReview": false,
+        "action": "migrate-pqc",
+        "summary": "Quantum-vulnerable key establishment: traffic recorded today can be decrypted later (\"harvest now, decrypt later\"). Plan a move to ML-KEM, hybrid with X25519 during the transition."
+      },
+      "fingerprint": "0627610320a0da56fff1d63c5bf0dac4",
+      "id": "PQS-06276103",
+      "policy": [
+        {
+          "pack": "nist-ir-8547",
+          "packVersion": "2026-10-final",
+          "rule": "IR8547-QV-KEY-ESTABLISHMENT",
+          "level": "warning",
+          "message": "Quantum-vulnerable key establishment: deprecated after 2030, disallowed after 2035 (IR 8547 Table 4). Application guidance may require earlier migration because of harvest-now-decrypt-later risk.",
+          "deprecatedAfter": "2030-12-31",
+          "disallowedAfter": "2035-12-31",
+          "reference": {
+            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
+            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "status": "final"
+          }
+        }
+      ]
+    },
+    {
       "ruleId": "js.node-crypto.keypair",
       "ruleVersion": 1,
       "location": {
@@ -1009,6 +1190,27 @@
   "libraries": [
     {
       "library": {
+        "name": "golang.org/x/crypto",
+        "ecosystem": "golang",
+        "version": "v0.31.0"
+      },
+      "manifest": "go.mod",
+      "provides": [
+        "SSH",
+        "Curve25519",
+        "NaCl",
+        "ChaCha20-Poly1305",
+        "Argon2",
+        "bcrypt",
+        "scrypt",
+        "HKDF",
+        "PBKDF2"
+      ],
+      "quantum": "unknown",
+      "note": "Classical public-key code next to symmetric primitives and KDFs; the code scan shows which packages are used."
+    },
+    {
+      "library": {
         "name": "jsonwebtoken",
         "ecosystem": "npm",
         "version": "^9.0.2"
@@ -1076,15 +1278,17 @@
     }
   ],
   "coverage": {
-    "filesScanned": 7,
+    "filesScanned": 10,
     "filesByLanguage": {
       "pem": 2,
-      "manifest": 2,
+      "manifest": 3,
+      "go": 1,
+      "java": 1,
       "typescript": 2,
       "python": 1
     },
     "unsupported": {
-      "go": 1
+      "rust": 1
     },
     "skipped": [],
     "parseErrors": [],
@@ -1120,6 +1324,41 @@
         ]
       },
       {
+        "id": "java",
+        "version": 1,
+        "libraries": [
+          "JCA/JCE",
+          "JSSE",
+          "org.bouncycastle/bcprov-jdk18on",
+          "com.auth0/java-jwt",
+          "io.jsonwebtoken/jjwt-api"
+        ]
+      },
+      {
+        "id": "go",
+        "version": 1,
+        "libraries": [
+          "crypto",
+          "golang.org/x/crypto",
+          "crypto/hmac",
+          "crypto/rsa",
+          "crypto/ecdsa",
+          "crypto/ed25519",
+          "crypto/dsa",
+          "crypto/elliptic",
+          "crypto/ecdh",
+          "crypto/mlkem",
+          "github.com/cloudflare/circl",
+          "crypto/hpke",
+          "filippo.io/hpke",
+          "crypto/cipher",
+          "crypto/rc4",
+          "crypto/x509",
+          "crypto/tls",
+          "github.com/golang-jwt/jwt"
+        ]
+      },
+      {
         "id": "pem",
         "version": 1,
         "libraries": [
@@ -1133,29 +1372,31 @@
       "Constants are followed within a file, through a bounded number of steps; values imported from other modules are not resolved.",
       "Python: a name assigned more than once in a scope is treated as unknown; class-level names are visible to methods (a simplification).",
       "JavaScript/TypeScript: dynamic property access, `eval`, and crypto reached through untyped wrappers are not followed.",
+      "Java: types are not inferred across methods, so a JCA object passed in as a parameter is matched only by distinctive method names (setNamedGroups, setEnabledProtocols); Kotlin, Scala and Groovy are not analyzed yet.",
+      "Go: method calls on values whose type comes from another function are not followed; `crypto.Signer` and interface calls resolve only where the concrete constructor is in the same function.",
       "Dependencies are inventoried from manifests; code inside dependencies (node_modules, site-packages) is not scanned.",
       "TLS key exchange negotiated by the runtime cannot be determined from source; a network probe is planned.",
       "Binaries, containers, cloud KMS and HSM configuration are not scanned yet."
     ]
   },
   "summary": {
-    "total": 10,
+    "total": 12,
     "byQuantum": {
-      "vulnerable": 7,
+      "vulnerable": 8,
       "resistant": 0,
-      "reduced": 3,
+      "reduced": 4,
       "hybrid": 0,
       "unknown": 0
     },
     "byClassical": {
-      "broken": 2,
+      "broken": 3,
       "weak": 1,
       "acceptable": 4,
-      "unknown": 3
+      "unknown": 4
     },
     "byAction": {
-      "replace-now": 3,
-      "migrate-pqc": 5,
+      "replace-now": 4,
+      "migrate-pqc": 6,
       "enable-hybrid": 0,
       "strengthen": 0,
       "retain": 1,
@@ -1164,7 +1405,7 @@
     },
     "byPolicyLevel": {
       "error": 0,
-      "warning": 8,
+      "warning": 10,
       "note": 1,
       "pass": 1
     },
@@ -1172,7 +1413,8 @@
     "byAlgorithm": {
       "ECDSA": 1,
       "RSA": 4,
-      "MD5": 1,
+      "MD5": 2,
+      "ECDH": 1,
       "X25519": 2,
       "AES": 1,
       "SHA-1": 1

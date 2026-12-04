@@ -1,12 +1,16 @@
 /**
- * Source-code detectors (JS/TS and Python). Browser-safe: no Node.js built-ins, so the website
+ * Source-code detectors (JS/TS, Python, Java and Go). Browser-safe: no Node.js built-ins, so the website
  * demo runs exactly this code. Turns CallSites into Observations through the shared rule tables.
  */
 import type { Language, Observation } from '../core/model';
 import { analyzeJs } from './js/frontend';
 import { analyzePython } from './python/frontend';
+import { analyzeJava } from './java/frontend';
+import { analyzeGo } from './go/frontend';
 import { JS_RULES, JOSE_FLUENT } from '../rules/js';
 import { PY_ATTRIBUTES, PY_FACTORIES, PY_RULES, PY_WILDCARDS, pyAssignDraft } from '../rules/python';
+import { JAVA_FOLLOW_UPS, JAVA_RULES, JAVA_WILDCARDS } from '../rules/java';
+import { GO_ABSORB, GO_ATTRIBUTES, GO_FOLLOW_UPS, GO_RULES, goAssignDraft } from '../rules/go';
 import type { Draft, Rule } from '../rules/helpers';
 import type { CallSite } from './ir';
 
@@ -33,10 +37,17 @@ function index(rules: Rule[]): Map<string, Rule> {
 
 export const JS_INDEX = index(JS_RULES);
 export const PY_INDEX = index(PY_RULES);
+export const JAVA_INDEX = index(JAVA_RULES);
+export const GO_INDEX = index(GO_RULES);
+
+/** Every dotted prefix of a Java rule API: `javax.crypto.Cipher` for on-demand imports. */
+const JAVA_CLASSES = new Set([...JAVA_INDEX.keys()].flatMap((a) => a.split('.').map((_, i, parts) => parts.slice(0, i + 1).join('.'))));
 
 export const DETECTORS = [
   { id: 'javascript-typescript', version: 1, libraries: [...new Set(JS_RULES.map((r) => r.library.name))] },
   { id: 'python', version: 1, libraries: [...new Set(PY_RULES.map((r) => r.library.name))] },
+  { id: 'java', version: 1, libraries: [...new Set(JAVA_RULES.map((r) => r.library.name))] },
+  { id: 'go', version: 1, libraries: [...new Set(GO_RULES.map((r) => r.library.name))] },
   { id: 'pem', version: 1, libraries: ['X.509 certificates', 'PEM public and private keys (type and size only)'] },
 ];
 
@@ -45,6 +56,8 @@ export function languageOf(path: string): Language | undefined {
   if (/\.(ts|tsx|mts|cts)$/.test(lower) && !lower.endsWith('.d.ts')) return 'typescript';
   if (/\.(js|jsx|mjs|cjs)$/.test(lower)) return 'javascript';
   if (/\.(py|pyw)$/.test(lower)) return 'python';
+  if (lower.endsWith('.java')) return 'java';
+  if (lower.endsWith('.go')) return 'go';
   if (/\.(pem|crt|cer|key|pub)$/.test(lower)) return 'pem';
   return undefined;
 }
@@ -146,5 +159,36 @@ function detectRaw(file: FileInput, language: Language): DetectorOutput {
     // Lezer recovers from syntax errors; report a file as a parse error only if nothing useful parsed.
     return { observations, imports: r.imports, parseError: r.errors > 0 && observations.length === 0 && r.imports.size === 0 ? `${r.errors} syntax error(s) recovered` : undefined };
   }
+  if (language === 'java') {
+    const r = analyzeJava(file.source, { wanted: (api) => JAVA_INDEX.has(api), knownClass: (api) => JAVA_CLASSES.has(api), wildcardMethods: JAVA_WILDCARDS, followUps: JAVA_FOLLOW_UPS });
+    const observations = r.calls.flatMap((c) => {
+      const rule = JAVA_INDEX.get(c.api)!;
+      return toObservations(file.path, language, c, rule, rule.handle(c), c.inTestBlock);
+    });
+    return { observations, imports: r.imports, parseError: recovered(r.errors, observations.length, r.imports.size) };
+  }
+  if (language === 'go') {
+    const r = analyzeGo(file.source, { wanted: (api) => GO_INDEX.has(api), followUps: GO_FOLLOW_UPS, absorb: GO_ABSORB, attributes: GO_ATTRIBUTES });
+    const observations = r.calls.flatMap((c) => {
+      const rule = GO_INDEX.get(c.api)!;
+      return toObservations(file.path, language, c, rule, rule.handle(c), c.inTestBlock);
+    });
+    for (const a of r.assigns) {
+      const d = goAssignDraft(a.attribute, a.value);
+      if (!d) continue;
+      observations.push({
+        ruleId: 'go.tls.config-field', ruleVersion: 1,
+        location: { path: file.path, line: a.line, column: a.column, endLine: a.endLine, endColumn: a.endColumn },
+        language, evidence: 'ast-config', snippet: a.snippet, api: `crypto/tls.Config.${a.attribute}`, library: { name: 'crypto/tls', ecosystem: 'builtin' },
+        ...d, notes: a.inTestBlock ? [...d.notes, 'Inside a test block.'] : d.notes,
+      });
+    }
+    return { observations, imports: r.imports, parseError: recovered(r.errors, observations.length, r.imports.size) };
+  }
   return { observations: [], imports: new Set() };
+}
+
+/** Lezer recovers from syntax errors; a file is a parse error only if nothing useful parsed. */
+function recovered(errors: number, observations: number, imports: number): string | undefined {
+  return errors > 0 && observations === 0 && imports === 0 ? `${errors} syntax error(s) recovered` : undefined;
 }

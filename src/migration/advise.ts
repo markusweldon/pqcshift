@@ -165,7 +165,7 @@ export function advise(f: Facts): MigrationAdvice {
     }
     return advice({
       action: 'investigate', summary: 'TLS with runtime-default key exchange. Confirm the deployed runtime offers a hybrid ML-KEM group (X25519MLKEM768).',
-      preconditions: ['Check the Node.js/Python and OpenSSL versions in production.'],
+      preconditions: ['Check the runtime (Node.js, Python, Java or Go) and TLS library versions in production.'],
       validation: ['Probe the deployed endpoint and record the negotiated group (planned: `pqshift probe`).'], references: [REF.tlsHybrid],
       openQuestions: ['Which runtime and TLS library versions serve this endpoint in production?'],
     });
@@ -215,9 +215,10 @@ export function purposeLabel(p: Purpose): string {
   }[p];
 }
 
-export function paramsLabel(p: CryptoParams): string {
+/** Parameters for display after the algorithm name; a parameter set equal to that name is left out. */
+export function paramsLabel(p: CryptoParams, algorithm?: string): string {
   const parts: string[] = [];
-  if (p.parameterSet && p.parameterSet !== 'classical-groups') parts.push(p.parameterSet);
+  if (p.parameterSet && p.parameterSet !== 'classical-groups' && p.parameterSet !== algorithm) parts.push(p.parameterSet);
   if (p.keySize) parts.push(`${p.keySize}-bit`);
   if (p.curve) parts.push(p.curve);
   if (p.mode) parts.push(p.mode.toUpperCase());

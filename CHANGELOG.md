@@ -7,8 +7,12 @@ All notable changes are recorded here. PQShift follows [Semantic Versioning](htt
 
 First release.
 
-- Discovery for JavaScript, TypeScript and Python on syntax trees with binding resolution and constant
-  propagation; PEM certificates and keys; npm and PyPI manifests.
+- Discovery for JavaScript, TypeScript, Python, Java and Go on syntax trees with binding resolution and
+  constant propagation; PEM certificates and keys; npm, PyPI, Go module and Maven/Gradle manifests.
+- Java: JCA/JCE and JSSE (algorithm strings, provider defaults, `initialize`/`init` folded into one
+  finding, RSA key transport from `WRAP_MODE`), Bouncy Castle lightweight API, Auth0 java-jwt, JJWT.
+- Go: the `crypto/*` standard library including `crypto/mlkem` and HPKE, `tls.Config` literals and
+  fields, `golang.org/x/crypto`, golang-jwt, `filippo.io/hpke` and Cloudflare CIRCL.
 - Separate quantum and classical status with reasons; purpose from API evidence; hybrid key exchange.
 - Policy packs: `pqshift-baseline`, `nist-ir-8547` (default), `us-omb-m-26-15`, `cnsa-2.0`; phased levels
   and `--as-of`; custom packs; suppressions with expiry.

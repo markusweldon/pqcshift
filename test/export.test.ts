@@ -91,7 +91,7 @@ describe('Markdown migration plan', () => {
     expect(i('## Key establishment and encryption')).toBeLessThan(i('## Signatures and authentication'));
   });
   it('lists coverage gaps and every finding id', () => {
-    expect(md).toContain('**Not analyzed** (language not supported yet): go 1');
+    expect(md).toContain('**Not analyzed** (language not supported yet): rust 1');
     for (const f of project.findings) expect(md).toContain(f.id);
   });
   it('says so when nothing was found', () => {

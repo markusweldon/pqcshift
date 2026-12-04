@@ -9,7 +9,7 @@ export interface Sample {
 export const SAMPLES: Sample[] = [
   {
     id: 'node',
-    label: 'Node service',
+    label: 'Node',
     path: 'src/tokens.ts',
     source: `import { createHash, createSign, generateKeyPairSync } from 'node:crypto';
 import jwt from 'jsonwebtoken';
@@ -31,7 +31,7 @@ export function signReceipt(data: Buffer) {
   },
   {
     id: 'python',
-    label: 'Python API',
+    label: 'Python',
     path: 'app/crypto.py',
     source: `import hashlib
 from cryptography.hazmat.primitives import hashes
@@ -58,8 +58,93 @@ def seal(key, nonce, data):
 `,
   },
   {
+    id: 'java',
+    label: 'Java',
+    path: 'src/main/java/com/example/Payments.java',
+    source: `package com.example;
+
+import java.security.MessageDigest;
+import java.security.PrivateKey;
+import java.security.Signature;
+import javax.crypto.Cipher;
+import javax.crypto.KeyAgreement;
+import javax.net.ssl.SSLContext;
+
+public class Payments {
+  private static final String CARD_CIPHER = "AES/ECB/PKCS5Padding";
+
+  public byte[] signReceipt(PrivateKey key, byte[] receipt) throws Exception {
+    Signature s = Signature.getInstance("SHA256withRSA");
+    s.initSign(key);
+    s.update(receipt);
+    return s.sign();
+  }
+
+  public Cipher cardCipher() throws Exception {
+    return Cipher.getInstance(CARD_CIPHER);
+  }
+
+  public KeyAgreement session() throws Exception {
+    return KeyAgreement.getInstance("ECDH");
+  }
+
+  public byte[] fingerprint(byte[] data) throws Exception {
+    return MessageDigest.getInstance("SHA-1").digest(data);
+  }
+
+  public SSLContext tls() throws Exception {
+    return SSLContext.getInstance("TLSv1.1");
+  }
+}
+`,
+  },
+  {
+    id: 'go',
+    label: 'Go',
+    path: 'internal/server/crypto.go',
+    source: `package server
+
+import (
+\t"crypto/aes"
+\t"crypto/cipher"
+\t"crypto/ecdsa"
+\t"crypto/elliptic"
+\t"crypto/md5"
+\t"crypto/rand"
+\t"crypto/tls"
+)
+
+func TLSConfig() *tls.Config {
+\treturn &tls.Config{
+\t\tMinVersion:       tls.VersionTLS12,
+\t\tCurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519},
+\t}
+}
+
+func SigningKey() (*ecdsa.PrivateKey, error) {
+\treturn ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+}
+
+func Seal(key, nonce, data []byte) ([]byte, error) {
+\tblock, err := aes.NewCipher(key)
+\tif err != nil {
+\t\treturn nil, err
+\t}
+\tgcm, err := cipher.NewGCM(block)
+\tif err != nil {
+\t\treturn nil, err
+\t}
+\treturn gcm.Seal(nil, nonce, data, nil), nil
+}
+
+func ETag(body []byte) [16]byte {
+\treturn md5.Sum(body)
+}
+`,
+  },
+  {
     id: 'pq',
-    label: 'Already post-quantum',
+    label: 'Post-quantum',
     path: 'src/pq.ts',
     source: `import { ml_kem768 } from '@noble/post-quantum/ml-kem';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa';

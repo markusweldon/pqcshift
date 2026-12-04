@@ -232,6 +232,111 @@
           }
         },
         {
+          "ruleId": "pqshift/broken-crypto",
+          "level": "warning",
+          "message": {
+            "text": "MD5 for integrity: Broken today, independent of quantum computers: fix this first. MD5 collisions are practical (RFC 6151); never use it for signatures, integrity against attackers or passwords."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 19,
+                  "endLine": 5,
+                  "endColumn": 39,
+                  "snippet": {
+                    "text": "md5.Sum([]byte(\"x\"))"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "99ee17714ca7dd2ded1111455c273565"
+          },
+          "properties": {
+            "pqshift/id": "PQS-99ee1771",
+            "pqshift/detection-rule": "go.hash@1",
+            "pqshift/algorithm": "MD5",
+            "pqshift/purpose": "integrity",
+            "pqshift/quantum": "reduced",
+            "pqshift/classical": "broken",
+            "pqshift/action": "replace-now",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "pqshift-baseline:BASE-BROKEN-HASH:warning"
+            ],
+            "pqshift/targets": [
+              "SHA-256",
+              "SHA-384",
+              "SHA3-256"
+            ],
+            "tags": [
+              "security",
+              "cryptography"
+            ]
+          }
+        },
+        {
+          "ruleId": "pqshift/quantum-vulnerable-key-establishment",
+          "level": "warning",
+          "message": {
+            "text": "ECDH for key establishment: Quantum-vulnerable key establishment: traffic recorded today can be decrypted later (\"harvest now, decrypt later\"). Plan a move to ML-KEM, hybrid with X25519 during the transition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/Session.java",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 23,
+                  "endLine": 9,
+                  "endColumn": 55,
+                  "snippet": {
+                    "text": "KeyAgreement.getInstance(\"ECDH\")"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "pqshiftFingerprint/v1": "0627610320a0da56fff1d63c5bf0dac4"
+          },
+          "properties": {
+            "pqshift/id": "PQS-06276103",
+            "pqshift/detection-rule": "java.jca.key-agreement@1",
+            "pqshift/algorithm": "ECDH",
+            "pqshift/purpose": "key-establishment",
+            "pqshift/quantum": "vulnerable",
+            "pqshift/classical": "unknown",
+            "pqshift/action": "migrate-pqc",
+            "pqshift/confidence": "high",
+            "pqshift/scope": "production",
+            "pqshift/policy": [
+              "nist-ir-8547:IR8547-QV-KEY-ESTABLISHMENT:warning:disallowed-after-2035-12-31"
+            ],
+            "pqshift/targets": [
+              "X25519MLKEM768 (hybrid) where the protocol supports it",
+              "ML-KEM-768 (FIPS 203), NIST's recommended default",
+              "ML-KEM-1024 where CNSA 2.0 applies"
+            ],
+            "tags": [
+              "security",
+              "cryptography",
+              "post-quantum"
+            ]
+          }
+        },
+        {
           "ruleId": "pqshift/quantum-vulnerable-unknown-purpose",
           "level": "warning",
           "message": {

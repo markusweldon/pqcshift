@@ -126,7 +126,7 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
   };
 
   const program = new Command('pqshift')
-    .description('Find every key that breaks on Q-Day, and prove you have fixed it.\nLocal-first cryptographic discovery and post-quantum migration for JavaScript, TypeScript and Python.')
+    .description('Find every key that breaks on Q-Day, and prove you have fixed it.\nLocal-first cryptographic discovery and post-quantum migration for JavaScript, TypeScript, Python, Java and Go.')
     .version(VERSION, '-v, --version')
     .showHelpAfterError('(run with --help for usage)')
     .exitOverride()

@@ -24,11 +24,11 @@ export const DEFAULT_WALK: WalkOptions = { maxFileBytes: 1024 * 1024, maxFiles: 
 
 export const DEFAULT_EXCLUDES = [
   '.git/', 'node_modules/', 'bower_components/', '.venv/', 'venv/', 'env/', '.env/', '__pycache__/', '.tox/', '.nox/', '.mypy_cache/', '.pytest_cache/', 'site-packages/',
-  'dist/', 'build/', 'out/', 'coverage/', '.next/', '.nuxt/', '.svelte-kit/', '.turbo/', '.cache/', '*.min.js', '*.bundle.js', '*.map',
+  'dist/', 'build/', 'out/', 'target/', '.gradle/', 'coverage/', '.next/', '.nuxt/', '.svelte-kit/', '.turbo/', '.cache/', '*.min.js', '*.bundle.js', '*.map',
 ];
 
 const UNSUPPORTED: Record<string, string> = {
-  '.java': 'java', '.kt': 'kotlin', '.scala': 'scala', '.go': 'go', '.rs': 'rust', '.c': 'c', '.h': 'c', '.cc': 'cpp', '.cpp': 'cpp', '.cxx': 'cpp', '.hpp': 'cpp',
+  '.kt': 'kotlin', '.kts': 'kotlin', '.scala': 'scala', '.groovy': 'groovy', '.rs': 'rust', '.c': 'c', '.h': 'c', '.cc': 'cpp', '.cpp': 'cpp', '.cxx': 'cpp', '.hpp': 'cpp',
   '.cs': 'csharp', '.rb': 'ruby', '.php': 'php', '.swift': 'swift', '.m': 'objective-c', '.ex': 'elixir', '.exs': 'elixir', '.dart': 'dart', '.lua': 'lua',
 };
 

@@ -109,7 +109,28 @@ c.createCipheriv(\`aes-\${bits}-cbc\`, k, iv);`);
     expect(o[0].algorithm).toBeUndefined();
   });
 
+  it('treats a Java field assigned after its declaration as unknown', () => {
+    const o = detect({ path: 'A.java', source: `import java.security.MessageDigest;\nclass A { String alg = "MD5"; void f() { alg = "SHA-256"; MessageDigest.getInstance(alg); } }\n` }, 'java').observations;
+    expect(o).toHaveLength(1);
+    expect(o[0].algorithm).toBeUndefined();
+  });
+
+  it('does not resolve a Java class that was never imported', () => {
+    expect(detect({ path: 'A.java', source: `class A { void f() { MessageDigest.getInstance("MD5"); } }\n` }, 'java').observations).toEqual([]);
+  });
+
+  it('follows Go aliases and drops the module major version', () => {
+    const o = detect({ path: 'a.go', source: `package a\nimport (\n  h "crypto/md5"\n  j "github.com/golang-jwt/jwt/v4"\n)\nfunc f() { h.Sum(nil); j.New(j.SigningMethodES256) }\n` }, 'go').observations;
+    expect(o.map((x) => [x.algorithm, x.api])).toEqual([['MD5', 'crypto/md5.Sum'], ['ECDSA', 'github.com/golang-jwt/jwt.New']]);
+  });
+
+  it('does not report a Go local that shadows an import', () => {
+    expect(detect({ path: 'a.go', source: `package a\nimport "crypto/md5"\nfunc f(md5 hasher) { md5.Sum(nil) }\n` }, 'go').observations).toEqual([]);
+  });
+
   it('survives syntax errors', () => {
+    expect(() => detect({ path: 'A.java', source: 'class { void (( Cipher.getInstance(' }, 'java')).not.toThrow();
+    expect(() => detect({ path: 'a.go', source: 'func ( { rsa.GenerateKey(' }, 'go')).not.toThrow();
     expect(detect({ path: 'a.ts', source: 'const = = (' }, 'typescript').parseError).toBeTruthy();
     expect(() => detect({ path: 'a.py', source: 'def (:\n  hashlib.md5(' }, 'python')).not.toThrow();
   });

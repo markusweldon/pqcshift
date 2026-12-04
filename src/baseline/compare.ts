@@ -120,7 +120,7 @@ export interface Verification {
 const NEEDS_ACTION = new Set(['replace-now', 'migrate-pqc', 'enable-hybrid', 'strengthen', 'investigate']);
 
 function label(f: Finding): string {
-  const p = paramsLabel(f.params);
+  const p = paramsLabel(f.params, f.algorithm);
   return `${f.algorithm ?? f.algorithmRaw ?? 'unresolved'}${p ? ` (${p})` : ''} for ${purposeLabel(f.purpose)}`;
 }
 

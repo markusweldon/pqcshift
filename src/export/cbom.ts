@@ -159,16 +159,17 @@ export function toCbom(r: ScanResult): object {
   const libs = new Map<string, object>();
   for (const f of findings) {
     const lr = libRef(f.library.name);
-    if (!libs.has(lr)) libs.set(lr, { type: 'library', 'bom-ref': lr, name: f.library.name, ...(f.library.ecosystem !== 'builtin' ? { purl: `pkg:${f.library.ecosystem}/${encodeURIComponent(f.library.name).replace('%40', '%40').replace('%2F', '/')}` } : {}) });
+    if (!libs.has(lr)) libs.set(lr, { type: 'library', 'bom-ref': lr, name: f.library.name, ...(f.library.ecosystem !== 'builtin' ? { purl: `pkg:${f.library.ecosystem}/${encodeURIComponent(f.library.name).replaceAll('%2F', '/')}` } : {}) });
   }
   for (const l of r.libraries) {
     const lr = libRef(l.library.name);
     const version = l.library.version && /^[\w.+-]+$/.test(l.library.version.replace(/^[=~^<>!]+/, '')) ? l.library.version.replace(/^[=~^<>!]+/, '') : undefined;
-    const exact = !!l.library.version && /^(==)?\d[\w.+-]*$/.test(l.library.version);
+    // Go module versions in go.mod are exact (v1.2.3); npm and PyPI ranges are not.
+    const exact = !!l.library.version && (/^(==)?\d[\w.+-]*$/.test(l.library.version) || (l.library.ecosystem === 'golang' && /^v\d[\w.+-]*$/.test(l.library.version)));
     libs.set(lr, {
       type: 'library', 'bom-ref': lr, name: l.library.name,
       ...(exact && version ? { version } : {}),
-      purl: `pkg:${l.library.ecosystem}/${encodeURIComponent(l.library.name).replace('%2F', '/')}${exact && version ? `@${version}` : ''}`,
+      purl: `pkg:${l.library.ecosystem}/${encodeURIComponent(l.library.name).replaceAll('%2F', '/')}${exact && version ? `@${version}` : ''}`,
       properties: [{ name: 'pqshift:declared-in', value: l.manifest }, ...(l.library.version ? [{ name: 'pqshift:version-range', value: l.library.version }] : []), { name: 'pqshift:quantum-status', value: l.quantum }],
     });
   }

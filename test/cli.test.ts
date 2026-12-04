@@ -24,7 +24,7 @@ describe('pqshift', () => {
     const r = await cli(PROJECT, 'scan');
     expect(r.code).toBe(0);
     expect(r.out).toContain('MIGRATE TO POST-QUANTUM');
-    expect(r.out).toContain('Not analyzed  go 1');
+    expect(r.out).toContain('Not analyzed  rust 1');
     expect(r.out).not.toMatch(/\x1b\[/);
   });
 
@@ -133,6 +133,6 @@ describe('pqshift', () => {
     const r = await cli(PROJECT, 'inventory', '--json');
     const j = JSON.parse(r.out);
     expect(j.algorithms.length).toBeGreaterThan(5);
-    expect(j.libraries.length).toBe(4);
+    expect(j.libraries.length).toBe(5);
   });
 });

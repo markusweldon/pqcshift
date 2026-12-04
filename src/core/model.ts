@@ -7,7 +7,7 @@
 /** Bumped when the shape of ScanResult changes incompatibly. */
 export const SCAN_FORMAT = 'pqshift/scan/v1' as const;
 
-export type Language = 'javascript' | 'typescript' | 'python' | 'pem' | 'manifest';
+export type Language = 'javascript' | 'typescript' | 'python' | 'java' | 'go' | 'pem' | 'manifest';
 
 /** CycloneDX 1.7 primitives, so the CBOM export needs no translation table. */
 export type Primitive =
@@ -104,7 +104,8 @@ export interface SourceLocation {
 
 export interface LibraryRef {
   name: string;
-  ecosystem: 'npm' | 'pypi' | 'builtin';
+  /** Package URL type: pkg:npm, pkg:pypi, pkg:maven (name is group/artifact), pkg:golang (name is the module path). */
+  ecosystem: 'npm' | 'pypi' | 'maven' | 'golang' | 'builtin';
   version?: string;
 }
 

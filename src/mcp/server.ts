@@ -22,7 +22,7 @@ import { BUILTIN_PACKS, DEFAULT_PACKS } from '../policy/packs';
 export const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
 export const MCP_INSTRUCTIONS = [
-  'PQShift finds cryptography in JavaScript, TypeScript and Python code, says whether it is broken today or quantum-vulnerable, and plans and verifies post-quantum migrations. Everything is deterministic and local: statuses come from a versioned registry and policy packs, not from a model.',
+  'PQShift finds cryptography in JavaScript, TypeScript, Python, Java and Go code, says whether it is broken today or quantum-vulnerable, and plans and verifies post-quantum migrations. Everything is deterministic and local: statuses come from a versioned registry and policy packs, not from a model.',
   'Workflow for a migration: call scan, read explain_finding for the finding you will change, make the change, then call verify_migration with the scan_id from before. Report the verdicts as they are; do not claim a migration is done unless verify_migration passes.',
   'Before writing new cryptographic code, call check_algorithm with the algorithm and its purpose.',
   'Never offer ML-KEM for signatures or ML-DSA for key establishment. When a finding\'s purpose is unknown, find out how the key is used before choosing a target.',
@@ -68,7 +68,7 @@ export function compact(f: Finding) {
     id: f.id,
     location: `${f.location.path}:${f.location.line}`,
     algorithm: f.algorithm ?? null,
-    params: paramsLabel(f.params) || undefined,
+    params: paramsLabel(f.params, f.algorithm) || undefined,
     purpose: f.purpose,
     quantum: f.quantum,
     classical: f.classical,

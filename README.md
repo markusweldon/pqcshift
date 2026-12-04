@@ -4,7 +4,7 @@
 
 **Find every key that breaks on Q-Day. Prove you've fixed it.**
 
-Local-first cryptographic discovery and post-quantum migration for JavaScript, TypeScript and Python.
+Local-first cryptographic discovery and post-quantum migration for JavaScript, TypeScript, Python, Java and Go.
 
 [![ci](https://github.com/markusweldon/pqshift/actions/workflows/ci.yml/badge.svg)](https://github.com/markusweldon/pqshift/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-c6f432?labelColor=0a0e16)](LICENSE)
@@ -20,7 +20,7 @@ Local-first cryptographic discovery and post-quantum migration for JavaScript, T
 ---
 
 PQShift reads your code and finds every place it uses cryptography: the RSA key behind your JWTs,
-the X25519 exchange in a Python service, the MD5 someone used for an ETag, the TLS config pinned to
+the X25519 exchange in a Python service, the ECDH in a Java client, the MD5 in a Go handler, the TLS config pinned to
 classical curves, the private key committed in 2019. For each one it says **what the code uses it for,
 whether it is broken today, whether a quantum computer breaks it, what the standards say and when, and
 what to move to**. Then, after you change the code, it **proves the migration happened**: the old usage is
@@ -32,17 +32,23 @@ came from.
 
 ```console
 $ npx pqshift scan
-◆ PQShift 0.1.0  project  7 files · 26 ms · as of 2026-12-03
+◆ PQShift 0.1.0  project  10 files · 39 ms · as of 2026-12-04
 
-  10 cryptographic usages   7 quantum-vulnerable  ·  2 broken / 1 weak today  ·  0 post-quantum  ·  0 unresolved
+  12 cryptographic usages   8 quantum-vulnerable  ·  3 broken / 1 weak today  ·  0 post-quantum  ·  0 unresolved
 
-FIX NOW: BROKEN OR WEAK TODAY (3)
+FIX NOW: BROKEN OR WEAK TODAY (4)
+  PQS-99ee1771  MD5 · integrity  broken  warning
+    main.go:5  md5.Sum([]byte("x"))
+    → SHA-256; SHA-384
   PQS-7ab1c434  MD5 · integrity  broken  warning
     src/tokens.ts:14  createHash('md5')
     → SHA-256; SHA-384
   …
 
-MIGRATE TO POST-QUANTUM (5)
+MIGRATE TO POST-QUANTUM (6)
+  PQS-06276103  ECDH · key establishment  quantum-vulnerable  warning
+    src/Session.java:9  KeyAgreement.getInstance("ECDH")
+    → X25519MLKEM768 (hybrid) where the protocol supports it; ML-KEM-768 (FIPS 203), NIST's recommended default
   PQS-3c9ac02c  RSA (PKCS1V15, SHA-256) · signatures / authentication  quantum-vulnerable  warning
     src/tokens.ts:7  jwt.sign({ sub }, privateKey, { algorithm: 'RS256', expiresIn: '15m' })
     → ML-DSA-65 (FIPS 204); ML-DSA-87 where CNSA 2.0 applies
@@ -57,9 +63,11 @@ INVESTIGATE: DECIDED AT RUNTIME OR PURPOSE UNKNOWN (1)
     ? RSA is quantum-vulnerable, but the source does not show whether it signs or establishes keys. No target is proposed until the purpose is known.
 
 ✓ 1 usage appropriate today: AES-GCM
-Coverage  pem 2, manifest 2, typescript 2, python 1
-Not analyzed  go 1  (language not supported yet; not covered by this result)
-Policy pqshift-baseline, nist-ir-8547: 0 errors, 8 warnings, 1 note.
+
+Coverage  pem 2, manifest 3, go 1, java 1, typescript 2, python 1
+Not analyzed  rust 1  (language not supported yet; not covered by this result)
+
+Policy pqshift-baseline, nist-ir-8547: 0 errors, 10 warnings, 1 note.
 ```
 
 <sub>Output for the fixture project in <code>test/fixtures/project</code>; the full report is <a href="examples/scan.txt"><code>examples/scan.txt</code></a>.</sub>
@@ -75,13 +83,13 @@ Data encrypted with RSA or ECDH today can be recorded now and decrypted later.
 Migration starts with an inventory, and the inventory is the hard part: cryptography hides behind
 JWT libraries, config objects, helper functions, library defaults and key types decided at runtime. A
 scanner that matches algorithm names in text is noisy and still misses `jwt.sign(claims, key)`, which
-signs with HS256 because that is the library's default. PQShift is built for the JavaScript, TypeScript
-and Python most teams actually ship, and for the question that comes after the inventory: *did we
+signs with HS256 because that is the library's default. PQShift is built for the JavaScript, TypeScript,
+Python, Java and Go most teams actually ship, and for the question that comes after the inventory: *did we
 actually migrate?* ([How it compares](docs/COMPETITIVE-ANALYSIS.md).)
 
 | | |
 |---|---|
-| **Real program analysis, not grep** | Babel and Lezer syntax trees with scopes, imports, aliases, destructuring, constant propagation and library defaults. A string in a comment is not a finding; a shadowed `createHash` is not a finding. |
+| **Real program analysis, not grep** | Babel and Lezer syntax trees with scopes, imports, aliases, destructuring, constant propagation and library defaults, in every supported language. A string in a comment is not a finding; a shadowed `createHash` is not a finding. |
 | **Purpose-aware** | It knows a JWT signature from a key exchange from an ETag. ML-KEM is never offered for signatures, ML-DSA never for key establishment, and when the purpose is unknown it says so instead of guessing a target. |
 | **Two separate questions** | *Broken today?* (MD5, SHA-1 signatures, DES, ECB, RSA-1024, TLS 1.0) and *broken by a quantum computer?* (RSA, ECDSA, ECDH, X25519, DH) are answered separately, so you fix today's problems first. |
 | **Verification** | `pqshift verify` compares against a baseline and rejects a migration that swapped RS256 for ES256 (still quantum-vulnerable), used a KEM where a signature was needed, or introduced something weaker. |
@@ -108,16 +116,19 @@ Or install it: `npm install -g pqshift`.
 |---|---|
 | **JavaScript / TypeScript** | `node:crypto` (hashes, HMAC, ciphers, key pairs, sign/verify, RSA encryption, ECDH, DH, PBKDF2, scrypt, HKDF, ML-KEM/ML-DSA key types), Web Crypto (`crypto.subtle`), TLS options for `tls`, `https`, `http2`, `jsonwebtoken`, `jose`, `node-forge`, `crypto-js`, `tweetnacl`, `@noble/curves`, `@noble/post-quantum` |
 | **Python** | `hashlib`, `hmac`, `ssl`, `cryptography` (hazmat, Fernet, x509), PyCryptodome, PyJWT, python-jose, liboqs |
+| **Java** | JCA/JCE (`KeyPairGenerator`, `Signature`, `Cipher`, `KeyAgreement`, `KEM`, `MessageDigest`, `Mac`, `KeyGenerator`, `SecretKeyFactory`, `KeyFactory`, including ML-KEM and ML-DSA names), JSSE (`SSLContext`, enabled protocols, named groups, cipher suites, `jdk.tls.*` properties), Bouncy Castle lightweight API, Auth0 java-jwt, JJWT |
+| **Go** | `crypto/*` (rsa, ecdsa, ecdh, ed25519, dsa, mlkem, hpke, aes with its cipher mode, des, rc4, hashes, hmac, hkdf, pbkdf2, x509, `tls.Config`), `golang.org/x/crypto` (curve25519, nacl, chacha20poly1305, KDFs, bcrypt), golang-jwt, `filippo.io/hpke`, Cloudflare CIRCL |
 | **Files** | PEM certificates (key type, size, signature algorithm), public keys, private keys (type and size only; contents never read or copied), OpenSSH keys |
-| **Dependencies** | Crypto libraries declared in `package.json`, `requirements*.txt` and `pyproject.toml` |
+| **Dependencies** | Crypto libraries declared in `package.json`, `requirements*.txt`, `pyproject.toml`, `go.mod`, `pom.xml` and Gradle build files |
 
-Languages it does not analyze yet are **counted and reported**, never silently skipped: a Go file in the
-repository shows up as `Not analyzed  go 1`, so "no findings" never means "no coverage".
+Languages it does not analyze yet (Rust, C and C++, C#, Kotlin, PHP, Ruby, Swift and others) are **counted
+and reported**, never silently skipped: a Rust file in the repository shows up as `Not analyzed  rust 1`, so
+"no findings" never means "no coverage".
 The full rule list is in [docs/RULES.md](docs/RULES.md).
 
 ## How it works
 
-<img alt="How PQShift works. 1 Discover: JavaScript, TypeScript, Python, PEM and manifests parsed into syntax trees; your code is never run. 2 Classify: algorithm, purpose, and separate quantum and classical status. 3 Evaluate: policy packs such as NIST IR 8547, OMB M-26-15, CNSA 2.0 or your own, as of a date. 4 Plan: broken today first, then key exchange, then signatures; unknown purpose gets questions, not a target. You, OpenFix or an agent change the code. 5 Verify: RSA to ML-DSA is verified; RSA to ECDSA is still vulnerable; a KEM where a signature was is inappropriate; new weak crypto elsewhere is a regression. Outputs: terminal, JSON, CycloneDX 1.7 CBOM, SARIF 2.1.0, Markdown plan, read-only MCP server." src="docs/assets/how-it-works-dark.svg" width="100%">
+<img alt="How PQShift works. 1 Discover: JavaScript, TypeScript, Python, Java, Go, PEM and manifests parsed into syntax trees; your code is never run. 2 Classify: algorithm, purpose, and separate quantum and classical status. 3 Evaluate: policy packs such as NIST IR 8547, OMB M-26-15, CNSA 2.0 or your own, as of a date. 4 Plan: broken today first, then key exchange, then signatures; unknown purpose gets questions, not a target. You, OpenFix or an agent change the code. 5 Verify: RSA to ML-DSA is verified; RSA to ECDSA is still vulnerable; a KEM where a signature was is inappropriate; new weak crypto elsewhere is a regression. Outputs: terminal, JSON, CycloneDX 1.7 CBOM, SARIF 2.1.0, Markdown plan, read-only MCP server." src="docs/assets/how-it-works-dark.svg" width="100%">
 
 1. **Discover.** Walk the repository (respecting `.gitignore`, skipping symlinks, binaries and oversized files), parse each supported file into a syntax tree, and collect call sites of known cryptographic APIs. Values are resolved through constants, aliases, object spreads and library defaults; what cannot be resolved is marked `unresolved`, not guessed.
 2. **Classify.** Each call becomes a finding with an algorithm, parameters, an operation and a **purpose** (authentication, key establishment, data encryption, integrity, key derivation, TLS, or unknown). The registry gives quantum status (vulnerable, hybrid, resistant, reduced, unknown) and classical status (broken, weak, acceptable, unknown) with a one-line reason each.
@@ -246,7 +257,7 @@ Both CBOM and SARIF are validated against the official schemas in the test suite
 - It does not read private key material: a committed key is reported by type and size, then you rotate it.
 - It does not score "quantum readiness". There is no single number that means anything here; there are findings, standards and dates.
 - It does not predict when a quantum computer arrives. If you give it a planning scenario (`context.scenarioCrqcYear`), the plan uses it and labels it as yours.
-- It does not see cryptography decided at runtime (configuration, KMS, the key type of a loaded key); those findings say `unresolved`. It does not scan Go, Java, Rust or C yet, binaries, containers or live TLS endpoints. See [Limitations](docs/ARCHITECTURE.md#limitations).
+- It does not see cryptography decided at runtime (configuration, KMS, the key type of a loaded key); those findings say `unresolved`. It does not scan Rust, C/C++, C# or Kotlin yet, nor binaries, containers or live TLS endpoints. See [Limitations](docs/ARCHITECTURE.md#limitations).
 
 ## Accuracy
 

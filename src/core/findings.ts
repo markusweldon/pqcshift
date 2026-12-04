@@ -96,6 +96,8 @@ export const LIMITATIONS = [
   'Constants are followed within a file, through a bounded number of steps; values imported from other modules are not resolved.',
   'Python: a name assigned more than once in a scope is treated as unknown; class-level names are visible to methods (a simplification).',
   'JavaScript/TypeScript: dynamic property access, `eval`, and crypto reached through untyped wrappers are not followed.',
+  'Java: types are not inferred across methods, so a JCA object passed in as a parameter is matched only by distinctive method names (setNamedGroups, setEnabledProtocols); Kotlin, Scala and Groovy are not analyzed yet.',
+  'Go: method calls on values whose type comes from another function are not followed; `crypto.Signer` and interface calls resolve only where the concrete constructor is in the same function.',
   'Dependencies are inventoried from manifests; code inside dependencies (node_modules, site-packages) is not scanned.',
   'TLS key exchange negotiated by the runtime cannot be determined from source; a network probe is planned.',
   'Binaries, containers, cloud KMS and HSM configuration are not scanned yet.',

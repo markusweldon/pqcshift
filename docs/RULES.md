@@ -93,6 +93,67 @@ and policy levels from [policy packs](POLICIES.md).
 
 Plus `py.ssl.version-attr` (assignments to `SSLContext.minimum_version` / `maximum_version`).
 
+## Detection rules: Java (18)
+
+| Rule | Library | APIs |
+|---|---|---|
+| `java.jca.key-pair-generator`@1 | JCA/JCE | `java.security.KeyPairGenerator.getInstance` |
+| `java.jca.key-factory`@1 | JCA/JCE | `java.security.KeyFactory.getInstance` |
+| `java.jca.signature`@1 | JCA/JCE | `java.security.Signature.getInstance` |
+| `java.jca.cipher`@1 | JCA/JCE | `javax.crypto.Cipher.getInstance` |
+| `java.jca.key-agreement`@1 | JCA/JCE | `javax.crypto.KeyAgreement.getInstance` |
+| `java.jca.kem`@1 | JCA/JCE | `javax.crypto.KEM.getInstance` |
+| `java.jca.message-digest`@1 | JCA/JCE | `java.security.MessageDigest.getInstance` |
+| `java.jca.mac`@1 | JCA/JCE | `javax.crypto.Mac.getInstance` |
+| `java.jca.key-generator`@1 | JCA/JCE | `javax.crypto.KeyGenerator.getInstance` |
+| `java.jca.secret-key-factory`@1 | JCA/JCE | `javax.crypto.SecretKeyFactory.getInstance` |
+| `java.jsse.ssl-context`@1 | JSSE | `javax.net.ssl.SSLContext.getInstance` |
+| `java.jsse.protocols`@1 | JSSE | `?.setEnabledProtocols`, `?.setProtocols` |
+| `java.jsse.named-groups`@1 | JSSE | `?.setNamedGroups` |
+| `java.jsse.cipher-suites`@1 | JSSE | `?.setEnabledCipherSuites`, `?.setCipherSuites` |
+| `java.jsse.system-property`@1 | JSSE | `java.lang.System.setProperty` |
+| `java.bouncycastle`@1 | org.bouncycastle/bcprov-jdk18on | `org.bouncycastle.crypto.generators.RSAKeyPairGenerator`, `org.bouncycastle.crypto.generators.ECKeyPairGenerator`, `org.bouncycastle.crypto.generators.DSAKeyPairGenerator`, `org.bouncycastle.crypto.generators.DHKeyPairGenerator`, `org.bouncycastle.crypto.generators.Ed25519KeyPairGenerator`, `org.bouncycastle.crypto.generators.X25519KeyPairGenerator` and 61 more |
+| `java.auth0-jwt.algorithm`@1 | com.auth0/java-jwt | `com.auth0.jwt.algorithms.Algorithm.HMAC256`, `com.auth0.jwt.algorithms.Algorithm.HMAC384`, `com.auth0.jwt.algorithms.Algorithm.HMAC512`, `com.auth0.jwt.algorithms.Algorithm.RSA256`, `com.auth0.jwt.algorithms.Algorithm.RSA384`, `com.auth0.jwt.algorithms.Algorithm.RSA512` and 4 more |
+| `java.jjwt.sign-with`@1 | io.jsonwebtoken/jjwt-api | `?.signWith` |
+
+`?.name` matches a method on a receiver whose type is not resolved; those rules report only when an argument is distinctive (TLS version or group names, a JJWT algorithm).
+
+## Detection rules: Go (29)
+
+| Rule | Library | APIs |
+|---|---|---|
+| `go.hash`@1 | crypto | `crypto/md5.New`, `crypto/md5.Sum`, `crypto/sha1.New`, `crypto/sha1.Sum`, `crypto/sha256.New`, `crypto/sha256.Sum256` and 22 more |
+| `go.x-hash`@1 | golang.org/x/crypto | `golang.org/x/crypto/sha3.New224`, `golang.org/x/crypto/sha3.New256`, `golang.org/x/crypto/sha3.New384`, `golang.org/x/crypto/sha3.New512`, `golang.org/x/crypto/sha3.Sum224`, `golang.org/x/crypto/sha3.Sum256` and 17 more |
+| `go.hmac`@1 | crypto/hmac | `crypto/hmac.New` |
+| `go.rsa.keygen`@1 | crypto/rsa | `crypto/rsa.GenerateKey`, `crypto/rsa.GenerateMultiPrimeKey` |
+| `go.rsa.use`@1 | crypto/rsa | `crypto/rsa.SignPKCS1v15`, `crypto/rsa.VerifyPKCS1v15`, `crypto/rsa.SignPSS`, `crypto/rsa.VerifyPSS`, `crypto/rsa.EncryptOAEP`, `crypto/rsa.DecryptOAEP` and 3 more |
+| `go.ecdsa.keygen`@1 | crypto/ecdsa | `crypto/ecdsa.GenerateKey` |
+| `go.ecdsa.use`@1 | crypto/ecdsa | `crypto/ecdsa.Sign`, `crypto/ecdsa.SignASN1`, `crypto/ecdsa.Verify`, `crypto/ecdsa.VerifyASN1` |
+| `go.ed25519`@1 | crypto/ed25519 | `crypto/ed25519.GenerateKey`, `crypto/ed25519.NewKeyFromSeed`, `crypto/ed25519.Sign`, `crypto/ed25519.Verify`, `crypto/ed25519.VerifyWithOptions`, `golang.org/x/crypto/ed25519.GenerateKey` and 3 more |
+| `go.dsa`@1 | crypto/dsa | `crypto/dsa.GenerateParameters`, `crypto/dsa.GenerateKey`, `crypto/dsa.Sign`, `crypto/dsa.Verify` |
+| `go.elliptic.keygen`@1 | crypto/elliptic | `crypto/elliptic.GenerateKey` |
+| `go.ecdh`@1 | crypto/ecdh | `crypto/ecdh.P256().GenerateKey`, `crypto/ecdh.P256().NewPrivateKey`, `crypto/ecdh.P256().NewPublicKey`, `crypto/ecdh.P384().GenerateKey`, `crypto/ecdh.P384().NewPrivateKey`, `crypto/ecdh.P384().NewPublicKey` and 6 more |
+| `go.x-curve25519`@1 | golang.org/x/crypto | `golang.org/x/crypto/curve25519.X25519`, `golang.org/x/crypto/curve25519.ScalarMult`, `golang.org/x/crypto/curve25519.ScalarBaseMult` |
+| `go.x-nacl-box`@1 | golang.org/x/crypto | `golang.org/x/crypto/nacl/box.GenerateKey`, `golang.org/x/crypto/nacl/box.Seal`, `golang.org/x/crypto/nacl/box.Open`, `golang.org/x/crypto/nacl/box.Precompute`, `golang.org/x/crypto/nacl/box.SealAnonymous`, `golang.org/x/crypto/nacl/box.OpenAnonymous` |
+| `go.x-nacl-secretbox`@1 | golang.org/x/crypto | `golang.org/x/crypto/nacl/secretbox.Seal`, `golang.org/x/crypto/nacl/secretbox.Open` |
+| `go.mlkem`@1 | crypto/mlkem | `crypto/mlkem.GenerateKey768`, `crypto/mlkem.NewDecapsulationKey768`, `crypto/mlkem.NewEncapsulationKey768`, `crypto/mlkem.GenerateKey1024`, `crypto/mlkem.NewDecapsulationKey1024`, `crypto/mlkem.NewEncapsulationKey1024` |
+| `go.circl`@1 | github.com/cloudflare/circl | `github.com/cloudflare/circl/kem/mlkem/mlkem512.GenerateKeyPair`, `github.com/cloudflare/circl/kem/mlkem/mlkem512.NewKeyFromSeed`, `github.com/cloudflare/circl/kem/mlkem/mlkem768.GenerateKeyPair`, `github.com/cloudflare/circl/kem/mlkem/mlkem768.NewKeyFromSeed`, `github.com/cloudflare/circl/kem/mlkem/mlkem1024.GenerateKeyPair`, `github.com/cloudflare/circl/kem/mlkem/mlkem1024.NewKeyFromSeed` and 13 more |
+| `go.hpke`@1 | crypto/hpke | `crypto/hpke.MLKEM768X25519`, `crypto/hpke.MLKEM768P256`, `crypto/hpke.MLKEM1024P384`, `crypto/hpke.MLKEM768`, `crypto/hpke.MLKEM1024`, `crypto/hpke.DHKEM` |
+| `go.filippo-hpke`@1 | filippo.io/hpke | `filippo.io/hpke.MLKEM768X25519`, `filippo.io/hpke.MLKEM768P256`, `filippo.io/hpke.MLKEM1024P384`, `filippo.io/hpke.MLKEM768`, `filippo.io/hpke.MLKEM1024`, `filippo.io/hpke.DHKEM` |
+| `go.block-cipher`@1 | crypto/cipher | `crypto/aes.NewCipher`, `crypto/des.NewCipher`, `crypto/des.NewTripleDESCipher` |
+| `go.x-block-cipher`@1 | golang.org/x/crypto | `golang.org/x/crypto/blowfish.NewCipher`, `golang.org/x/crypto/blowfish.NewSaltedCipher`, `golang.org/x/crypto/cast5.NewCipher` |
+| `go.cipher-mode`@1 | crypto/cipher | `crypto/cipher.NewGCM`, `crypto/cipher.NewGCMWithNonceSize`, `crypto/cipher.NewGCMWithTagSize`, `crypto/cipher.NewGCMWithRandomNonce`, `crypto/cipher.NewCBCEncrypter`, `crypto/cipher.NewCBCDecrypter` and 4 more |
+| `go.rc4`@1 | crypto/rc4 | `crypto/rc4.NewCipher` |
+| `go.x-chacha20poly1305`@1 | golang.org/x/crypto | `golang.org/x/crypto/chacha20poly1305.New`, `golang.org/x/crypto/chacha20poly1305.NewX` |
+| `go.x-kdf`@1 | golang.org/x/crypto | `golang.org/x/crypto/pbkdf2.Key`, `golang.org/x/crypto/scrypt.Key`, `golang.org/x/crypto/argon2.IDKey`, `golang.org/x/crypto/argon2.Key`, `golang.org/x/crypto/bcrypt.GenerateFromPassword`, `golang.org/x/crypto/hkdf.New` and 2 more |
+| `go.kdf`@1 | crypto | `crypto/pbkdf2.Key`, `crypto/hkdf.Key`, `crypto/hkdf.Extract`, `crypto/hkdf.Expand` |
+| `go.x509.sign`@1 | crypto/x509 | `crypto/x509.CreateCertificate`, `crypto/x509.CreateCertificateRequest`, `crypto/x509.CreateRevocationList` |
+| `go.x509.rsa-key`@1 | crypto/x509 | `crypto/x509.ParsePKCS1PrivateKey`, `crypto/x509.ParsePKCS1PublicKey` |
+| `go.tls.config`@1 | crypto/tls | `crypto/tls.Config` |
+| `go.golang-jwt`@1 | github.com/golang-jwt/jwt | `github.com/golang-jwt/jwt.New`, `github.com/golang-jwt/jwt.NewWithClaims`, `github.com/dgrijalva/jwt-go.New`, `github.com/dgrijalva/jwt-go.NewWithClaims` |
+
+Plus `go.tls.config-field` (assignments to `tls.Config` `MinVersion`, `MaxVersion`, `CurvePreferences`, `CipherSuites`).
+
 ## Detection rules: files
 
 | Rule | Reads |
@@ -100,7 +161,7 @@ Plus `py.ssl.version-attr` (assignments to `SSLContext.minimum_version` / `maxim
 | `pem.certificate` | X.509 certificates in PEM: key type and size or curve, signature algorithm and hash, subject CN, expiry |
 | `pem.public-key` | SPKI and PKCS#1 public keys: type and size or curve |
 | `pem.private-key` | PKCS#8, PKCS#1, SEC1, DSA and OpenSSH private keys: type and size from the structure or the OpenSSH public section. Key material is never read into a finding or copied. |
-| manifests | `package.json`, `requirements*.txt`, `pyproject.toml`: known cryptographic packages, as an inventory |
+| manifests | `package.json`, `requirements*.txt`, `pyproject.toml`, `go.mod`, `pom.xml`, `build.gradle(.kts)`: known cryptographic packages, as an inventory |
 
 ## SARIF rules
 

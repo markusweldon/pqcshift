@@ -54,6 +54,9 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
   crypto-js, tweetnacl, @noble/curves, @noble/post-quantum) using syntax trees with binding resolution.
 - R2. Python (hashlib, hmac, cryptography including ML-KEM/ML-DSA, PyCryptodome, PyJWT, python-jose,
   liboqs-python, ssl) using syntax trees with binding resolution.
+- R2a. Java (JCA/JCE, JSSE, Bouncy Castle lightweight API, java-jwt, JJWT) and Go (`crypto/*` including
+  ML-KEM and HPKE, `tls.Config`, `golang.org/x/crypto`, golang-jwt, CIRCL) using syntax trees with binding
+  resolution.
 - R3. PEM certificates and keys: algorithm, size, signature hash, validity; private keys by type and size
   only.
 - R4. Cryptographic libraries declared in npm and PyPI manifests.
@@ -108,7 +111,7 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
 
 ### Later (should)
 
-- More languages (Go, Java, Rust, C#), configuration files (OpenSSL, nginx, SSH), lockfiles, containers.
+- More languages (Rust, C#, C/C++, Kotlin), configuration files (OpenSSL, nginx, SSH), lockfiles, containers.
 - An optional, separate AI step for purpose triage of `unknown` findings, whose output is re-verified by the
   engine.
 - Organization-wide aggregation of CBOMs.

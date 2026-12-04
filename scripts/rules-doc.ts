@@ -9,6 +9,8 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JS_RULES } from '../src/rules/js';
 import { PY_RULES } from '../src/rules/python';
+import { JAVA_RULES } from '../src/rules/java';
+import { GO_RULES } from '../src/rules/go';
 import type { Rule } from '../src/rules/helpers';
 import { SARIF_RULES } from '../src/export/sarif';
 import { REGISTRY, REGISTRY_VERSION } from '../src/registry/algorithms';
@@ -39,6 +41,18 @@ ${table(PY_RULES)}
 
 Plus \`py.ssl.version-attr\` (assignments to \`SSLContext.minimum_version\` / \`maximum_version\`).
 
+## Detection rules: Java (${JAVA_RULES.length})
+
+${table(JAVA_RULES)}
+
+\`?.name\` matches a method on a receiver whose type is not resolved; those rules report only when an argument is distinctive (TLS version or group names, a JJWT algorithm).
+
+## Detection rules: Go (${GO_RULES.length})
+
+${table(GO_RULES)}
+
+Plus \`go.tls.config-field\` (assignments to \`tls.Config\` \`MinVersion\`, \`MaxVersion\`, \`CurvePreferences\`, \`CipherSuites\`).
+
 ## Detection rules: files
 
 | Rule | Reads |
@@ -46,7 +60,7 @@ Plus \`py.ssl.version-attr\` (assignments to \`SSLContext.minimum_version\` / \`
 | \`pem.certificate\` | X.509 certificates in PEM: key type and size or curve, signature algorithm and hash, subject CN, expiry |
 | \`pem.public-key\` | SPKI and PKCS#1 public keys: type and size or curve |
 | \`pem.private-key\` | PKCS#8, PKCS#1, SEC1, DSA and OpenSSH private keys: type and size from the structure or the OpenSSH public section. Key material is never read into a finding or copied. |
-| manifests | \`package.json\`, \`requirements*.txt\`, \`pyproject.toml\`: known cryptographic packages, as an inventory |
+| manifests | \`package.json\`, \`requirements*.txt\`, \`pyproject.toml\`, \`go.mod\`, \`pom.xml\`, \`build.gradle(.kts)\`: known cryptographic packages, as an inventory |
 
 ## SARIF rules
 
