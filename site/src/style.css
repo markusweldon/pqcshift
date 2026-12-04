@@ -16,7 +16,7 @@ em { font-style: normal; color: var(--fg); font-weight: 500; }
   .hero-mark.qm { justify-self: start; margin: 8px 0 calc((var(--ms, 1) - 1) * 500px) calc(50% - 210px); transform: scale(var(--ms, 1)); transform-origin: top center; }
 }
 @media (min-width: 960px) and (max-width: 1180px) { .hero-mark.qm { transform: scale(0.82); margin: -40px -38px; } }
-.qm-cv { position: absolute; left: 0; top: 0; width: 420px; height: 500px; cursor: pointer; }
+.qm-cv { position: absolute; left: 0; top: 0; width: 420px; height: 500px; }
 .qm-glow { position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%; background: radial-gradient(circle, rgba(191, 162, 255, 0.12), transparent 62%); pointer-events: none; z-index: -1; }
 
 /* ---------- facts strip ---------- */
