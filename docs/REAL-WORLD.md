@@ -2,7 +2,8 @@
 
 Public repositories scanned with PQShift 0.1.0 (Node 22, one core, default policies) at the commits
 shown: the JavaScript, TypeScript and Python repositories on 2026-12-03, the Go and Java repositories on
-2026-12-04. Reproduce with `git clone` at that commit and `npx pqshift scan`.
+2026-12-04 (age again on 2026-12-05, after the test-helper fix below). Reproduce with `git clone` at that
+commit and `npx pqshift scan`.
 
 "Production" excludes test, example, fixture and vendored paths. Each production finding was reviewed by
 hand against the source.
@@ -16,7 +17,7 @@ hand against the source.
 | [paramiko/paramiko](https://github.com/paramiko/paramiko/tree/0e9ccb91e0f9) `0e9ccb91e0f9` | python 70, pem 26 | 287 ms | 26 | 13 | 2 | 3 | 23 |
 | [digitalbazaar/forge](https://github.com/digitalbazaar/forge/tree/da92fbd668dc) `da92fbd668dc` | javascript 125, python 1, pem 2 | 291 ms | 0 | 0 | 0 | 0 | 12 |
 | [golang-jwt/jwt](https://github.com/golang-jwt/jwt/tree/fbcecfe98dc2) `fbcecfe98dc2` | go 49, pem 11, manifest 1 | 217 ms | 12 | 9 | 0 | 1 | 22 |
-| [FiloSottile/age](https://github.com/FiloSottile/age/tree/27282b6f4fee) `27282b6f4fee` | go 48, manifest 1 | 254 ms | 44 | 14 | 0 | 0 | 15 |
+| [FiloSottile/age](https://github.com/FiloSottile/age/tree/27282b6f4fee) `27282b6f4fee` | go 48, manifest 1 | 303 ms | 42 | 13 | 0 | 0 | 17 |
 | [auth0/java-jwt](https://github.com/auth0/java-jwt/tree/1a0366de1de0) `1a0366de1de0` | java 77, pem 15, manifest 2 | 229 ms | 5 | 0 | 0 | 5 | 234 |
 | [apache/commons-codec](https://github.com/apache/commons-codec/tree/ae4d4f39a817) `ae4d4f39a817` | java 189, manifest 1 | 540 ms | 3 | 0 | 0 | 3 | 6 |
 
@@ -68,7 +69,8 @@ Notable findings, all correct:
    not modelled. They are now, including the optional-import pattern
    `try: from … import mlkem` / `except ImportError: mlkem = None` that paramiko uses.
 9. Classical X25519, X448 or ECDH in a file that also uses ML-KEM now carries a hybrid note.
-10. Go: `_test.go` files were scanned as production. They are test code now.
+10. Go: `_test.go` files and test-helper packages named `<pkg>test` (`httptest`, age's `tag/internal/tagtest`)
+    were scanned as production. They are test code now.
 11. Go: `cipher.NewGCM` and the other mode constructors are folded into the block cipher call, and a hash
     constructor passed to `rsa.EncryptOAEP` or `hmac.New` is a parameter of that call, not a separate
     finding.
@@ -82,7 +84,5 @@ Notable findings, all correct:
 
 - **node-jsonwebtoken** has no production findings because it delegates to the `jws` package, which is not
   modelled. Applications calling `jsonwebtoken` are covered; the library's own internals are not.
-- **age** `tag/internal/tagtest/` is a test helper package whose path does not look like test code, so its
-  two findings count as production. Mark such paths with `--exclude` or a `pqshift.yaml` exclude.
 - **forge** has no production findings because it *implements* the algorithms rather than calling a
   cryptographic API. PQShift inventories usage, not implementations.

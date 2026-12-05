@@ -1,6 +1,6 @@
 # Benchmark results
 
-PQShift 0.1.0 on Node v22.23.5, 2026-12-04. Reproduce with `npm run bench`.
+PQShift 0.1.0 on Node v22.23.5, 2026-12-05. Reproduce with `npm run bench`.
 
 ## Detection on the annotated corpus
 
@@ -24,7 +24,7 @@ The corpus (`test/fixtures/detect`) annotates every line that must produce a fin
 
 ## Throughput
 
-640 files, 5.6 MiB, 7,360 findings: **1730 ms** (best of 3), about 370 files per second on one core.
+640 files, 5.6 MiB, 7,360 findings: **1358 ms** (best of 3), about 471 files per second on one core.
 
 ## Real projects
 

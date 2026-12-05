@@ -109,6 +109,8 @@ describe('code scope from the path', () => {
     const { scopeOf } = await import('../src/discovery/scope');
     expect(['a/b_test.go', 'src/test/java/x/A.java', 'src/main/java/x/CipherTest.java', 'x/CipherTests.java', 'x/CipherIT.java', 'x/TestCipher.java', 'app/test_x.py', 'a.spec.ts'].map(scopeOf)).toEqual(Array(8).fill('test'));
     expect(['main.go', 'src/main/java/x/Latest.java', 'x/Contest.java', 'x/Attestation.java', 'app/x.py'].map(scopeOf)).toEqual(Array(5).fill('production'));
+    expect(['tag/internal/tagtest/tagtest.go', 'net/httptest/server.go'].map(scopeOf)).toEqual(['test', 'test']);
+    expect(['pkg/attest/attest.go', 'cmd/latest/main.go', 'contest/rules.go', 'src/sometest/Helper.java'].map(scopeOf)).toEqual(Array(4).fill('production'));
   });
 });
 
