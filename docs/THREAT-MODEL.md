@@ -110,8 +110,8 @@ is also quantum-vulnerable, or with a primitive that does not fit the purpose.*
 *A policy cites a date or requirement that the standard does not say.*
 
 - Each pack records its source URL, version, retrieval date and whether it was read from the primary
-  source. `cnsa-2.0` is marked `secondary` because the NSA documents could not be retrieved
-  automatically; `us-omb-m-26-15` states that the memorandum itself was not read.
+  source. `cnsa-2.0` is marked `secondary` because its dates come from summaries of NSA documents that
+  could not be retrieved automatically (its algorithms are confirmed against NSA PP-26-4956); `us-omb-m-26-15` states that the memorandum itself was not read.
 - Findings never change between packs; only levels do. Phase dates are explicit and printed by
   `pqshift policy show`.
 

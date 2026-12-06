@@ -93,7 +93,7 @@ actually migrate?* ([How it compares](docs/COMPETITIVE-ANALYSIS.md).)
 | **Purpose-aware** | It knows a JWT signature from a key exchange from an ETag. ML-KEM is never offered for signatures, ML-DSA never for key establishment, and when the purpose is unknown it says so instead of guessing a target. |
 | **Two separate questions** | *Broken today?* (MD5, SHA-1 signatures, DES, ECB, RSA-1024, TLS 1.0) and *broken by a quantum computer?* (RSA, ECDSA, ECDH, X25519, DH) are answered separately, so you fix today's problems first. |
 | **Verification** | `pqshift verify` compares against a baseline and rejects a migration that swapped RS256 for ES256 (still quantum-vulnerable), used a KEM where a signature was needed, or introduced something weaker. |
-| **Standards with dates and sources** | Policy packs for NIST IR 8547, OMB M-26-15 and CNSA 2.0, each citing its source and how it was verified. Evaluate *as of* any date to see what 2031 looks like. |
+| **Standards with dates and sources** | Policy packs for NIST IR 8547, OMB M-26-15, CNSA 2.0 and NSA's December 2026 advisory, each citing its source and how it was verified. Evaluate *as of* any date to see what 2031 looks like. |
 | **Fits your pipeline** | CycloneDX 1.7 CBOM, SARIF 2.1.0 for GitHub code scanning and [OpenFix](https://github.com/markusweldon/openfix), Markdown migration plans, JSON. One file, no runtime dependencies. |
 | **Agent-native** | A read-only MCP server lets Claude, Cursor, Copilot or any MCP client scan, explain, plan and verify, inside a workspace it cannot leave. |
 
@@ -179,10 +179,12 @@ pull request. `--target PQS-…` limits it to the findings a change meant to fix
 | `pqshift-baseline` | ✓ | SP 800-131A, IETF RFCs | Broken crypto and committed private keys are errors; weak crypto is a warning |
 | `nist-ir-8547` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, Oct 2026), read from the PDF | Quantum-vulnerable signatures and key establishment: deprecated after 2030, disallowed after 2035. SHA-1 and 112-bit strength disallowed after 2030 |
 | `us-omb-m-26-15` | | NIST IR 8547, citing EO 14412 and OMB M-26-15 | Prioritized federal systems: key establishment by 2030-12-31, signatures by 2031-12-31 |
-| `cnsa-2.0` | | NSA CNSA 2.0 (secondary sources; flagged as such) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512; exclusive use by 2033 for general software |
+| `cnsa-2.0` | | NSA CNSA 2.0: algorithms confirmed against NSA PP-26-4956; dates from secondary sources (flagged as such) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512; exclusive use by 2033 for general software |
+| `nsa-pp-26-4956` | | [NSA PP-26-4956](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) (December 2026), read from the PDF | Its inventory checks: DSA, curves other than P-384/P-521, EdDSA, DH groups below 3072 bits, RSA below 3072; TLS 1.3; ML-KEM-1024 hybrids (RFC 10024 `SecP384r1MLKEM1024`). No new dates |
 
 ```sh
 pqshift scan --policy nist-ir-8547 cnsa-2.0 --as-of 2031-01-01   # what will fail in 2031?
+pqshift scan --policy cnsa-2.0 nsa-pp-26-4956                     # national security systems
 pqshift policy show nist-ir-8547
 ```
 

@@ -23,7 +23,7 @@ change before 1.0. Requirement numbers refer to the [PRD](PRD.md).
 
 ## Phase 2: policy, planning, verification (done)
 
-- [x] Policy packs: baseline, NIST IR 8547, OMB M-26-15, CNSA 2.0; phased levels; `--as-of` (R10, R11)
+- [x] Policy packs: baseline, NIST IR 8547, OMB M-26-15, CNSA 2.0, NSA PP-26-4956; phased levels; `--as-of` (R10, R11)
 - [x] `pqshift.yaml`, custom packs, suppressions with expiry (R12); exit codes (R13)
 - [x] Purpose-aware migration advice and Markdown plan (R14, R15); scenario section from user input only (R16)
 - [x] Fingerprints, baseline, diff, verify with verdicts and regressions (R17–R19)

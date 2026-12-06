@@ -5,6 +5,9 @@
 import type { Finding, PolicyLevel, PolicyResult } from '../core/model';
 import type { Match, PolicyPack } from './types';
 
+const TLS_RANK: Record<string, number> = { sslv2: 0, sslv3: 1, tlsv1: 2, 'tlsv1.0': 2, 'tlsv1.1': 3, 'tlsv1.2': 4, 'tlsv1.3': 5 };
+const tlsRank = (v: string | undefined) => (v === undefined ? undefined : TLS_RANK[v.toLowerCase()]);
+
 export const LEVEL_RANK: Record<PolicyLevel, number> = { pass: 0, note: 1, warning: 2, error: 3 };
 
 export function matches(m: Match, f: Finding): boolean {
@@ -19,6 +22,11 @@ export function matches(m: Match, f: Finding): boolean {
   if (m.parameterSet && (!f.params.parameterSet || !m.parameterSet.includes(f.params.parameterSet))) return false;
   if (m.hash && (!f.params.hash || !m.hash.includes(f.params.hash))) return false;
   if (m.keySizeBelow !== undefined && !(f.params.keySize !== undefined && f.params.keySize < m.keySizeBelow)) return false;
+  if (m.notCurve && !(f.params.curve !== undefined && !m.notCurve.includes(f.params.curve))) return false;
+  if (m.tlsMinVersionBelow) {
+    const have = tlsRank(f.params.tlsMinVersion);
+    if (have === undefined || have >= tlsRank(m.tlsMinVersionBelow)!) return false;
+  }
   if (m.unresolved !== undefined && (f.algorithm === undefined) !== m.unresolved) return false;
   if (m.scope && !m.scope.includes(f.scope)) return false;
   return true;

@@ -16,6 +16,10 @@ export const MatchSchema = z
     parameterSet: z.array(z.string()).optional(),
     hash: z.array(z.string()).optional(),
     keySizeBelow: z.number().int().positive().optional(),
+    /** Matches only when the curve is known and is not one of these. */
+    notCurve: z.array(z.string()).optional(),
+    /** Matches only when a minimum TLS version is configured and is below this one (e.g. TLSv1.3). */
+    tlsMinVersionBelow: z.enum(['TLSv1.1', 'TLSv1.2', 'TLSv1.3']).optional(),
     unresolved: z.boolean().optional(),
     scope: z.array(z.enum(['production', 'test', 'example', 'vendored'])).optional(),
   })

@@ -73,7 +73,7 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
 
 ### Policy (must)
 
-- R10. Built-in packs: classical baseline, NIST IR 8547 (default), OMB M-26-15 and CNSA 2.0 (opt in).
+- R10. Built-in packs: classical baseline, NIST IR 8547 (default), OMB M-26-15, CNSA 2.0 and NSA PP-26-4956 (opt in).
 - R11. Phased levels evaluated as of a date; `--as-of` to preview.
 - R12. Custom packs in YAML with a strict schema; suppressions with reasons and expiry.
 - R13. Exit codes: 0 pass, 1 policy or verification failure, 2 operational error.

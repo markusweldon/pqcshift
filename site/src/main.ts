@@ -120,7 +120,7 @@ function initPlay() {
   let open: string | null = null;
 
   tabs.innerHTML = SAMPLES.map((s, i) => `<button role="tab" aria-selected="${i === 0}" data-id="${s.id}">${esc(s.label)}</button>`).join('');
-  const packIds = ['pqshift-baseline', 'nist-ir-8547', 'us-omb-m-26-15', 'cnsa-2.0'];
+  const packIds = ['pqshift-baseline', 'nist-ir-8547', 'us-omb-m-26-15', 'cnsa-2.0', 'nsa-pp-26-4956'];
   packsEl.innerHTML = packIds.map((p) => `<button aria-pressed="${active.has(p)}" data-pack="${p}">${p}</button>`).join('');
 
   const paint = () => {

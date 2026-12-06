@@ -76,7 +76,7 @@ export const CNSA_2_0: PolicyPack = {
   title: 'NSA CNSA 2.0',
   description: 'ML-KEM-1024, ML-DSA-87 (or LMS/XMSS for firmware), AES-256 and SHA-384/512 only. "Exclusively use" dates: 2030 for software/firmware signing and networking equipment, 2033 for web browsers, servers and cloud services.',
   scope: 'US National Security Systems and their vendors. Opt in. Uses the 2033 date for general software; set as-of accordingly for other categories.',
-  source: { title: 'NSA Commercial National Security Algorithm Suite 2.0 and FAQ', url: 'https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF', verification: 'secondary', retrieved: '2026-12-03', notes: 'The NSA site refused automated download; requirements were cross-checked against several secondary summaries. Verify against the NSA documents before relying on dates.' },
+  source: { title: 'NSA Commercial National Security Algorithm Suite 2.0 and FAQ', url: 'https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF', verification: 'secondary', retrieved: '2026-12-03', notes: 'Algorithms and parameters confirmed against the CNSA 2.0 table reproduced in NSA PP-26-4956 (December 2026), Appendix Table I. The dates come from secondary summaries of the CNSA 2.0 FAQ, which refused automated download; verify them before relying on them.' },
   rules: [
     { id: 'CNSA-QV', title: 'Quantum-vulnerable public-key algorithm', match: { quantum: ['vulnerable'] }, phases: { disallowedAfter: '2032-12-31', levels: { before: 'warning', deprecated: 'warning', disallowed: 'error' } }, message: 'CNSA 2.0 requires ML-KEM-1024 / ML-DSA-87 exclusively by 2033 for general software and cloud services (2030 for signing and networking).' },
     { id: 'CNSA-AES', title: 'AES below 256 bits', match: { algorithm: ['AES'], keySizeBelow: 256 }, level: 'warning', message: 'CNSA 2.0 requires AES-256.' },
@@ -86,5 +86,26 @@ export const CNSA_2_0: PolicyPack = {
   ],
 };
 
-export const BUILTIN_PACKS: Record<string, PolicyPack> = Object.fromEntries([BASELINE, NIST_IR_8547, OMB_M_26_15, CNSA_2_0].map((p) => [p.id, p]));
+export const NSA_IMMEDIATE: PolicyPack = {
+  id: 'nsa-pp-26-4956',
+  version: '2026-12-v1.0',
+  title: 'NSA PP-26-4956: Immediate Actions to Push Toward Post-Quantum',
+  description: 'The checks from the advisory that can be read from code and configuration: algorithms its inventory step names as not approved in CNSA 2.0 or CNSA 1.0 (DSA, elliptic curves other than P-384 or P-521, EdDSA, deprecated Diffie-Hellman groups), TLS 1.3, RSA-3072 or P-384 roots, and RFC 10024 hybrids. The advisory sets no new dates; use with cnsa-2.0 for its algorithm table and dates.',
+  scope: 'Written for US National Security Systems, the Department of War and the Defense Industrial Base; the advisory says it may be shared broadly. Opt in.',
+  source: { title: 'NSA Cybersecurity Advisory PP-26-4956, December 2026, Ver 1.0', url: REF.nsaImmediate.url, verification: 'primary', retrieved: '2026-12-06', notes: 'Read from the published PDF: actions 1-6 and the Appendix (Tables I and II). Pairing-based cryptography, which action 1 also names, is not detected yet.' },
+  rules: [
+    { id: 'NSA-DSA', title: 'DSA', match: { algorithm: ['DSA'] }, level: 'warning', message: 'DSA is not approved in CNSA 2.0 or CNSA 1.0; inventory and replace it (PP-26-4956 action 1).', reference: REF.nsaImmediate },
+    { id: 'NSA-CURVE', title: 'Elliptic curve other than P-384 or P-521', match: { algorithm: ['ECDH', 'ECDSA'], notCurve: ['P-384', 'P-521'] }, level: 'warning', message: 'Elliptic curves other than P-384 or P-521 are not approved in CNSA 2.0 or CNSA 1.0 (PP-26-4956 action 1); CNSA 1.0 uses P-384 as the interim curve.', reference: REF.nsaImmediate },
+    { id: 'NSA-X25519', title: 'X25519 or X448 key exchange', match: { algorithm: ['X25519', 'X448'] }, level: 'warning', message: 'ECDH on a curve other than P-384 or P-521 is not approved in CNSA 2.0 or CNSA 1.0 (PP-26-4956 action 1). For a hybrid, RFC 10024 SecP384r1MLKEM1024 pairs P-384 with ML-KEM-1024.', reference: REF.nsaImmediate },
+    { id: 'NSA-EDDSA', title: 'EdDSA', match: { algorithm: ['Ed25519', 'Ed448'] }, level: 'warning', message: 'EdDSA is not approved in CNSA 2.0 or CNSA 1.0 (PP-26-4956 action 1).', reference: REF.nsaImmediate },
+    { id: 'NSA-DH-GROUP', title: 'Diffie-Hellman group below 3072 bits', match: { algorithm: ['DH'], keySizeBelow: 3072 }, level: 'warning', message: 'Deprecated Diffie-Hellman group: CNSA 1.0 requires at least a 3072-bit modulus (PP-26-4956 action 1 and Appendix Table II). Remove it from key exchange preferences (action 2).', reference: REF.nsaImmediate },
+    { id: 'NSA-RSA-3072', title: 'RSA below 3072 bits', match: { algorithm: ['RSA'], keySizeBelow: 3072 }, level: 'warning', message: 'CNSA 1.0 requires at least 3072-bit RSA, and roots of trust should use RSA-3072 or P-384 as the base size; 2048-bit may be required for legacy support (PP-26-4956 action 3, Appendix Table II).', reference: REF.nsaImmediate },
+    { id: 'NSA-TLS-1.3', title: 'TLS minimum version below 1.3', match: { algorithm: ['TLS'], tlsMinVersionBelow: 'TLSv1.3' }, level: 'note', message: 'Move TLS services to TLS 1.3; where that is not possible, use TLS 1.2 with CNSA 1.0 algorithms (PP-26-4956 action 2). Key establishment is configured separately in TLS 1.3.', reference: REF.nsaImmediate },
+    { id: 'NSA-TLS-OLD', title: 'TLS minimum version below 1.2', match: { algorithm: ['TLS'], tlsMinVersionBelow: 'TLSv1.2' }, level: 'warning', message: 'Servers that cannot reach TLS 1.2 or 1.3 belong in the mitigation plan (PP-26-4956 actions 2 and 6).', reference: REF.nsaImmediate },
+    { id: 'NSA-HYBRID-1024', title: 'Hybrid key exchange below ML-KEM-1024', match: { parameterSet: ['X25519MLKEM768', 'SecP256r1MLKEM768'] }, level: 'note', message: 'A hybrid is in place. For national security systems, CNSA 2.0 requires ML-KEM-1024 (Appendix Table I); of the RFC 10024 groups the advisory points to, SecP384r1MLKEM1024 is the one that uses it.', reference: REF.tlsHybrid },
+    { id: 'NSA-QV', title: 'Quantum-vulnerable public-key algorithm', match: { quantum: ['vulnerable'] }, level: 'note', message: 'Inventory it with its owner and product (action 1); replace it with CNSA 2.0 algorithms as products allow (actions 3-5), or isolate and record it in the mitigation plan (action 6).', reference: REF.nsaImmediate },
+  ],
+};
+
+export const BUILTIN_PACKS: Record<string, PolicyPack> = Object.fromEntries([BASELINE, NIST_IR_8547, OMB_M_26_15, CNSA_2_0, NSA_IMMEDIATE].map((p) => [p.id, p]));
 export const DEFAULT_PACKS = ['pqshift-baseline', 'nist-ir-8547'];

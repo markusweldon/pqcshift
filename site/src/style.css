@@ -376,3 +376,5 @@ select:focus-visible, input:focus-visible { outline: 2px solid var(--lime); outl
 .dots i:nth-child(2) { background: rgba(255, 190, 92, 0.55); } .dots i:nth-child(3) { background: rgba(198, 244, 50, 0.55); }
 .hndl > *, .steps > * { min-width: 0; }
 @media (max-width: 480px) { .hn { padding-inline: 10px; } .hn-node { padding: 8px 9px; font-size: 10.5px; } .hn-q b { display: none; } }
+/* Balanced rows on wide screens: 5 packs in one row, 7 timeline steps as 4 + 3. */
+@media (min-width: 1100px) { .packs-grid { grid-template-columns: repeat(5, 1fr); } .timeline { grid-template-columns: repeat(4, 1fr); } }

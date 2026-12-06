@@ -22,7 +22,8 @@ Every pack records its source, whether that source was read directly (`primary`)
 | `pqshift-baseline` | `2026.12` | ✓ | [NIST SP 800-131A Rev. 2](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final) and IETF deprecations | primary |
 | `nist-ir-8547` | `2026-10-final` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, October 2026), Tables 2, 4, 6–8, §3.2, §4.1 | primary |
 | `us-omb-m-26-15` | `2026-10` | | NIST IR 8547 Executive Summary and §4.1.2, citing EO 14412 and OMB M-26-15 | primary (the memorandum itself was not read) |
-| `cnsa-2.0` | `2022-09-faq-2.1` | | [NSA CNSA 2.0](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF) and FAQ | **secondary**: the NSA site refused automated download; verify dates against the NSA documents |
+| `cnsa-2.0` | `2022-09-faq-2.1` | | [NSA CNSA 2.0](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF) and FAQ | algorithms **primary** (PP-26-4956 Appendix Table I); dates **secondary**: the CNSA 2.0 FAQ refused automated download |
+| `nsa-pp-26-4956` | `2026-12-v1.0` | | [NSA PP-26-4956: Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), December 2026, actions 1–6 and Appendix | primary |
 
 ### `pqshift-baseline`: classical hygiene
 
@@ -66,10 +67,36 @@ For high value assets, high impact systems and systems with highly sensitive dat
 | `CNSA-QV` | warning; **error** after 2032-12-31 | Any quantum-vulnerable public-key algorithm |
 | `CNSA-AES` | warning | AES below 256 bits |
 | `CNSA-HASH` | warning | SHA-2 below SHA-384 |
-| `CNSA-PQ-PARAMS` | warning | ML-KEM below 1024, ML-DSA below 87 |
+| `CNSA-PQ-PARAMS` | warning | ML-KEM below 1024, ML-DSA below 87, including hybrids built on them |
+| `CNSA-NON-NIST-KEM` | warning | `sntrup761x25519` (OpenSSH), which is not a NIST standard |
 
 The pack uses CNSA 2.0's 2033 "exclusively use" date for browsers, servers and cloud services. Software
 and firmware signing and networking equipment have 2030 dates: evaluate with `--as-of` accordingly.
+
+### `nsa-pp-26-4956`: NSA immediate actions, December 2026 (opt in)
+
+The advisory lists six actions for national security systems, the Department of War and the Defense
+Industrial Base, ordered "to emphasize quick wins with the broadest reach first". It sets no new dates and
+changes no CNSA 2.0 algorithm. This pack turns the parts that can be read from code and configuration into
+rules; use it with `cnsa-2.0`, which carries the algorithm table and dates.
+
+| Rule | Level | Matches | Advisory |
+|---|---|---|---|
+| `NSA-DSA` | warning | DSA | Action 1 |
+| `NSA-CURVE` | warning | ECDH or ECDSA on a known curve other than P-384 or P-521 | Action 1 |
+| `NSA-X25519` | warning | X25519, X448 | Action 1 (ECDH on other curves) |
+| `NSA-EDDSA` | warning | Ed25519, Ed448 | Action 1 |
+| `NSA-DH-GROUP` | warning | Diffie-Hellman below 3072 bits | Actions 1–2, Appendix Table II |
+| `NSA-RSA-3072` | warning | RSA below 3072 bits | Action 3 (RSA-3072 or P-384 roots), Appendix Table II |
+| `NSA-TLS-1.3` | note | A minimum TLS version below 1.3 | Action 2 |
+| `NSA-TLS-OLD` | warning | A minimum TLS version below 1.2 | Actions 2 and 6 |
+| `NSA-HYBRID-1024` | note | X25519MLKEM768 or SecP256r1MLKEM768 | Action 2 (RFC 10024) with Appendix Table I (ML-KEM-1024) |
+| `NSA-QV` | note | Any other quantum-vulnerable public-key algorithm, including the CNSA 1.0 interim choices (P-384, RSA-3072) | Actions 3–6 |
+
+What the pack does not check, because a scan of source cannot see it: which systems are internet-facing,
+mission critical or hold long-lived data (action 1), vendor update status (action 5), and isolation and
+live-traffic detection (action 6). Pairing-based cryptography, which action 1 also names, is not detected
+yet. The advisory does not discuss any new attack on the algorithms it approves.
 
 ## Dates and `--as-of`
 

@@ -136,6 +136,8 @@
           </div>
           <ol class="timeline reveal">
             <li data-hue="lime"><b class="mono">Aug 2024</b><span>FIPS 203, 204 and 205 published: ML-KEM, ML-DSA, SLH-DSA.</span></li>
+            <li data-hue="lime"><b class="mono">Aug 2026</b><span>RFC 10024 standardizes hybrid TLS 1.3 key exchange: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024.</span></li>
+            <li data-hue="amber"><b class="mono">Dec 2026</b><span>NSA advisory PP-26-4956: six immediate actions toward post-quantum, starting with a cryptography inventory. No new dates.</span></li>
             <li data-hue="amber"><b class="mono">2030</b><span>NIST IR 8547: quantum-vulnerable signatures and key establishment <em>deprecated</em>. SHA-1 and 112-bit strength disallowed.</span></li>
             <li data-hue="amber"><b class="mono">2030–31</b><span>US federal high value assets: quantum-resistant key establishment by end of 2030, signatures by end of 2031 (OMB M-26-15, as cited by IR 8547).</span></li>
             <li data-hue="amber"><b class="mono">2033</b><span>CNSA 2.0: exclusive use for browsers, servers and cloud services in national security systems.</span></li>
@@ -263,7 +265,7 @@
                 <div class="ev-ticks"><span>today</span><span>after 2030</span><span>after 2035</span></div>
                 <div class="ev-pills"><b class="evp e1">warning</b><b class="evp e2">deprecated · warning</b><b class="evp e3">disallowed · error</b></div>
               </div>
-              <p>Versioned policy packs with sources and dates: NIST IR 8547, OMB M-26-15, CNSA 2.0, or your own. Preview any date with <code>--as-of</code>.</p>
+              <p>Versioned policy packs with sources and dates: NIST IR 8547, OMB M-26-15, CNSA 2.0, NSA's December 2026 advisory, or your own. Preview any date with <code>--as-of</code>.</p>
             </li>
             <li class="step reveal" data-hue="amber">
               <span class="n mono">04</span><h3>Plan</h3>
@@ -353,7 +355,8 @@ createHash(ALG)  <span class="c-red">→ SHA-1</span></pre></article>
             <article class="pk reveal"><div class="pk-top"><b class="mono">nist-ir-8547</b><span class="pk-tag lime-tag mono">default · primary</span></div><p>Quantum-vulnerable signatures and key establishment deprecated after 2030, disallowed after 2035. SHA-1 and 112-bit strength disallowed after 2030.</p></article>
             <article class="pk reveal"><div class="pk-top"><b class="mono">pqshift-baseline</b><span class="pk-tag lime-tag mono">default · primary</span></div><p>Broken cryptography and committed private keys are errors; weak cryptography is a warning. SP 800-131A and IETF deprecations.</p></article>
             <article class="pk reveal"><div class="pk-top"><b class="mono">us-omb-m-26-15</b><span class="pk-tag mono">opt in · via IR 8547</span></div><p>Prioritized federal systems: key establishment by 2030-12-31, signatures by 2031-12-31.</p></article>
-            <article class="pk reveal"><div class="pk-top"><b class="mono">cnsa-2.0</b><span class="pk-tag amber-tag mono">opt in · secondary</span></div><p>ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512. Marked secondary-sourced until verified against the NSA documents.</p></article>
+            <article class="pk reveal"><div class="pk-top"><b class="mono">cnsa-2.0</b><span class="pk-tag amber-tag mono">opt in · secondary</span></div><p>ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512. Algorithms confirmed against NSA's 2026 advisory; dates still marked secondary.</p></article>
+            <article class="pk reveal"><div class="pk-top"><b class="mono">nsa-pp-26-4956</b><span class="pk-tag mono">opt in · primary</span></div><p>NSA's December 2026 immediate actions: DSA, curves other than P-384/P-521, EdDSA, small DH and RSA, TLS 1.3, ML-KEM-1024 hybrids.</p></article>
           </div>
           <div class="code-card reveal">
             <div class="term-bar"><span class="mono dim">pqshift.yaml</span></div>

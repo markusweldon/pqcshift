@@ -118,7 +118,7 @@ function replaceNow(o: Observation, reason: string, quantum: QuantumStatus, clas
     targets = [`${a}-GCM (authenticated encryption)`, 'ChaCha20-Poly1305'];
     steps.push('Switch to an AEAD mode with a unique nonce per message; re-encrypt existing data.');
   } else if (a === 'TLS') {
-    targets = ['TLS 1.2 minimum, TLS 1.3 preferred', 'AEAD cipher suites only', 'X25519MLKEM768 key exchange where available'];
+    targets = ['TLS 1.2 minimum, TLS 1.3 preferred', 'AEAD cipher suites only', 'X25519MLKEM768 key exchange where available (SecP384r1MLKEM1024 where CNSA 2.0 applies)'];
     steps.push('Raise the minimum protocol version and remove broken suites; confirm client compatibility first.');
   } else if (a === 'PBKDF2') {
     targets = ['Argon2id', 'scrypt', 'PBKDF2-HMAC-SHA-256 with at least 600,000 iterations'];
@@ -156,7 +156,7 @@ export function advise(f: Facts): MigrationAdvice {
     if (o.params.parameterSet === 'classical-groups') {
       return advice({
         action: 'enable-hybrid', summary: 'Key exchange is pinned to classical groups. Add X25519MLKEM768 ahead of them.',
-        targets: ['X25519MLKEM768 first, classical groups as fallback'],
+        targets: ['X25519MLKEM768 first, classical groups as fallback', 'SecP384r1MLKEM1024 where CNSA 2.0 applies (RFC 10024)'],
         preconditions: ['The TLS library must support ML-KEM groups (for example OpenSSL 3.5 or later).'],
         steps: ['Prepend X25519MLKEM768 to the configured groups.', 'Confirm peers negotiate it; keep classical groups for older clients.'],
         validation: ['Handshake tests with representative clients.', 'Confirm the negotiated group in logs or with a TLS probe.', RESCAN],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { scan } from '../src/core/scan';
-import { BUILTIN_PACKS, CNSA_2_0, NIST_IR_8547 } from '../src/policy/packs';
+import { BUILTIN_PACKS, CNSA_2_0, NIST_IR_8547, NSA_IMMEDIATE } from '../src/policy/packs';
 import { loadConfig, loadPacks, ConfigError } from '../src/policy/config';
 import { worst } from '../src/policy/engine';
 import { PolicyPackSchema } from '../src/policy/types';
@@ -47,6 +47,41 @@ describe('suppressions', () => {
   });
 });
 
+describe('NSA PP-26-4956 immediate actions', () => {
+  const rules = () => {
+    const dir = tempProject({
+      'etc/sshd_config': 'KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,ecdh-sha2-nistp384,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512\nHostKeyAlgorithms ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp521,ssh-dss\n',
+      'srv/main.go': 'package srv\nimport (\n  "crypto/rand"\n  "crypto/rsa"\n  "crypto/tls"\n)\nvar c = &tls.Config{MinVersion: tls.VersionTLS12}\nvar o = &tls.Config{MinVersion: tls.VersionTLS10}\nvar n = &tls.Config{MinVersion: tls.VersionTLS13}\nfunc k() { rsa.GenerateKey(rand.Reader, 2048); rsa.GenerateKey(rand.Reader, 3072) }\n',
+    });
+    const r = scan(dir, { packs: [NSA_IMMEDIATE], asOf: '2026-12-06' }).result;
+    return r.findings.map((f) => [`${f.algorithm}${f.params.curve ? ` ${f.params.curve}` : ''}${f.params.keySize ? ` ${f.params.keySize}` : ''}${f.params.tlsMinVersion ? ` ${f.params.tlsMinVersion}` : ''}`, f.policy.filter((x) => x.level !== 'note').map((x) => x.rule).concat(f.policy.filter((x) => x.level === 'note').map((x) => `(${x.rule})`)).join(' ')]);
+  };
+
+  it('flags what action 1 names and leaves CNSA 1.0 interim algorithms as notes', () => {
+    expect(Object.fromEntries(rules())).toEqual({
+      'X25519MLKEM768': '(NSA-HYBRID-1024)',
+      'X25519 Curve25519': 'NSA-X25519 (NSA-QV)',
+      'ECDH P-384': '(NSA-QV)',
+      'DH 2048': 'NSA-DH-GROUP (NSA-QV)',
+      'DH 4096': '(NSA-QV)',
+      Ed25519: 'NSA-EDDSA (NSA-QV)',
+      'ECDSA P-256': 'NSA-CURVE (NSA-QV)',
+      'ECDSA P-521': '(NSA-QV)',
+      DSA: 'NSA-DSA (NSA-QV)',
+      'TLS TLSv1.2': '(NSA-TLS-1.3)',
+      'TLS TLSv1': 'NSA-TLS-OLD (NSA-TLS-1.3)',
+      'TLS TLSv1.3': '',
+      'RSA 2048': 'NSA-RSA-3072 (NSA-QV)',
+      'RSA 3072': '(NSA-QV)',
+    });
+  });
+
+  it('does not judge a curve it could not resolve', () => {
+    const r = scan(tempProject({ 'a.go': 'package a\nimport ("crypto/ecdsa"; "crypto/rand")\nfunc f(c elliptic.Curve) { ecdsa.GenerateKey(c, rand.Reader) }\n' }), { packs: [NSA_IMMEDIATE], asOf: '2026-12-06' }).result;
+    expect(r.findings.flatMap((f) => f.policy.map((p) => p.rule))).not.toContain('NSA-CURVE');
+  });
+});
+
 describe('packs and config', () => {
   it('built-in packs validate against the pack schema and cite a source', () => {
     for (const p of Object.values(BUILTIN_PACKS)) {
@@ -54,6 +89,7 @@ describe('packs and config', () => {
       expect(p.source.url).toMatch(/^https:\/\//);
     }
     expect(CNSA_2_0.source.verification).toBe('secondary');
+    expect(NSA_IMMEDIATE.source.verification).toBe('primary');
   });
 
   it('rejects unknown config keys and suppressions without a reason', () => {
