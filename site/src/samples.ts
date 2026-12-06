@@ -159,6 +159,25 @@ MACs hmac-sha2-256-etm@openssh.com,hmac-sha1
 `,
   },
   {
+    id: 'nginx',
+    label: 'nginx',
+    path: 'nginx/site.conf',
+    source: `server {
+    listen 443 ssl;
+    server_name example.com;
+
+    ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:RC4-SHA;
+    ssl_ecdh_curve X25519:prime256v1;
+
+    location /api/ {
+        proxy_pass https://backend;
+        proxy_ssl_protocols TLSv1.3;
+    }
+}
+`,
+  },
+  {
     id: 'pq',
     label: 'Post-quantum',
     path: 'src/pq.ts',

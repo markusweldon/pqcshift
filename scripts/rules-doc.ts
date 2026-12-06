@@ -63,6 +63,8 @@ Plus \`go.tls.config-field\` (assignments to \`tls.Config\` \`MinVersion\`, \`Ma
 | \`ssh.config.kex\`, \`ssh.config.sig\`, \`ssh.config.cipher\`, \`ssh.config.mac\` | OpenSSH \`sshd_config\`, \`ssh_config\`, \`.d/*.conf\` drop-ins and templates: each algorithm in \`KexAlgorithms\`, \`HostKeyAlgorithms\`, \`PubkeyAcceptedAlgorithms\`, \`HostbasedAcceptedAlgorithms\`, \`CASignatureAlgorithms\`, \`Ciphers\`, \`MACs\`. \`-\` removals and wildcards are not reported; templated values are unresolved. |
 | \`ssh.config.host-key\` | \`HostKey\` paths: key type from the \`ssh_host_<type>_key\` file name |
 | \`ssh.public-key\` | \`authorized_keys\`, \`known_hosts\` and OpenSSH \`.pub\` lines: key type, curve, ML-DSA parameter set and RSA size; \`@revoked\` lines are skipped |
+| \`tls-config.nginx.protocols\`, \`.ciphers\`, \`.groups\` | nginx \`ssl_protocols\`, \`ssl_ciphers\`, \`ssl_ecdh_curve\`, \`ssl_conf_command\` (Groups, Curves, ECDHParameters, CipherString, Ciphersuites, MinProtocol, MaxProtocol) and the \`proxy_ssl_*\`, \`grpc_ssl_*\`, \`uwsgi_ssl_*\` variants |
+| \`tls-config.apache.protocols\`, \`.ciphers\`, \`.groups\` | Apache \`SSLProtocol\`, \`SSLCipherSuite\` (including the \`TLSv1.3\` form), \`SSLOpenSSLConfCmd\`, \`SSLProxyProtocol\`, \`SSLProxyCipherSuite\` |
 | manifests | \`package.json\`, \`requirements*.txt\`, \`pyproject.toml\`, \`go.mod\`, \`pom.xml\`, \`build.gradle(.kts)\`: known cryptographic packages, as an inventory |
 
 ## SARIF rules

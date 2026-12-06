@@ -163,6 +163,27 @@ export function advise(f: Facts): MigrationAdvice {
         rollback: ['Remove the hybrid group from the list.'], references: [REF.tlsHybrid, REF.ir8547],
       });
     }
+    if (o.language === 'webserver') {
+      if (!o.algorithm) {
+        return advice({
+          action: 'investigate', summary: 'The TLS setting comes from a variable or template. Check the rendered configuration, or scan it.',
+          openQuestions: ['What value does this variable or template produce in each environment?'], validation: [RESCAN],
+        });
+      }
+      if (o.params.tlsMinVersion || o.params.tlsMaxVersion || o.params.tlsCiphers) {
+        return advice({
+          action: 'retain', summary: 'Within current minimums. Key exchange is set separately (nginx `ssl_ecdh_curve` or `ssl_conf_command Groups`, Apache `SSLOpenSSLConfCmd Groups`); where it is not set, OpenSSL\'s defaults apply.',
+          references: [REF.tlsHybrid],
+        });
+      }
+      return advice({
+        action: 'investigate', summary: 'Key exchange groups are left to OpenSSL. From OpenSSL 3.5 the defaults include and prefer hybrid ML-KEM groups (X25519MLKEM768); earlier versions have no ML-KEM groups built in. Confirm the version in production, or list the groups explicitly.',
+        preconditions: ['Check the nginx or Apache build and the OpenSSL it links in production.'],
+        targets: ['X25519MLKEM768 first, classical groups as fallback', 'SecP384r1MLKEM1024 where CNSA 2.0 applies (RFC 10024)'],
+        validation: ['Probe the deployed endpoint and record the negotiated group (planned: `pqshift probe`).'], references: [REF.tlsHybrid],
+        openQuestions: ['Which OpenSSL version serves this endpoint in production?'],
+      });
+    }
     return advice({
       action: 'investigate', summary: 'TLS with runtime-default key exchange. Confirm the deployed runtime offers a hybrid ML-KEM group (X25519MLKEM768).',
       preconditions: ['Check the runtime (Node.js, Python, Java or Go) and TLS library versions in production.'],

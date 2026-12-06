@@ -7,7 +7,7 @@
 /** Bumped when the shape of ScanResult changes incompatibly. */
 export const SCAN_FORMAT = 'pqshift/scan/v1' as const;
 
-export type Language = 'javascript' | 'typescript' | 'python' | 'java' | 'go' | 'pem' | 'ssh' | 'manifest';
+export type Language = 'javascript' | 'typescript' | 'python' | 'java' | 'go' | 'pem' | 'ssh' | 'webserver' | 'manifest';
 
 /** CycloneDX 1.7 primitives, so the CBOM export needs no translation table. */
 export type Primitive =

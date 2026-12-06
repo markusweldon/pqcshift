@@ -8,19 +8,21 @@ The corpus (`test/fixtures/detect`) annotates every line that must produce a fin
 
 | | |
 |---|---:|
-| Expected findings | 218 |
+| Expected findings | 241 |
 | Precision (call sites) | 100.0% |
 | Recall (call sites) | 100.0% |
-| Algorithm and purpose exactly right | 218 of 218 (100.0%) |
+| Algorithm and purpose exactly right | 241 of 241 (100.0%) |
 
 | File | Expected | Found | False positives | Missed |
 |---|---:|---:|---:|---:|
 | Jca.java | 39 | 39 | 0 | 0 |
+| apache-ssl.conf | 12 | 12 | 0 | 0 |
 | authorized_keys | 7 | 7 | 0 | 0 |
 | go_crypto.go | 33 | 33 | 0 | 0 |
 | id_fixture.pub | 1 | 1 | 0 | 0 |
 | known_hosts | 2 | 2 | 0 | 0 |
 | libraries.ts | 23 | 23 | 0 | 0 |
+| nginx.conf | 11 | 11 | 0 | 0 |
 | node-crypto.ts | 36 | 36 | 0 | 0 |
 | python_libs.py | 43 | 43 | 0 | 0 |
 | sshd_config | 24 | 24 | 0 | 0 |
@@ -28,7 +30,7 @@ The corpus (`test/fixtures/detect`) annotates every line that must produce a fin
 
 ## Throughput
 
-800 files, 5.8 MiB, 8,720 findings: **1254 ms** (best of 3), about 638 files per second on one core.
+880 files, 5.9 MiB, 9,640 findings: **1321 ms** (best of 3), about 666 files per second on one core.
 
 ## Real projects
 

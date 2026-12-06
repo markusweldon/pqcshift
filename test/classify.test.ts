@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkAlgorithm } from '../src/core/check';
-import { REGISTRY } from '../src/registry/algorithms';
+import { REGISTRY, weakSuites } from '../src/registry/algorithms';
 import { normalize } from '../src/registry/normalize';
 import type { Purpose } from '../src/core/model';
 
@@ -96,5 +96,16 @@ describe('registry hygiene', () => {
 
   it('check_algorithm refuses unknown names instead of guessing', () => {
     expect(checkAlgorithm('rot13').recognized).toBe(false);
+  });
+});
+
+describe('OpenSSL cipher strings', () => {
+  it('reports broken families that are enabled, and respects ! exclusions', () => {
+    expect(weakSuites('EECDH+aRSA+RC4 EECDH RC4 !aNULL !3DES !MD5 !RC4')).toEqual([]);
+    expect(weakSuites('EECDH+aRSA+RC4 EECDH RC4 !aNULL !3DES')).toEqual(['RC4']);
+    expect(weakSuites('HIGH:!aNULL:!MD5')).toEqual([]);
+    expect(weakSuites('ALL:!ADH:!EXPORT56:RC4+RSA:+HIGH:+EXP')).toEqual(['RC4', 'EXPORT']);
+    expect(weakSuites('DES-CBC3-SHA')).toEqual(['DES']);
+    expect(weakSuites('HIGH:-RC4')).toEqual([]);
   });
 });

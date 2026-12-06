@@ -56,6 +56,22 @@ const SHOR = 'Shor\'s algorithm on a cryptographically relevant quantum computer
 const acceptable = (reason: string, bits?: number): ClassicalVerdict => ({ status: 'acceptable', reason, bits });
 
 /** SP 800-57 Table 2 equivalences for RSA and finite-field DH modulus sizes. */
+/** Broken cipher families: how they appear in a cipher string, and the names that exclude all of them. */
+const WEAK_SUITE_FAMILIES: [string, RegExp, string[]][] = [
+  ['RC4', /RC4/i, ['RC4']], ['DES', /DES/i, ['DES', '3DES']], ['MD5', /MD5/i, ['MD5']], ['NULL', /^e?NULL|-NULL-/i, ['NULL', 'eNULL']], ['EXPORT', /^EXP|EXPORT/i, ['EXP', 'EXPORT']],
+];
+
+/**
+ * Broken cipher families an OpenSSL-style cipher string enables. `!X` removes X for good, even if an
+ * earlier or later entry adds it (OpenSSL semantics), so a family excluded with `!` is not reported.
+ */
+export function weakSuites(ciphers: string): string[] {
+  const tokens = ciphers.split(/[:\s,]+/).filter(Boolean);
+  const banned = new Set(tokens.filter((t) => t.startsWith('!')).map((t) => t.slice(1).toUpperCase()));
+  const added = tokens.filter((t) => !/^[!-]/.test(t)).flatMap((t) => t.replace(/^\+/, '').split('+'));
+  return WEAK_SUITE_FAMILIES.filter(([, re, names]) => added.some((t) => re.test(t)) && !names.some((n) => banned.has(n.toUpperCase()))).map(([name]) => name);
+}
+
 export function ifcBits(modulus?: number): number | undefined {
   if (!modulus) return undefined;
   if (modulus >= 15360) return 256;
@@ -242,8 +258,11 @@ const entries: AlgorithmEntry[] = [
     classical: (p) => {
       const v = p.tlsMinVersion;
       if (v && /^(SSLv2|SSLv3|TLSv1(\.0)?|TLSv1\.1)$/i.test(v)) return { status: 'weak', reason: `${v} is deprecated (RFC 8996); require TLS 1.2 or later.` };
-      if (p.tlsCiphers && /(RC4|DES|MD5|NULL|EXPORT|aNULL|eNULL)/i.test(p.tlsCiphers.replace(/![A-Za-z0-9-]+/g, ''))) return { status: 'weak', reason: 'The cipher list enables broken suites (RC4, DES, NULL, EXPORT or MD5).' };
-      return v || p.tlsCiphers ? acceptable('TLS configuration within current minimums.') : { status: 'unknown', reason: 'TLS options use library defaults.' };
+      const enabled = p.tlsCiphers ? weakSuites(p.tlsCiphers) : [];
+      if (enabled.length) return { status: 'weak', reason: `The cipher list enables broken suites (${enabled.join(', ')}).` };
+      if (v || p.tlsCiphers) return acceptable('TLS configuration within current minimums.');
+      if (p.tlsGroups?.length) return acceptable(`Key exchange groups as configured: ${p.tlsGroups.join(', ')}.`);
+      return { status: 'unknown', reason: 'TLS options use library defaults.' };
     },
     references: [REF.rfc8996, REF.tlsHybrid],
   },

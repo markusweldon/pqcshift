@@ -13,6 +13,7 @@ import { JAVA_FOLLOW_UPS, JAVA_RULES, JAVA_WILDCARDS } from '../rules/java';
 import { GO_ABSORB, GO_ATTRIBUTES, GO_FOLLOW_UPS, GO_RULES, goAssignDraft } from '../rules/go';
 import type { Draft, Rule } from '../rules/helpers';
 import type { CallSite } from './ir';
+import { detectWebServer, isWebServerConfig } from './webserver/webserver';
 import { detectSsh, isSshConfig, isSshKeyList } from './ssh/ssh';
 
 export interface FileInput {
@@ -51,6 +52,7 @@ export const DETECTORS = [
   { id: 'go', version: 1, libraries: [...new Set(GO_RULES.map((r) => r.library.name))] },
   { id: 'pem', version: 1, libraries: ['X.509 certificates', 'PEM public and private keys (type and size only)'] },
   { id: 'ssh', version: 1, libraries: ['OpenSSH configuration (sshd_config, ssh_config)', 'OpenSSH public keys, authorized_keys and known_hosts (type and size only)'] },
+  { id: 'webserver', version: 1, libraries: ['nginx TLS configuration', 'Apache httpd mod_ssl configuration'] },
 ];
 
 export function languageOf(path: string): Language | undefined {
@@ -61,6 +63,7 @@ export function languageOf(path: string): Language | undefined {
   if (lower.endsWith('.java')) return 'java';
   if (lower.endsWith('.go')) return 'go';
   if (isSshConfig(path) || isSshKeyList(path)) return 'ssh';
+  if (isWebServerConfig(path)) return 'webserver';
   if (/\.(pem|crt|cer|key|pub)$/.test(lower)) return 'pem';
   return undefined;
 }
@@ -117,6 +120,7 @@ export function detect(file: FileInput, language: Language): DetectorOutput {
 
 function detectRaw(file: FileInput, language: Language): DetectorOutput {
   if (language === 'ssh') return { observations: detectSsh(file.path, file.source), imports: new Set() };
+  if (language === 'webserver') return { observations: detectWebServer(file.path, file.source), imports: new Set() };
   if (language === 'javascript' || language === 'typescript') {
     try {
       const r = analyzeJs(file.source, {

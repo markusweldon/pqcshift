@@ -19,6 +19,7 @@ talks to the network, and nothing executes code from the scanned repository.
             │ pem/pem.ts          DER / OpenSSH     │
             │ ssh/ssh.ts          sshd/ssh_config,  │
             │                     authorized_keys   │
+            │ webserver/          nginx, Apache TLS │
             │ manifest/  npm, PyPI, Go, Maven       │──► LibraryAsset
             └───────────────────────────────────────┘
                               │ rule table: api → handle(CallSite) → Draft[]
@@ -125,6 +126,17 @@ hybrid is noted as a fallback. `authorized_keys`, `known_hosts` and `.pub` files
 for RSA, its size; `@revoked` keys are skipped. Unset directives are not reported: OpenSSH's own defaults
 depend on its version, which a configuration file does not record.
 
+**nginx and Apache.** Any `*.conf` file (and its template variants), plus every file under
+`sites-available/` or `sites-enabled/`, is read line by line; nginx statements are split at `;`, `{` and
+`}`. Each TLS directive is one finding, built with the same `tlsDraft` as TLS settings in code:
+protocol lists (Apache `all`, `+X` and `-X` are expanded), cipher strings, and key exchange groups
+(`ssl_ecdh_curve`, `ssl_conf_command Groups|Curves|ECDHParameters`, `SSLOpenSSLConfCmd Groups|Curves|ECDHParameters`, plus `MinProtocol`,
+`MaxProtocol`, `CipherString` and `Ciphersuites`). The `proxy_ssl_*`, `grpc_ssl_*`, `uwsgi_ssl_*` and
+`SSLProxy*` variants are noted as upstream connections. A cipher string is weak when it enables RC4,
+DES, MD5, NULL or EXPORT suites that no `!` entry excludes (OpenSSL's rule: `!X` removes X for good).
+Values from variables (`$var`, `${VAR}`, templates) are unresolved. `include` is not followed and unset
+directives are not reported: the server's defaults depend on its version and its OpenSSL.
+
 ## Resolution, confidence and purpose
 
 Every finding records how its algorithm was established:
@@ -177,7 +189,7 @@ The CBOM serial number is derived from the scan, so the same scan gives the same
 
 `src/detectors/code.ts`, `src/core/findings.ts`, `src/core/check.ts`, the registry, rules, policy engine
 and exporters import no Node built-ins, so the website's in-browser demo runs the same engine.
-The OpenSSH detector is browser-safe too. `src/detectors/index.ts` adds the PEM detector, which needs `node:crypto`.
+The OpenSSH and web server detectors are browser-safe too. `src/detectors/index.ts` adds the PEM detector, which needs `node:crypto`.
 
 ## Packaging
 

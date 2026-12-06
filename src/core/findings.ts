@@ -101,5 +101,6 @@ export const LIMITATIONS = [
   'Dependencies are inventoried from manifests; code inside dependencies (node_modules, site-packages) is not scanned.',
   'TLS key exchange negotiated by the runtime cannot be determined from source; a network probe is planned.',
   'OpenSSH: only algorithms written in a configuration file are reported; defaults that apply when a directive is unset depend on the OpenSSH version and are not inferred. Values filled in by Ansible, Chef, Puppet or similar templates are reported as unresolved; their variables are not read.',
+  'nginx and Apache: only TLS directives written in the file are reported; `include` is not followed, server and OpenSSL defaults are not inferred, and a cipher string is judged by the broken families it enables (RC4, DES, MD5, NULL, EXPORT), not suite by suite.',
   'Binaries, containers, cloud KMS and HSM configuration are not scanned yet.',
 ];

@@ -16,6 +16,8 @@ First release.
 - OpenSSH: `sshd_config` and `ssh_config` (including drop-ins and templates) algorithm lists and host
   keys, with the hybrid `mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, `sntrup761x25519` and
   ML-DSA key types; `authorized_keys`, `known_hosts` and `.pub` keys (type and size only).
+- nginx and Apache httpd: TLS protocol versions, cipher strings and key exchange groups, for servers and
+  proxied upstream connections, with OpenSSL's `!` exclusion rules for cipher strings.
 - Separate quantum and classical status with reasons; purpose from API evidence; hybrid key exchange.
 - Policy packs: `pqshift-baseline`, `nist-ir-8547` (default), `us-omb-m-26-15`, `cnsa-2.0`,
   `nsa-pp-26-4956` (NSA's December 2026 immediate-actions advisory, read from the PDF); `cnsa-2.0` flags

@@ -147,3 +147,11 @@ describe('hybrid key exchange', () => {
     expect(alone[0].notes.join(' ')).not.toMatch(/hybrid/);
   });
 });
+
+describe('web server configuration files', () => {
+  it('recognizes nginx and Apache files by name and directory', async () => {
+    const { isWebServerConfig } = await import('../src/detectors/webserver/webserver');
+    expect(['etc/nginx/nginx.conf', 'deploy/site.conf', 'etc/nginx/sites-enabled/example.com', 'etc/apache2/sites-available/default-ssl', 'templates/nginx.conf.j2', 'httpd/conf.d/ssl.conf'].every(isWebServerConfig)).toBe(true);
+    expect(['src/app.py', 'etc/ssh/sshd_config', 'README.md', 'nginx/readme.txt'].some(isWebServerConfig)).toBe(false);
+  });
+});

@@ -2,8 +2,8 @@
 
 Public repositories scanned with PQShift 0.1.0 (Node 22, one core, default policies) at the commits
 shown: the JavaScript, TypeScript and Python repositories on 2026-12-03, the Go and Java repositories on
-2026-12-04 (age again on 2026-12-05, after the test-helper fix below), and the OpenSSH repositories on
-2026-12-06. Reproduce with `git clone` at that
+2026-12-04 (age again on 2026-12-05, after the test-helper fix below), and the OpenSSH, nginx and Apache
+repositories on 2026-12-06. Reproduce with `git clone` at that
 commit and `npx pqshift scan`.
 
 "Production" excludes test, example, fixture and vendored paths. Each production finding was reviewed by
@@ -23,10 +23,13 @@ hand against the source.
 | [apache/commons-codec](https://github.com/apache/commons-codec/tree/ae4d4f39a817) `ae4d4f39a817` | java 189, manifest 1 | 540 ms | 3 | 0 | 0 | 3 | 6 |
 | [openssh/openssh-portable](https://github.com/openssh/openssh-portable/tree/6e19e3407f88) `6e19e3407f88` | pem 80, ssh 3 (C 427, C++ 24 not analyzed) | 34 ms | 0 | 0 | 0 | 0 | 96 |
 | [dev-sec/ansible-collection-hardening](https://github.com/dev-sec/ansible-collection-hardening/tree/184fb414d836) `184fb414d836` | ssh 2, manifest 2 | 14 ms | 1 | 0 | 0 | 1 | 0 |
+| [h5bp/server-configs-nginx](https://github.com/h5bp/server-configs-nginx/tree/73a91b4b2b74) `73a91b4b2b74` | webserver 38 | 15 ms | 6 | 2 | 0 | 0 | 0 |
+| [h5bp/server-configs-apache](https://github.com/h5bp/server-configs-apache/tree/3937cc346fb9) `3937cc346fb9` | webserver 49, manifest 1 | 15 ms | 5 | 1 | 0 | 0 | 0 |
+| [certbot/certbot](https://github.com/certbot/certbot/tree/20544631bbcb) `20544631bbcb` | python 366, webserver 270, pem 83, manifest 23 | 732 ms | 22 | 6 | 2 | 0 | 117 |
 
 ## What the review found
 
-**No false positives in production code** in these twelve repositories after the fixes below. Every
+**No false positives in production code** in these fifteen repositories after the fixes below. Every
 production finding is a real cryptographic call with the algorithm and purpose stated correctly or marked
 unresolved.
 
@@ -59,6 +62,18 @@ Notable findings, all correct:
 - **ansible-collection-hardening**: the `sshd_config` and `ssh_config` templates take every algorithm
   list from Ansible variables, so the only finding is `HostKey {{ key }}`, reported as unresolved. The
   variables in `defaults/main.yml` are not read.
+- **h5bp server configs (nginx and Apache)**: TLS 1.2 and 1.3 only, ECDHE with AES or ChaCha20, so
+  nothing is weak. The nginx policies pin key exchange to classical curves (`X25519:prime256v1:secp521r1:
+  secp384r1`, and `X25519` alone in the strict policy), so both are marked enable-hybrid: no hybrid
+  group can be negotiated until `X25519MLKEM768` is added. The strict Apache policy does the same with
+  `SSLOpenSSLConfCmd ECDHParameters X25519`; the balanced one leaves groups to OpenSSL.
+- **certbot**: the TLS option files its nginx and Apache plugins install (`tls_configs/`) allow TLS 1.2
+  and 1.3 with ECDHE and DHE AEAD suites; the Apache file pins `Curves X25519:prime256v1:secp384r1`, marked
+  enable-hybrid. The 34 TLS findings in its test data (old nginx and Apache configurations used for
+  parser round trips) include SSLv2, SSLv3, TLS 1.0, RC4 and EXPORT suites, correctly weak and labelled
+  test. In Python, key generation (`rsa.generate_private_key`, `ec.generate_private_key`) is RSA and EC
+  with size and curve unresolved, because they come from configuration; signature checks are RSA PKCS#1
+  v1.5 and ECDSA; and MD5 derives the account ID (`account.py`).
 - **java-jwt, commons-codec**: every production finding is `unresolved`, because both libraries take the
   algorithm name as a parameter (`Signature.getInstance(algorithm)`, `MessageDigest.getInstance(algorithm)`).
   That is correct for a library. Applications that call `Algorithm.RSA256(...)` or
@@ -98,9 +113,21 @@ Notable findings, all correct:
     certificates (`ssh-rsa-cert-v01@openssh.com`) had no key size because a nonce comes before the
     modulus. Both are read now.
 
+16. A cipher string such as `EECDH+aRSA+RC4 … !RC4` was weak because RC4 appeared in it. OpenSSL's `!`
+    removes a family for good, so it no longer is (certbot's `two-blocks-one-line-1693.conf`).
+17. Directories named `<name>-test`, `<name>_tests` or `<name>-testdata` (certbot's
+    `certbot-compatibility-test/`, `certbot_integration_tests/`, `nginx-roundtrip-testdata/`) are test code.
+18. Debian site files named after a domain (`sites-enabled/migration.com`) were not read as
+    configuration. Every file under `sites-available/` and `sites-enabled/` is now.
+19. `SSLOpenSSLConfCmd ECDHParameters X25519` (h5bp's strict Apache policy) was not read as a key exchange
+    setting. It is now, like `Groups` and `Curves`.
+
 **Known gaps these repositories show:**
 
 - **node-jsonwebtoken** has no production findings because it delegates to the `jws` package, which is not
   modelled. Applications calling `jsonwebtoken` are covered; the library's own internals are not.
 - **forge** has no production findings because it *implements* the algorithms rather than calling a
   cryptographic API. PQShift inventories usage, not implementations.
+- **certbot**'s second MD5 call passes `usedforsecurity=False` through `**cast(Mapping[str, Any], {...})`,
+  which is not followed, so it is reported like the first. Suppress it with the reason (an account ID,
+  not a security use).
