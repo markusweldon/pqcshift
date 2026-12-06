@@ -7,7 +7,7 @@
 /** Bumped when the shape of ScanResult changes incompatibly. */
 export const SCAN_FORMAT = 'pqshift/scan/v1' as const;
 
-export type Language = 'javascript' | 'typescript' | 'python' | 'java' | 'go' | 'pem' | 'manifest';
+export type Language = 'javascript' | 'typescript' | 'python' | 'java' | 'go' | 'pem' | 'ssh' | 'manifest';
 
 /** CycloneDX 1.7 primitives, so the CBOM export needs no translation table. */
 export type Primitive =
@@ -89,7 +89,7 @@ export type Resolution =
 export type Confidence = 'high' | 'medium' | 'low';
 
 /** Where the evidence came from, strongest first. */
-export type EvidenceKind = 'ast-call' | 'ast-config' | 'pem-object' | 'manifest' | 'text-match';
+export type EvidenceKind = 'ast-call' | 'ast-config' | 'pem-object' | 'config-file' | 'manifest' | 'text-match';
 
 export type CodeScope = 'production' | 'test' | 'example' | 'vendored';
 

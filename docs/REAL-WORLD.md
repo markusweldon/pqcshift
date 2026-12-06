@@ -2,7 +2,8 @@
 
 Public repositories scanned with PQShift 0.1.0 (Node 22, one core, default policies) at the commits
 shown: the JavaScript, TypeScript and Python repositories on 2026-12-03, the Go and Java repositories on
-2026-12-04 (age again on 2026-12-05, after the test-helper fix below). Reproduce with `git clone` at that
+2026-12-04 (age again on 2026-12-05, after the test-helper fix below), and the OpenSSH repositories on
+2026-12-06. Reproduce with `git clone` at that
 commit and `npx pqshift scan`.
 
 "Production" excludes test, example, fixture and vendored paths. Each production finding was reviewed by
@@ -20,10 +21,12 @@ hand against the source.
 | [FiloSottile/age](https://github.com/FiloSottile/age/tree/27282b6f4fee) `27282b6f4fee` | go 48, manifest 1 | 303 ms | 42 | 13 | 0 | 0 | 17 |
 | [auth0/java-jwt](https://github.com/auth0/java-jwt/tree/1a0366de1de0) `1a0366de1de0` | java 77, pem 15, manifest 2 | 229 ms | 5 | 0 | 0 | 5 | 234 |
 | [apache/commons-codec](https://github.com/apache/commons-codec/tree/ae4d4f39a817) `ae4d4f39a817` | java 189, manifest 1 | 540 ms | 3 | 0 | 0 | 3 | 6 |
+| [openssh/openssh-portable](https://github.com/openssh/openssh-portable/tree/6e19e3407f88) `6e19e3407f88` | pem 80, ssh 3 (C 427, C++ 24 not analyzed) | 34 ms | 0 | 0 | 0 | 0 | 96 |
+| [dev-sec/ansible-collection-hardening](https://github.com/dev-sec/ansible-collection-hardening/tree/184fb414d836) `184fb414d836` | ssh 2, manifest 2 | 14 ms | 1 | 0 | 0 | 1 | 0 |
 
 ## What the review found
 
-**No false positives in production code** in these ten repositories after the fixes below. Every
+**No false positives in production code** in these twelve repositories after the fixes below. Every
 production finding is a real cryptographic call with the algorithm and purpose stated correctly or marked
 unresolved.
 
@@ -47,6 +50,15 @@ Notable findings, all correct:
 - **golang-jwt**: RSA PKCS#1 v1.5 and PSS, ECDSA and HMAC signing methods; key parsing in `rsa_utils.go` as
   RSA with purpose unknown; and `unresolved` for the `cmd/jwt` tool, where the signing method comes from a
   command-line flag.
+- **openssh-portable**: its `sshd_config` and `ssh_config` list every option commented out, so they
+  produce nothing (unset directives are not reported; see the limitations). All 96 findings are test keys
+  under `regress/`: 34 ECDSA, 27 Ed25519, 26 RSA (21 of them 1024-bit, classically weak), one DSA, and the
+  new hybrid ML-DSA key types `ssh-mldsa44-ed25519` and `ssh-mldsa87-p384` (4 each, plain and
+  certificate), which are marked hybrid and retain. One RSA line in `hostkeys/testdata/known_hosts`
+  is a deliberately malformed key; its size is left unknown.
+- **ansible-collection-hardening**: the `sshd_config` and `ssh_config` templates take every algorithm
+  list from Ansible variables, so the only finding is `HostKey {{ key }}`, reported as unresolved. The
+  variables in `defaults/main.yml` are not read.
 - **java-jwt, commons-codec**: every production finding is `unresolved`, because both libraries take the
   algorithm name as a parameter (`Signature.getInstance(algorithm)`, `MessageDigest.getInstance(algorithm)`).
   That is correct for a library. Applications that call `Algorithm.RSA256(...)` or
@@ -79,6 +91,12 @@ Notable findings, all correct:
     line 117 of age's `tag/tag.go`.
 13. Java and Go: a Maven `test` scope or Gradle `testImplementation` dependency (java-jwt's Bouncy Castle) is
     labelled as such in the library inventory, as npm devDependencies already were.
+
+14. OpenSSH's `regress/` directory was treated as production. `regress/` and `regression/` are test
+    directories now.
+15. Security-key certificates (`sk-ssh-ed25519-cert-v01@openssh.com`) were unresolved, and RSA
+    certificates (`ssh-rsa-cert-v01@openssh.com`) had no key size because a nonce comes before the
+    modulus. Both are read now.
 
 **Known gaps these repositories show:**
 

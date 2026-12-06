@@ -81,6 +81,7 @@ export const CNSA_2_0: PolicyPack = {
     { id: 'CNSA-QV', title: 'Quantum-vulnerable public-key algorithm', match: { quantum: ['vulnerable'] }, phases: { disallowedAfter: '2032-12-31', levels: { before: 'warning', deprecated: 'warning', disallowed: 'error' } }, message: 'CNSA 2.0 requires ML-KEM-1024 / ML-DSA-87 exclusively by 2033 for general software and cloud services (2030 for signing and networking).' },
     { id: 'CNSA-AES', title: 'AES below 256 bits', match: { algorithm: ['AES'], keySizeBelow: 256 }, level: 'warning', message: 'CNSA 2.0 requires AES-256.' },
     { id: 'CNSA-HASH', title: 'Hash below SHA-384', match: { algorithm: ['SHA-224', 'SHA-256', 'SHA-512/224', 'SHA-512/256', 'SHA3-224', 'SHA3-256'] }, level: 'warning', message: 'CNSA 2.0 requires SHA-384 or SHA-512.' },
+    { id: 'CNSA-NON-NIST-KEM', title: 'Post-quantum KEM outside CNSA 2.0', match: { algorithm: ['sntrup761x25519'] }, level: 'warning', message: 'CNSA 2.0 requires ML-KEM-1024; sntrup761 is not a NIST standard.' },
     { id: 'CNSA-PQ-PARAMS', title: 'Post-quantum parameter set below CNSA 2.0', match: { parameterSet: ['ML-KEM-512', 'ML-KEM-768', 'ML-DSA-44', 'ML-DSA-65', 'X25519MLKEM768', 'SecP256r1MLKEM768'] }, level: 'warning', message: 'CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87.' },
   ],
 };

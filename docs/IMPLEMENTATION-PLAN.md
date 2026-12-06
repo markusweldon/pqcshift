@@ -50,7 +50,7 @@ Ordered by how much real code each unlocks:
 
 1. **Go** (`crypto/*`, `golang.org/x/crypto`), with Go's standard library hybrid TLS defaults.
 2. **Java** (JCA/JCE, Bouncy Castle).
-3. **Configuration**: OpenSSL `openssl.cnf`, nginx/Apache TLS, `sshd_config`, Kubernetes TLS secrets.
+3. **Configuration**: OpenSSL `openssl.cnf`, nginx/Apache TLS, `sshd_config` (done), Kubernetes TLS secrets.
 4. **Lockfiles**: resolved versions of cryptographic libraries, and whether they support ML-KEM.
 5. **Cross-file constants** in JavaScript/TypeScript and Python.
 6. Rust, C#, C/C++ via the same IR.

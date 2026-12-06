@@ -27,6 +27,7 @@ export const REF = {
   joseMlDsa: { title: 'IETF draft-ietf-cose-dilithium: ML-DSA for JOSE and COSE', url: 'https://datatracker.ietf.org/doc/draft-ietf-cose-dilithium/', status: 'draft' },
   rfc6151: { title: 'RFC 6151: Updated Security Considerations for MD5', url: 'https://www.rfc-editor.org/rfc/rfc6151', status: 'final' },
   rfc7465: { title: 'RFC 7465: Prohibiting RC4 Cipher Suites', url: 'https://www.rfc-editor.org/rfc/rfc7465', status: 'final' },
+  opensshPq: { title: 'OpenSSH: post-quantum cryptography', url: 'https://www.openssh.com/pq.html', status: 'guidance' },
   shattered: { title: 'SHA-1 chosen-prefix collisions (SHAttered, Shambles)', url: 'https://shattered.io/', status: 'guidance' },
 } satisfies Record<string, Reference>;
 
@@ -165,6 +166,9 @@ const entries: AlgorithmEntry[] = [
   { id: 'ML-KEM', cdxFamily: 'ML-KEM', primitive: 'kem', quantum: 'resistant', quantumReason: 'FIPS 203 module-lattice KEM, approved post-quantum key establishment (IR 8547 Table 5).', classical: (p) => acceptable(`${p.parameterSet ?? 'ML-KEM'}; NIST recommends ML-KEM-768 as the default parameter set.`), nistLevel: (p) => ML_KEM_LEVEL[p.parameterSet ?? ''], references: [REF.fips203, REF.ir8547] },
   { id: 'ML-DSA', cdxFamily: 'ML-DSA', primitive: 'signature', quantum: 'resistant', quantumReason: 'FIPS 204 module-lattice signature, approved post-quantum signature (IR 8547 Table 3).', classical: (p) => acceptable(`${p.parameterSet ?? 'ML-DSA'}.`), nistLevel: (p) => ML_DSA_LEVEL[p.parameterSet ?? ''], references: [REF.fips204, REF.ir8547] },
   { id: 'SLH-DSA', cdxFamily: 'SLH-DSA', primitive: 'signature', quantum: 'resistant', quantumReason: 'FIPS 205 stateless hash-based signature, approved post-quantum signature (IR 8547 Table 3).', classical: (p) => acceptable(`${p.parameterSet ?? 'SLH-DSA'}.`), nistLevel: slhLevel, references: [REF.fips205, REF.ir8547] },
+  { id: 'sntrup761x25519', cdxFamily: 'other', primitive: 'kem', quantum: 'hybrid', quantumReason: 'SSH hybrid key exchange: Streamlined NTRU Prime sntrup761 with X25519. Secure while either holds, but sntrup761 is not a NIST standard.', classical: () => acceptable('X25519 plus sntrup761.', 128), nistLevel: () => 0, references: [REF.opensshPq] },
+  { id: 'MLDSA44-Ed25519', cdxFamily: 'ML-DSA', primitive: 'signature', quantum: 'hybrid', quantumReason: 'Hybrid signature: forging it requires breaking both ML-DSA-44 and Ed25519.', classical: () => acceptable('Ed25519 plus ML-DSA-44.', 128), nistLevel: () => 2, references: [REF.fips204, REF.opensshPq] },
+  { id: 'MLDSA87-P384', cdxFamily: 'ML-DSA', primitive: 'signature', quantum: 'hybrid', quantumReason: 'Hybrid signature: forging it requires breaking both ML-DSA-87 and ECDSA P-384.', classical: () => acceptable('ECDSA P-384 plus ML-DSA-87.', 192), nistLevel: () => 5, references: [REF.fips204, REF.opensshPq] },
   { id: 'X25519MLKEM768', cdxFamily: 'ML-KEM', primitive: 'kem', quantum: 'hybrid', quantumReason: 'Hybrid ECDHE-MLKEM group: the shared secret stays secure while either X25519 or ML-KEM-768 holds (IR 8547 §3.2.1).', classical: () => acceptable('X25519 plus ML-KEM-768.', 128), nistLevel: () => 3, references: [REF.tlsHybrid, REF.ir8547] },
   { id: 'SecP256r1MLKEM768', cdxFamily: 'ML-KEM', primitive: 'kem', quantum: 'hybrid', quantumReason: 'Hybrid ECDHE-MLKEM group (P-256 plus ML-KEM-768).', classical: () => acceptable('P-256 plus ML-KEM-768.', 128), nistLevel: () => 3, references: [REF.tlsHybrid, REF.ir8547] },
   { id: 'SecP384r1MLKEM1024', cdxFamily: 'ML-KEM', primitive: 'kem', quantum: 'hybrid', quantumReason: 'Hybrid ECDHE-MLKEM group (P-384 plus ML-KEM-1024).', classical: () => acceptable('P-384 plus ML-KEM-1024.', 192), nistLevel: () => 5, references: [REF.tlsHybrid, REF.ir8547] },
@@ -211,6 +215,7 @@ const entries: AlgorithmEntry[] = [
     classical: (p) => (p.hash === 'MD5' || p.hash === 'SHA-1' ? acceptable(`HMAC-${p.hash} is not broken as a MAC, but ${p.hash} is deprecated; prefer HMAC-SHA-256.`) : acceptable(`HMAC${p.hash ? `-${p.hash}` : ''}.`)),
     references: [REF.ir8547],
   },
+  { id: 'UMAC', cdxFamily: 'other', primitive: 'mac', quantum: 'reduced', quantumReason: 'MAC; Grover-type speedups only.', classical: (p) => (p.parameterSet === 'UMAC-64' ? { status: 'weak', reason: 'UMAC-64 has a 64-bit tag; prefer UMAC-128 or HMAC-SHA-256.' } : acceptable('UMAC-128.')), references: [] },
   { id: 'HKDF', cdxFamily: 'HKDF', primitive: 'kdf', quantum: 'reduced', quantumReason: 'KDF; Grover-type speedups only.', classical: (p) => acceptable(`HKDF${p.hash ? `-${p.hash}` : ''}.`), references: [REF.ir8547] },
   {
     id: 'PBKDF2', cdxFamily: 'PBKDF2', primitive: 'kdf', quantum: 'reduced', quantumReason: 'Password KDF; quantum attacks are not the issue.',

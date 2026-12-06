@@ -100,5 +100,6 @@ export const LIMITATIONS = [
   'Go: method calls on values whose type comes from another function are not followed; `crypto.Signer` and interface calls resolve only where the concrete constructor is in the same function.',
   'Dependencies are inventoried from manifests; code inside dependencies (node_modules, site-packages) is not scanned.',
   'TLS key exchange negotiated by the runtime cannot be determined from source; a network probe is planned.',
+  'OpenSSH: only algorithms written in a configuration file are reported; defaults that apply when a directive is unset depend on the OpenSSH version and are not inferred. Values filled in by Ansible, Chef, Puppet or similar templates are reported as unresolved; their variables are not read.',
   'Binaries, containers, cloud KMS and HSM configuration are not scanned yet.',
 ];

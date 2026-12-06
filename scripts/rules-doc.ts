@@ -60,6 +60,9 @@ Plus \`go.tls.config-field\` (assignments to \`tls.Config\` \`MinVersion\`, \`Ma
 | \`pem.certificate\` | X.509 certificates in PEM: key type and size or curve, signature algorithm and hash, subject CN, expiry |
 | \`pem.public-key\` | SPKI and PKCS#1 public keys: type and size or curve |
 | \`pem.private-key\` | PKCS#8, PKCS#1, SEC1, DSA and OpenSSH private keys: type and size from the structure or the OpenSSH public section. Key material is never read into a finding or copied. |
+| \`ssh.config.kex\`, \`ssh.config.sig\`, \`ssh.config.cipher\`, \`ssh.config.mac\` | OpenSSH \`sshd_config\`, \`ssh_config\`, \`.d/*.conf\` drop-ins and templates: each algorithm in \`KexAlgorithms\`, \`HostKeyAlgorithms\`, \`PubkeyAcceptedAlgorithms\`, \`HostbasedAcceptedAlgorithms\`, \`CASignatureAlgorithms\`, \`Ciphers\`, \`MACs\`. \`-\` removals and wildcards are not reported; templated values are unresolved. |
+| \`ssh.config.host-key\` | \`HostKey\` paths: key type from the \`ssh_host_<type>_key\` file name |
+| \`ssh.public-key\` | \`authorized_keys\`, \`known_hosts\` and OpenSSH \`.pub\` lines: key type, curve, ML-DSA parameter set and RSA size; \`@revoked\` lines are skipped |
 | manifests | \`package.json\`, \`requirements*.txt\`, \`pyproject.toml\`, \`go.mod\`, \`pom.xml\`, \`build.gradle(.kts)\`: known cryptographic packages, as an inventory |
 
 ## SARIF rules

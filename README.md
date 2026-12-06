@@ -119,6 +119,7 @@ Or install it: `npm install -g pqshift`.
 | **Java** | JCA/JCE (`KeyPairGenerator`, `Signature`, `Cipher`, `KeyAgreement`, `KEM`, `MessageDigest`, `Mac`, `KeyGenerator`, `SecretKeyFactory`, `KeyFactory`, including ML-KEM and ML-DSA names), JSSE (`SSLContext`, enabled protocols, named groups, cipher suites, `jdk.tls.*` properties), Bouncy Castle lightweight API, Auth0 java-jwt, JJWT |
 | **Go** | `crypto/*` (rsa, ecdsa, ecdh, ed25519, dsa, mlkem, hpke, aes with its cipher mode, des, rc4, hashes, hmac, hkdf, pbkdf2, x509, `tls.Config`), `golang.org/x/crypto` (curve25519, nacl, chacha20poly1305, KDFs, bcrypt), golang-jwt, `filippo.io/hpke`, Cloudflare CIRCL |
 | **Files** | PEM certificates (key type, size, signature algorithm), public keys, private keys (type and size only; contents never read or copied), OpenSSH keys |
+| **OpenSSH** | `sshd_config`, `ssh_config` and their `.d/*.conf` drop-ins and templates (`KexAlgorithms`, `HostKeyAlgorithms`, `PubkeyAcceptedAlgorithms`, `CASignatureAlgorithms`, `Ciphers`, `MACs`, `HostKey`), including the hybrid `mlkem768x25519-sha256`, `sntrup761x25519-sha512` and ML-DSA key types; `authorized_keys`, `known_hosts` and `.pub` keys (type and size only) |
 | **Dependencies** | Crypto libraries declared in `package.json`, `requirements*.txt`, `pyproject.toml`, `go.mod`, `pom.xml` and Gradle build files |
 
 Languages it does not analyze yet (Rust, C and C++, C#, Kotlin, PHP, Ruby, Swift and others) are **counted

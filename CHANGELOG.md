@@ -13,6 +13,9 @@ First release.
   finding, RSA key transport from `WRAP_MODE`), Bouncy Castle lightweight API, Auth0 java-jwt, JJWT.
 - Go: the `crypto/*` standard library including `crypto/mlkem` and HPKE, `tls.Config` literals and
   fields, `golang.org/x/crypto`, golang-jwt, `filippo.io/hpke` and Cloudflare CIRCL.
+- OpenSSH: `sshd_config` and `ssh_config` (including drop-ins and templates) algorithm lists and host
+  keys, with the hybrid `mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, `sntrup761x25519` and
+  ML-DSA key types; `authorized_keys`, `known_hosts` and `.pub` keys (type and size only).
 - Separate quantum and classical status with reasons; purpose from API evidence; hybrid key exchange.
 - Policy packs: `pqshift-baseline`, `nist-ir-8547` (default), `us-omb-m-26-15`, `cnsa-2.0`; phased levels
   and `--as-of`; custom packs; suppressions with expiry.

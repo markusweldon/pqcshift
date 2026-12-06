@@ -191,6 +191,9 @@ export function advise(f: Facts): MigrationAdvice {
   }
 
   if (f.quantum === 'resistant' || f.quantum === 'hybrid') {
+    if (o.algorithm === 'sntrup761x25519') {
+      return advice({ action: 'retain', summary: 'Hybrid post-quantum SSH key exchange (sntrup761 with X25519). sntrup761 is not a NIST standard: prefer mlkem768x25519-sha256 (ML-KEM-768, FIPS 203) where both ends run OpenSSH 9.9 or later.', targets: ['mlkem768x25519-sha256'], references: [REF.fips203] });
+    }
     const note = o.params.parameterSet === 'ML-KEM-512' ? ' NIST recommends ML-KEM-768 as the default parameter set.' : '';
     return advice({ action: 'retain', summary: `Already post-quantum (${o.params.parameterSet ?? o.algorithm}).${note}`, references: o.algorithm === 'ML-KEM' ? [REF.fips203] : o.algorithm === 'ML-DSA' ? [REF.fips204] : o.algorithm === 'SLH-DSA' ? [REF.fips205] : [] });
   }

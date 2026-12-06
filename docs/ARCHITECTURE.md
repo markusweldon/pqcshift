@@ -17,6 +17,8 @@ talks to the network, and nothing executes code from the scanned repository.
             │ java/frontend.ts    Lezer tree        │──► CallSite (api, args, kwargs, span)
             │ go/frontend.ts      Lezer tree        │
             │ pem/pem.ts          DER / OpenSSH     │
+            │ ssh/ssh.ts          sshd/ssh_config,  │
+            │                     authorized_keys   │
             │ manifest/  npm, PyPI, Go, Maven       │──► LibraryAsset
             └───────────────────────────────────────┘
                               │ rule table: api → handle(CallSite) → Draft[]
@@ -113,6 +115,16 @@ private keys are read only up to their public section. Private-key bytes never e
 Certificates also record subject, issuer, serial number, validity and SHA-256 fingerprint; whether one has
 expired is judged against the scan's as-of date, never the clock.
 
+**OpenSSH.** `sshd_config`, `ssh_config`, their `.d/*.conf` drop-ins and template variants (`.j2`, `.erb`,
+`.tmpl` and similar) are read line by line. Each algorithm listed in `KexAlgorithms`, `HostKeyAlgorithms`,
+`PubkeyAcceptedAlgorithms`, `HostbasedAcceptedAlgorithms`, `CASignatureAlgorithms`, `Ciphers` and `MACs`
+is one finding; `HostKey` paths give the key type from the file name. A `-` prefix removes algorithms and
+reports nothing; `+` and `^` lists are reported like plain lists. Wildcards are skipped, and a templated
+value (`{{ }}`, `<% %>`, `${ }`) is reported as unresolved. A classical key exchange listed next to a
+hybrid is noted as a fallback. `authorized_keys`, `known_hosts` and `.pub` files give each key's type and,
+for RSA, its size; `@revoked` keys are skipped. Unset directives are not reported: OpenSSH's own defaults
+depend on its version, which a configuration file does not record.
+
 ## Resolution, confidence and purpose
 
 Every finding records how its algorithm was established:
@@ -165,7 +177,7 @@ The CBOM serial number is derived from the scan, so the same scan gives the same
 
 `src/detectors/code.ts`, `src/core/findings.ts`, `src/core/check.ts`, the registry, rules, policy engine
 and exporters import no Node built-ins, so the website's in-browser demo runs the same engine.
-`src/detectors/index.ts` adds the PEM detector, which needs `node:crypto`.
+The OpenSSH detector is browser-safe too. `src/detectors/index.ts` adds the PEM detector, which needs `node:crypto`.
 
 ## Packaging
 

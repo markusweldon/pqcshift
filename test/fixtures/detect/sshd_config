@@ -1,0 +1,19 @@
+# OpenSSH server configuration (fixture)
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key # pqs: Ed25519 authentication
+HostKey /etc/ssh/ssh_host_rsa_key # pqs: RSA authentication
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256,diffie-hellman-group14-sha256 # pqs: X25519MLKEM768 key-establishment parameterSet=X25519MLKEM768; sntrup761x25519 key-establishment; X25519 key-establishment; DH key-establishment keySize=2048
+HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ecdsa-sha2-nistp384-cert-v01@openssh.com # pqs: Ed25519 authentication; RSA authentication hash=SHA-512; ECDSA authentication curve=P-384
+PubkeyAcceptedAlgorithms +ssh-rsa # pqs: RSA authentication hash=SHA-1
+CASignatureAlgorithms -ssh-rsa
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-ctr,3des-cbc # pqs: ChaCha20-Poly1305 data-encryption; AES data-encryption keySize=256 mode=gcm; AES data-encryption keySize=128 mode=ctr; 3DES data-encryption mode=cbc
+MACs hmac-sha2-256-etm@openssh.com,hmac-md5,umac-64@openssh.com # pqs: HMAC integrity hash=SHA-256; HMAC integrity hash=MD5; UMAC integrity parameterSet=UMAC-64
+PasswordAuthentication no
+KexAlgorithms ^mlkem768nistp256-sha256 # pqs: SecP256r1MLKEM768 key-establishment parameterSet=SecP256r1MLKEM768
+PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519-cert,ssh-mldsa87-p384 # pqs: MLDSA44-Ed25519 authentication; MLDSA87-P384 authentication curve=P-384
+# KexAlgorithms ecdh-sha2-nistp256
+Match User legacy
+  KexAlgorithms diffie-hellman-group1-sha1,diffie-hellman-group-exchange-sha256 # pqs: DH key-establishment keySize=1024 hash=SHA-1; DH key-establishment hash=SHA-256
+  KexAlgorithms {{ ssh_kex_algorithms }} # pqs: ? key-establishment
+  Ciphers aes128-*
+  MACs=hmac-sha3-1024 # pqs: ? integrity
