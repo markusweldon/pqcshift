@@ -143,6 +143,22 @@ func ETag(body []byte) [16]byte {
 `,
   },
   {
+    id: 'ssh',
+    label: 'SSH',
+    path: 'etc/ssh/sshd_config',
+    source: `# Host keys
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+# Hybrid post-quantum key exchange first, classical as fallback
+KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha256
+
+HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,ssh-rsa
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-cbc
+MACs hmac-sha2-256-etm@openssh.com,hmac-sha1
+`,
+  },
+  {
     id: 'pq',
     label: 'Post-quantum',
     path: 'src/pq.ts',

@@ -59,6 +59,9 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
   resolution.
 - R3. PEM certificates and keys: algorithm, size, signature hash, validity; private keys by type and size
   only.
+- R3b. OpenSSH configuration (`sshd_config`, `ssh_config`, drop-ins and templates): every algorithm listed for
+  key exchange, host and user keys, ciphers and MACs, including hybrid post-quantum ones; `authorized_keys`,
+  `known_hosts` and `.pub` keys by type and size only.
 - R4. Cryptographic libraries declared in npm and PyPI manifests.
 - R5. Respect `.gitignore`; skip vendored dependencies, build output, binaries and oversized files, and
   report what was skipped.

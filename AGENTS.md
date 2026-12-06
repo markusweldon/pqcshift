@@ -66,6 +66,23 @@ verdict function, NIST category and references; add names to `src/registry/norma
 Packs are in `src/policy/packs.ts`. Change the pack `version`, keep `source` accurate (URL, `verification`,
 `retrieved`), and update [docs/POLICIES.md](docs/POLICIES.md).
 
+## Keep docs and the website in step
+
+A change that users can see (a new detector, language, rule, policy pack, output or CLI option, or a
+changed default) is not done until, in the same commit:
+
+- README: the tagline, "What it finds", the policy table and the "How it works" alt text say it.
+- `docs/`: ARCHITECTURE, RULES (`npm run docs:rules`), POLICIES for packs, PRD requirements, the
+  implementation plan, THREAT-MODEL if trust or inputs change, and REAL-WORLD with numbers from real scans.
+- `docs/assets/how-it-works-dark.svg` if a language, file type or pack is added.
+- CHANGELOG.
+- The website (`site/index.html`, `site/src/`): hero and meta descriptions, the how-it-works and standards
+  sections, the timeline for dated events, the pack cards, the playground's packs and samples. Run
+  `npm run site:build` and look at the changed sections in a browser.
+- `npm run examples` and `npm run bench` when findings change.
+
+Then push to `main`, which deploys the website, and check the deployment is ready.
+
 ## Commits
 
 Small, focused commits with a message that says why. Do not commit `dist/`, `node_modules/`, scan output or
