@@ -22,7 +22,7 @@ Every pack records its source, whether that source was read directly (`primary`)
 | `pqshift-baseline` | `2026.12` | ✓ | [NIST SP 800-131A Rev. 2](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final) and IETF deprecations | primary |
 | `nist-ir-8547` | `2026-10-final` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, October 2026), Tables 2, 4, 6–8, §3.2, §4.1 | primary |
 | `us-omb-m-26-15` | `2026-10` | | NIST IR 8547 Executive Summary and §4.1.2, citing EO 14412 and OMB M-26-15 | primary (the memorandum itself was not read) |
-| `cnsa-2.0` | `2022-09-faq-2.1` | | [NSA CNSA 2.0](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF) and FAQ | algorithms **primary** (PP-26-4956 Appendix Table I); dates **secondary**: the CNSA 2.0 FAQ refused automated download |
+| `cnsa-2.0` | `2026-12` | | [NSA CNSA 2.0](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF) and FAQ | algorithms **primary** (PP-26-4956 Appendix Table I); dates **secondary**: the CNSA 2.0 FAQ refused automated download |
 | `nsa-pp-26-4956` | `2026-12-v1.0` | | [NSA PP-26-4956: Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), December 2026, actions 1–6 and Appendix | primary |
 
 ### `pqshift-baseline`: classical hygiene
@@ -66,9 +66,19 @@ For high value assets, high impact systems and systems with highly sensitive dat
 |---|---|---|
 | `CNSA-QV` | warning; **error** after 2032-12-31 | Any quantum-vulnerable public-key algorithm |
 | `CNSA-AES` | warning | AES below 256 bits |
-| `CNSA-HASH` | warning | SHA-2 below SHA-384 |
+| `CNSA-CIPHER` | warning | Any symmetric cipher other than AES (ChaCha20-Poly1305, 3DES, Camellia, …) |
+| `CNSA-HASH` | warning | Any hash other than SHA-384, SHA-512, SHA3-384 or SHA3-512, unless marked non-security |
+| `CNSA-SHA3` | note | SHA3-384 and SHA3-512: allowed for internal hardware functions only (boot-up integrity checks) |
+| `CNSA-HMAC-HASH` | warning | HMAC over a hash other than SHA-384 or SHA-512 |
+| `CNSA-MAC` | warning | A MAC other than HMAC (UMAC, …) |
+| `CNSA-KDF-HASH` | warning | HKDF or PBKDF2 over a hash other than SHA-384 or SHA-512 |
+| `CNSA-KDF` | note | scrypt, bcrypt, Argon2: not in CNSA 2.0 |
+| `CNSA-SLH-DSA` | warning | SLH-DSA (CNSA 2.0 lists ML-DSA-87, and LMS or XMSS for firmware signing) |
 | `CNSA-PQ-PARAMS` | warning | ML-KEM below 1024, ML-DSA below 87, including hybrids built on them |
 | `CNSA-NON-NIST-KEM` | warning | `sntrup761x25519` (OpenSSH), which is not a NIST standard |
+
+The algorithm rules follow the CNSA 2.0 table from CNSS Policy 15 (March 2025) as reproduced in NSA
+PP-26-4956, Appendix Table I. A hash, MAC or key-derivation hash the source does not show is not judged.
 
 The pack uses CNSA 2.0's 2033 "exclusively use" date for browsers, servers and cloud services. Software
 and firmware signing and networking equipment have 2030 dates: evaluate with `--as-of` accordingly.

@@ -47,6 +47,34 @@ describe('suppressions', () => {
   });
 });
 
+describe('CNSA 2.0 algorithm table', () => {
+  it('allows only AES-256, SHA-384/512 and HMAC over them, and flags everything else', () => {
+    const dir = tempProject({
+      'a.py': "import hashlib, hmac\nfrom cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305, AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\nfrom cryptography.hazmat.primitives import hashes\nhashlib.sha256(b'x')\nhashlib.sha384(b'x')\nhashlib.sha3_512(b'x')\nhmac.new(k, m, hashlib.sha1)\nhmac.new(k, m, hashlib.sha512)\nChaCha20Poly1305(key)\nAESGCM(AESGCM.generate_key(bit_length=256))\nHKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b'')\nHKDF(algorithm=hashes.SHA384(), length=32, salt=None, info=b'')\nhashlib.md5(b'x', usedforsecurity=False)\nhashlib.scrypt(b'p', salt=b's', n=16384, r=8, p=1)\n",
+      'etc/ssh/sshd_config': 'MACs umac-128@openssh.com,hmac-sha2-512-etm@openssh.com\nCiphers aes256-ctr,aes128-gcm@openssh.com\n',
+    });
+    const r = scan(dir, { packs: [CNSA_2_0], asOf: '2026-12-06' }).result;
+    const got = Object.fromEntries(r.findings.map((f) => [`${f.location.path}:${f.location.line} ${f.algorithm}${f.params.hash ? ` ${f.params.hash}` : ''}${f.params.keySize ? ` ${f.params.keySize}` : ''}`, f.policy.map((p) => p.rule).join(' ')]));
+    expect(got).toEqual({
+      'a.py:5 SHA-256': 'CNSA-HASH',
+      'a.py:6 SHA-384': '',
+      'a.py:7 SHA3-512': 'CNSA-SHA3',
+      'a.py:8 HMAC SHA-1': 'CNSA-HMAC-HASH',
+      'a.py:9 HMAC SHA-512': '',
+      'a.py:10 ChaCha20-Poly1305 256': 'CNSA-CIPHER',
+      'a.py:11 AES 256': '',
+      'a.py:12 HKDF SHA-256': 'CNSA-KDF-HASH',
+      'a.py:13 HKDF SHA-384': '',
+      'a.py:14 MD5': '',
+      'a.py:15 scrypt': 'CNSA-KDF',
+      'etc/ssh/sshd_config:1 UMAC': 'CNSA-MAC',
+      'etc/ssh/sshd_config:1 HMAC SHA-512': '',
+      'etc/ssh/sshd_config:2 AES 256': '',
+      'etc/ssh/sshd_config:2 AES 128': 'CNSA-AES',
+    });
+  });
+});
+
 describe('NSA PP-26-4956 immediate actions', () => {
   const rules = () => {
     const dir = tempProject({

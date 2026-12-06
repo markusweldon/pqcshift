@@ -18,9 +18,11 @@ export function matches(m: Match, f: Finding): boolean {
   if (m.primitive && !m.primitive.includes(f.primitive)) return false;
   if (m.notPrimitive && m.notPrimitive.includes(f.primitive)) return false;
   if (m.algorithm && (!f.algorithm || !m.algorithm.includes(f.algorithm))) return false;
+  if (m.notAlgorithm && !(f.algorithm !== undefined && !m.notAlgorithm.includes(f.algorithm))) return false;
   if (m.ruleId && !m.ruleId.includes(f.ruleId)) return false;
   if (m.parameterSet && (!f.params.parameterSet || !m.parameterSet.includes(f.params.parameterSet))) return false;
   if (m.hash && (!f.params.hash || !m.hash.includes(f.params.hash))) return false;
+  if (m.notHash && !(f.params.hash !== undefined && !m.notHash.includes(f.params.hash))) return false;
   if (m.keySizeBelow !== undefined && !(f.params.keySize !== undefined && f.params.keySize < m.keySizeBelow)) return false;
   if (m.notCurve && !(f.params.curve !== undefined && !m.notCurve.includes(f.params.curve))) return false;
   if (m.tlsMinVersionBelow) {

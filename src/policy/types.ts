@@ -12,9 +12,13 @@ export const MatchSchema = z
     primitive: z.array(z.string()).optional(),
     notPrimitive: z.array(z.string()).optional(),
     algorithm: z.array(z.string()).optional(),
+    /** Matches only when the algorithm is known and is not one of these. */
+    notAlgorithm: z.array(z.string()).optional(),
     ruleId: z.array(z.string()).optional(),
     parameterSet: z.array(z.string()).optional(),
     hash: z.array(z.string()).optional(),
+    /** Matches only when the hash is known and is not one of these. */
+    notHash: z.array(z.string()).optional(),
     keySizeBelow: z.number().int().positive().optional(),
     /** Matches only when the curve is known and is not one of these. */
     notCurve: z.array(z.string()).optional(),

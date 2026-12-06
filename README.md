@@ -180,7 +180,7 @@ pull request. `--target PQS-…` limits it to the findings a change meant to fix
 | `pqshift-baseline` | ✓ | SP 800-131A, IETF RFCs | Broken crypto and committed private keys are errors; weak crypto is a warning |
 | `nist-ir-8547` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, Oct 2026), read from the PDF | Quantum-vulnerable signatures and key establishment: deprecated after 2030, disallowed after 2035. SHA-1 and 112-bit strength disallowed after 2030 |
 | `us-omb-m-26-15` | | NIST IR 8547, citing EO 14412 and OMB M-26-15 | Prioritized federal systems: key establishment by 2030-12-31, signatures by 2031-12-31 |
-| `cnsa-2.0` | | NSA CNSA 2.0: algorithms confirmed against NSA PP-26-4956; dates from secondary sources (flagged as such) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512; exclusive use by 2033 for general software |
+| `cnsa-2.0` | | NSA CNSA 2.0: algorithms confirmed against NSA PP-26-4956; dates from secondary sources (flagged as such) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512, and anything else (ChaCha20, HMAC-SHA1, SHA-256, UMAC, SLH-DSA) flagged; exclusive use by 2033 for general software |
 | `nsa-pp-26-4956` | | [NSA PP-26-4956](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) (December 2026), read from the PDF | Its inventory checks: DSA, curves other than P-384/P-521, EdDSA, DH groups below 3072 bits, RSA below 3072; TLS 1.3; ML-KEM-1024 hybrids (RFC 10024 `SecP384r1MLKEM1024`). No new dates |
 
 ```sh

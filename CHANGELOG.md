@@ -18,7 +18,8 @@ First release.
   ML-DSA key types; `authorized_keys`, `known_hosts` and `.pub` keys (type and size only).
 - Separate quantum and classical status with reasons; purpose from API evidence; hybrid key exchange.
 - Policy packs: `pqshift-baseline`, `nist-ir-8547` (default), `us-omb-m-26-15`, `cnsa-2.0`,
-  `nsa-pp-26-4956` (NSA's December 2026 immediate-actions advisory, read from the PDF); phased levels
+  `nsa-pp-26-4956` (NSA's December 2026 immediate-actions advisory, read from the PDF); `cnsa-2.0` flags
+  every cipher, hash, MAC and key-derivation hash outside the CNSA 2.0 table; phased levels
   and `--as-of`; custom packs; suppressions with expiry.
 - Purpose-aware migration advice and a Markdown plan.
 - Baseline, diff and verify with per-finding verdicts and regressions.
