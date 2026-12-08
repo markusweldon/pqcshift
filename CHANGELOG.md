@@ -3,7 +3,7 @@
 All notable changes are recorded here. PQCShift follows [Semantic Versioning](https://semver.org/); before
 1.0, minor versions may change interfaces.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-08)
 
 First release.
 
