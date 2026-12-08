@@ -42,6 +42,7 @@ policy change; it applies to people too.
 2. Merge to `main`, then tag it: `git tag v0.1.0 && git push origin v0.1.0`.
 3. The Release workflow checks the tag matches `package.json`, runs the tests, publishes to npm with
    provenance (tags with a hyphen go to the `next` dist-tag) and creates the GitHub release with the
-   bundle attached. It needs the `NPM_TOKEN` secret and a public repository.
+   bundle attached. It uses npm trusted publishing, so no npm token is stored: the `pqcshift` package's
+   trusted publisher on npmjs.com names this repository, `release.yml` and the `npm` environment.
 
 By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).

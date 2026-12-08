@@ -1,8 +1,9 @@
 name: Release
 
 # Publishes to npm with provenance when a version tag (v0.1.0, v0.2.0-beta.1, ...) is pushed.
-# Needs the repository secret NPM_TOKEN (an npm automation or granular token with publish rights).
-# npm provenance requires the GitHub repository to be public.
+# Uses npm trusted publishing (OIDC): no npm token is stored anywhere. On npmjs.com, the pqcshift
+# package's trusted publisher must name this repository, this workflow file (release.yml) and the
+# GitHub environment "npm". Trusted publishing needs npm 11.5.1 or later and a public repository.
 
 on:
   push:
@@ -38,6 +39,9 @@ jobs:
             exit 1
           fi
 
+      - name: Use an npm that supports trusted publishing
+        run: npm install -g npm@^11.5.1
+
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -54,20 +58,6 @@ jobs:
           tag=latest
           case "${GITHUB_REF_NAME}" in *-*) tag=next ;; esac
           npm publish --provenance --access public --tag "$tag"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Hold the old name (pqshift) for the project
-        # Publishes a code-free pointer package once, so `npx pqshift` can never run someone else's code.
-        run: |
-          if npm view pqshift version >/dev/null 2>&1; then
-            echo "::warning::pqshift already exists on npm. Check that it is ours: npm owner ls pqshift"
-          else
-            (cd packaging/npm-pqshift && npm publish --provenance --access public)
-            npm deprecate pqshift "PQShift is now PQCShift: use npx pqcshift"
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create the GitHub release
         run: |
