@@ -30,7 +30,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          registry-url: https://registry.npmjs.org
+          # No registry-url: it would write a placeholder token that npm falls back to, hiding why
+          # trusted publishing (OIDC) failed.
 
       - name: Check the tag matches package.json
         run: |
@@ -58,7 +59,8 @@ jobs:
         run: |
           tag=latest
           case "${GITHUB_REF_NAME}" in *-*) tag=next ;; esac
-          npm publish --provenance --access public --tag "$tag"
+          npm --version
+          npm publish --provenance --access public --tag "$tag" --loglevel verbose
 
       - name: Create the GitHub release
         run: |
