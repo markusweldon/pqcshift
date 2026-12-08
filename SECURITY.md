@@ -9,6 +9,21 @@ not open a public issue.
 Include what you found, how to reproduce it (a minimal repository or file is ideal), and the impact. We aim
 to acknowledge reports within three working days and to agree a disclosure date with you.
 
+## Official packages and sites
+
+PQCShift is published only as:
+
+- the npm package [`pqcshift`](https://www.npmjs.com/package/pqcshift), with npm provenance linking each
+  release to a commit in this repository and its Release workflow;
+- the npm package [`pqshift`](https://www.npmjs.com/package/pqshift), the project's former name, held so
+  nobody else can publish under it; it contains no code;
+- release files on [GitHub Releases](https://github.com/markusweldon/pqcshift/releases);
+- the website [pqcshift.dev](https://pqcshift.dev).
+
+The project publishes nothing under the npm scope `@pqcshift`, and the domain pqshift.dev is not
+connected to it. If you see a package or site that claims to be PQCShift and is not listed here, please
+report it through the private reporting link above.
+
 ## Supported versions
 
 PQCShift is alpha. Security fixes go into the latest release only.

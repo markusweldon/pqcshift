@@ -109,7 +109,8 @@ npx pqcshift explain PQS-577e2e7b       # evidence, reasoning and steps for one 
 npx pqcshift export -f cbom -o cbom.json
 ```
 
-Or install it: `npm install -g pqcshift`.
+Or install it: `npm install -g pqcshift`. Official releases carry npm provenance from this repository; the
+project publishes nothing else under its name ([official packages](SECURITY.md#official-packages-and-sites)).
 
 ## What it finds
 
