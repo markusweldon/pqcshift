@@ -64,7 +64,7 @@ export function scan(target: string, opts: ScanOptions): ScanOutcome {
   const built = buildFindings(observations, { packs: opts.packs, asOf, testCode: opts.testCode ?? 'note', suppressions: opts.suppressions ?? [], scopeOf });
   const result: ScanResult = {
     format: SCAN_FORMAT,
-    tool: { name: 'pqshift', version: VERSION },
+    tool: { name: 'pqcshift', version: VERSION },
     target: basename(root),
     startedAt: started.toISOString(),
     durationMs: Math.round(performance.now() - t0),

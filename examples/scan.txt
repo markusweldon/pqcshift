@@ -1,4 +1,4 @@
-◆ PQShift 0.1.0  project  10 files · 0 ms · as of 2026-12-03
+◆ PQCShift 0.1.0  project  10 files · 0 ms · as of 2026-12-03
 
   12 cryptographic usages   8 quantum-vulnerable  ·  3 broken / 1 weak today  ·  0 post-quantum  ·  0 unresolved
 
@@ -46,5 +46,5 @@ INVESTIGATE: DECIDED AT RUNTIME OR PURPOSE UNKNOWN (1)
 Coverage  pem 2, manifest 3, go 1, java 1, typescript 2, python 1
 Not analyzed  rust 1  (language not supported yet; not covered by this result)
 
-Policy pqshift-baseline, nist-ir-8547: 0 errors, 10 warnings, 1 note.
-Next: pqshift explain PQS-148cbc43 · pqshift plan -o PQC-PLAN.md · pqshift baseline create
+Policy pqcshift-baseline, nist-ir-8547: 0 errors, 10 warnings, 1 note.
+Next: pqcshift explain PQS-148cbc43 · pqcshift plan -o PQC-PLAN.md · pqcshift baseline create

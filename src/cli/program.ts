@@ -21,7 +21,7 @@ export interface Io {
   cwd: string;
   env: NodeJS.ProcessEnv;
   isTTY?: boolean;
-  /** For `pqshift mcp`: started by main.ts, never by tests through runCli. */
+  /** For `pqcshift mcp`: started by main.ts, never by tests through runCli. */
   serveMcp?(root: string): Promise<void>;
 }
 
@@ -38,7 +38,7 @@ interface ScanFlags {
   color?: boolean;
 }
 
-const INIT_TEMPLATE = `# PQShift configuration. Every key is optional. Docs: https://github.com/markusweldon/pqshift/blob/main/docs/POLICIES.md#configuration
+const INIT_TEMPLATE = `# PQCShift configuration. Every key is optional. Docs: https://github.com/markusweldon/pqcshift/blob/main/docs/POLICIES.md#configuration
 
 # Policy packs, evaluated in order. Built-in: ${Object.keys(BUILTIN_PACKS).join(', ')}.
 policies:
@@ -79,7 +79,7 @@ function overrides(f: ScanFlags): Overrides {
 
 function scanOptions(cmd: Command): Command {
   return cmd
-    .option('-c, --config <file>', 'pqshift.yaml to use (default: found in the scanned directory)')
+    .option('-c, --config <file>', 'pqcshift.yaml to use (default: found in the scanned directory)')
     .option('-p, --policy <id...>', `policy packs, replacing the configured ones (${Object.keys(BUILTIN_PACKS).join(', ')})`)
     .option('--as-of <date>', 'evaluate phased policies as of this date (YYYY-MM-DD)')
     .addOption(new Option('--test-code <mode>', 'how to treat test, example and vendored code').choices(['note', 'same', 'ignore']))
@@ -98,7 +98,7 @@ function findFinding(r: ScanResult, ref: string): Finding {
   const hits = r.findings.filter((f) => f.id.toLowerCase() === want.toLowerCase() || (want.length >= 6 && f.fingerprint.startsWith(want.toLowerCase())));
   if (hits.length === 1) return hits[0];
   if (hits.length > 1) throw new UsageError(`${ref} matches ${hits.length} findings; use a longer fingerprint prefix.`);
-  throw new UsageError(`${ref}: no such finding. Run \`pqshift scan\` to list finding ids.`);
+  throw new UsageError(`${ref}: no such finding. Run \`pqcshift scan\` to list finding ids.`);
 }
 
 export async function runCli(argv: string[], io: Io): Promise<number> {
@@ -125,7 +125,7 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
     return loadScan(abs);
   };
 
-  const program = new Command('pqshift')
+  const program = new Command('pqcshift')
     .description('Find every key that breaks on Q-Day, and prove you have fixed it.\nLocal-first cryptographic discovery and post-quantum migration for JavaScript, TypeScript, Python, Java and Go.')
     .version(VERSION, '-v, --version')
     .showHelpAfterError('(run with --help for usage)')
@@ -246,7 +246,7 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
       .command('create')
       .description('scan and save the result as a baseline')
       .argument('[path]', 'directory to scan', '.')
-      .option('-o, --output <file>', 'where to write it', '.pqshift/baseline.json'),
+      .option('-o, --output <file>', 'where to write it', '.pqcshift/baseline.json'),
   ).action((path: string, flags: ScanFlags & { output: string }) => {
     const { result } = doScan(path, flags);
     write(flags.output, render(result, 'json'), `a baseline of ${result.summary.total} findings`);
@@ -268,12 +268,12 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
     program
       .command('verify')
       .description('verify a migration against a baseline; exit 1 unless every target is resolved or appropriately replaced with no regressions')
-      .option('-b, --baseline <file>', 'scan JSON from before the change', '.pqshift/baseline.json')
+      .option('-b, --baseline <file>', 'scan JSON from before the change', '.pqcshift/baseline.json')
       .argument('[path]', 'directory to scan now, or a scan JSON file', '.')
       .option('-t, --target <id...>', 'only these findings (ids or fingerprint prefixes); default: every finding that needed action')
       .option('--json', 'machine-readable output'),
   ).action((path: string, flags: ScanFlags & { baseline: string; target?: string[]; json?: boolean }) => {
-    if (!existsSync(at(flags.baseline))) throw new UsageError(`${flags.baseline}: no baseline. Record one before changing the code with \`pqshift baseline create\`, or pass --baseline <scan.json>.`);
+    if (!existsSync(at(flags.baseline))) throw new UsageError(`${flags.baseline}: no baseline. Record one before changing the code with \`pqcshift baseline create\`, or pass --baseline <scan.json>.`);
     const v = verify(loadScan(at(flags.baseline)), scanOrFile(path, flags), flags.target ?? []);
     io.out(flags.json ? JSON.stringify(v, null, 2) + '\n' : verifyText(v, paint(flags)));
     if (!v.pass) code = 1;
@@ -281,14 +281,14 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
 
   program
     .command('init')
-    .description('write a commented pqshift.yaml')
+    .description('write a commented pqcshift.yaml')
     .argument('[path]', 'directory', '.')
     .option('--force', 'overwrite an existing file')
     .action((path: string, flags: { force?: boolean }) => {
-      const file = resolve(at(path), 'pqshift.yaml');
+      const file = resolve(at(path), 'pqcshift.yaml');
       if (existsSync(file) && !flags.force) throw new UsageError(`${file} exists; use --force to overwrite.`);
       writeFileSync(file, INIT_TEMPLATE);
-      io.err(`Wrote pqshift.yaml\n`);
+      io.err(`Wrote pqcshift.yaml\n`);
     });
 
   program
@@ -306,10 +306,10 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
   } catch (e) {
     if (e instanceof CommanderError) return e.exitCode === 0 ? 0 : 2;
     if (e instanceof UsageError || e instanceof ConfigError || e instanceof BaselineError) {
-      io.err(`pqshift: ${e.message}\n`);
+      io.err(`pqcshift: ${e.message}\n`);
       return 2;
     }
-    io.err(`pqshift: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}\n`);
+    io.err(`pqcshift: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}\n`);
     return 2;
   }
 }

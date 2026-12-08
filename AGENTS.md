@@ -1,11 +1,11 @@
 # AGENTS.md
 
-Instructions for AI coding agents working **on this repository**. (To *use* PQShift from an agent, see
+Instructions for AI coding agents working **on this repository**. (To *use* PQCShift from an agent, see
 the MCP section of the [README](README.md#use-it-from-an-ai-agent-mcp).)
 
 ## What this is
 
-PQShift is a deterministic static analyzer: detectors → observations → findings → policies → outputs. Read
+PQCShift is a deterministic static analyzer: detectors → observations → findings → policies → outputs. Read
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing anything in `src/`.
 
 ## Commands
@@ -14,8 +14,8 @@ PQShift is a deterministic static analyzer: detectors → observations → findi
 npm ci
 npm run typecheck        # tsc, strict
 npm test                 # vitest: detection corpus, schemas, CLI, MCP, verify, docs drift
-npm run build            # dist/pqshift.mjs (single file, no runtime dependencies)
-npm run pqshift -- scan test/fixtures/project   # run from source
+npm run build            # dist/pqcshift.mjs (single file, no runtime dependencies)
+npm run pqcshift -- scan test/fixtures/project   # run from source
 npm run bench            # rewrites benchmarks/RESULTS.md
 npm run examples         # rewrites examples/
 npm run docs:rules       # rewrites docs/RULES.md (a test fails if it is stale)

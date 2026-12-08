@@ -1,4 +1,4 @@
-/** `pqshift`: the process entry. Everything else is in program.ts. */
+/** `pqcshift`: the process entry. Everything else is in program.ts. */
 import { runCli } from './program';
 import { serveMcpStdio } from '../mcp/stdio';
 

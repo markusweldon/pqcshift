@@ -163,7 +163,7 @@ export function detectSshConfig(path: string, source: string): Observation[] {
       if (hybrid && p.alg && d.kind === 'kex' && p !== hybrid && ['X25519', 'X448', 'ECDH', 'DH'].includes(p.alg.algorithm!)) {
         notes.push(`Fallback for peers without ${hybrid.raw}. Remove it once every client and server supports the hybrid.`);
       }
-      if (!p.alg) notes.push('Algorithm name not recognized by PQShift.');
+      if (!p.alg) notes.push('Algorithm name not recognized by PQCShift.');
       out.push({
         ...common, ruleId: `ssh.config.${d.kind}`, api, snippet: `${m[1]} … ${p.raw}`, algorithmRaw: p.raw, algorithm: p.alg?.algorithm, params: p.alg?.params ?? {},
         operation: 'configure', purpose: d.purpose, resolution: p.alg ? 'resolved' : 'unresolved', confidence: 'high', notes,
@@ -201,7 +201,7 @@ export function detectSshKeys(path: string, source: string): Observation[] {
       snippet: `${m[1]} AAAA… (${alg?.algorithm ?? 'unknown'}${params.keySize ? `-${params.keySize}` : ''}${params.curve ? ` ${params.curve}` : ''})${comment ? ` ${comment}` : ''}`,
       api: 'openssh.public-key', library: { name: 'OpenSSH', ecosystem: 'builtin' }, algorithmRaw: m[1], algorithm: alg?.algorithm, params,
       operation: 'key-import', purpose: 'authentication', resolution: alg ? 'resolved' : 'unresolved', confidence: 'high',
-      notes: [`${role}. PQShift reads the key type and size only.`, ...(alg ? [] : ['Key type not recognized by PQShift.'])],
+      notes: [`${role}. PQCShift reads the key type and size only.`, ...(alg ? [] : ['Key type not recognized by PQCShift.'])],
     });
   }
   return out;

@@ -1,5 +1,5 @@
 /**
- * One place that turns a directory plus overrides into a scan: finds and validates pqshift.yaml,
+ * One place that turns a directory plus overrides into a scan: finds and validates pqcshift.yaml,
  * loads policy packs, and applies command-line or tool overrides. Shared by the CLI and MCP server
  * so both read configuration the same way.
  */
@@ -36,7 +36,7 @@ export function openProject(target: string, o: Overrides = {}): Project {
   } catch {
     throw new UsageError(`${target}: no such directory.`);
   }
-  if (!st.isDirectory()) throw new UsageError(`${target}: not a directory. PQShift scans a directory (use "." for the current one).`);
+  if (!st.isDirectory()) throw new UsageError(`${target}: not a directory. PQCShift scans a directory (use "." for the current one).`);
   const configPath = o.config ? resolve(o.config) : findConfig(root);
   const config = loadConfig(configPath);
   if (o.asOf && !/^\d{4}-\d{2}-\d{2}$/.test(o.asOf)) throw new UsageError(`--as-of ${o.asOf}: expected YYYY-MM-DD.`);

@@ -74,11 +74,11 @@ describe('SARIF 2.1.0', () => {
     const used = new Set(run.results.map((r) => r.ruleId));
     expect(run.tool.driver.rules.map((r) => r.id).sort()).toEqual([...used].sort());
     for (const r of run.results) {
-      expect(r.partialFingerprints['pqshiftFingerprint/v1']).toMatch(/^[0-9a-f]{32}$/);
+      expect(r.partialFingerprints['pqcshiftFingerprint/v1']).toMatch(/^[0-9a-f]{32}$/);
       expect(r.locations[0].physicalLocation.artifactLocation.uri).not.toMatch(/^\//);
     }
-    expect(used).toContain('pqshift/quantum-vulnerable-signature');
-    expect(used).toContain('pqshift/broken-crypto');
+    expect(used).toContain('pqcshift/quantum-vulnerable-signature');
+    expect(used).toContain('pqcshift/broken-crypto');
   });
 });
 

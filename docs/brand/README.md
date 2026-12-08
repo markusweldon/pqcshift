@@ -1,6 +1,6 @@
-# PQShift brand
+# PQCShift brand
 
-PQShift shares the family brand of [OpenFix](https://github.com/markusweldon/openfix) and
+PQCShift shares the family brand of [OpenFix](https://github.com/markusweldon/openfix) and
 [CVErdict](https://github.com/markusweldon/cverdict): the same Ink, Signal Lime and hue roles, the same type,
 the same voice. The README images are generated from one script so they stay consistent.
 

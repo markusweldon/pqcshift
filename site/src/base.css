@@ -1,4 +1,4 @@
-/* PQShift site. Palette, type and base components are shared with openfix.dev and cverdict.dev (docs/brand/README.md). */
+/* PQCShift site. Palette, type and base components are shared with openfix.dev and cverdict.dev (docs/brand/README.md). */
 
 @font-face { font-family: "Space Grotesk"; font-weight: 400; font-display: swap; src: url("/fonts/space-grotesk-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
@@ -121,7 +121,7 @@ strong { font-weight: 700; color: var(--fg); }
 
 .hero-in { position: relative; display: grid; gap: 32px; align-items: center; }
 @media (min-width: 960px) { .hero-in { grid-template-columns: 1.35fr 0.65fr; padding-top: 32px; } }
-/* hero: what's new, then what PQShift is, each pill linking to its proof */
+/* hero: what's new, then what PQCShift is, each pill linking to its proof */
 .news { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; margin: 0 0 14px; padding: 5px 13px 5px 5px; border-radius: 999px; border: 1px solid rgba(198, 244, 50, 0.3); background: var(--lime-bg); color: var(--fg); font: 500 13px/1.2 var(--sans); text-decoration: none; transition: border-color 0.2s, background 0.2s; }
 .news b { flex: none; background: var(--lime); color: var(--ink); border-radius: 999px; padding: 4px 8px; font: 700 10.5px/1 var(--mono); letter-spacing: 0.04em; }
 .news:hover { text-decoration: none; border-color: var(--lime); background: rgba(198, 244, 50, 0.14); }

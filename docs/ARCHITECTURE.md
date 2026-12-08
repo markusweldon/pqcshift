@@ -1,6 +1,6 @@
 # Architecture
 
-PQShift is a pipeline of pure functions over one canonical model (`src/core/model.ts`). Detectors
+PQCShift is a pipeline of pure functions over one canonical model (`src/core/model.ts`). Detectors
 produce **Observations**, the classifier turns them into **Findings**, policy packs add levels, and
 exporters, the migration plan, the CLI and the MCP server only read Findings. Nothing in the pipeline
 talks to the network, and nothing executes code from the scanned repository.
@@ -65,7 +65,7 @@ language-neutral tables keyed by a canonical API name such as `crypto.createHash
 **Python** (`@lezer/python`, which recovers from syntax errors):
 
 - Two passes: collect bindings (imports, aliases, assignments, class and function scopes), then report.
-- A name assigned more than once in a scope, and every function parameter, is opaque: PQShift does not
+- A name assigned more than once in a scope, and every function parameter, is opaque: PQCShift does not
   guess which assignment reaches a call.
 - Factory calls give typed instances (`k = rsa.generate_private_key(...)`, then `k.sign(...)`). On an
   untyped receiver, a small set of method names (`.sign`, `.encrypt`, `.exchange`) is matched at
@@ -170,7 +170,7 @@ quantum-reduced (MD5), classically fine and quantum-vulnerable (X25519), or both
 A finding's fingerprint is SHA-256 over the rule id, path, algorithm, operation, the whitespace-stripped
 snippet, and an occurrence index for identical snippets in one file. It survives line moves and
 reformatting, and changes when the code at the site changes. The display id `PQS-xxxxxxxx` is its first
-32 bits. SARIF carries it as `partialFingerprints["pqshiftFingerprint/v1"]`.
+32 bits. SARIF carries it as `partialFingerprints["pqcshiftFingerprint/v1"]`.
 
 ## Verification
 
@@ -193,7 +193,7 @@ The OpenSSH and web server detectors are browser-safe too. `src/detectors/index.
 
 ## Packaging
 
-`vite build` bundles the CLI and MCP server into `dist/pqshift.mjs` with every dependency inlined and a
+`vite build` bundles the CLI and MCP server into `dist/pqcshift.mjs` with every dependency inlined and a
 generated `THIRD-PARTY-LICENSES.txt`. The npm package therefore has no runtime dependencies: installing it
 fetches and runs no other package.
 

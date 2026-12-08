@@ -119,12 +119,12 @@ type Line = { cls: 'ag' | 'pq' | 'md'; who: string; html: string; think?: number
 // What an agent sees through the MCP server. The results are the engine's own answers.
 const SESSION: Line[] = [
   { cls: 'ag', who: 'agent', html: '<span class="call"><b>check_algorithm</b>("ES256", "authentication")</span>' },
-  { cls: 'pq', who: 'pqshift', html: '<span class="res"><b class="r">quantum: vulnerable</b> <span>· Shor recovers the private key (IR 8547 §4.1)</span></span>', think: 700 },
+  { cls: 'pq', who: 'pqcshift', html: '<span class="res"><b class="r">quantum: vulnerable</b> <span>· Shor recovers the private key (IR 8547 §4.1)</span></span>', think: 700 },
   { cls: 'ag', who: 'agent', html: '<span class="call"><b>check_algorithm</b>("ML-DSA-65", "authentication")</span>' },
-  { cls: 'pq', who: 'pqshift', html: '<span class="res"><b class="g">quantum: resistant</b> <span>· FIPS 204 · already post-quantum</span></span>', think: 700 },
+  { cls: 'pq', who: 'pqcshift', html: '<span class="res"><b class="g">quantum: resistant</b> <span>· FIPS 204 · already post-quantum</span></span>', think: 700 },
   { cls: 'md', who: 'model', html: '<span class="edit">edits src/tokens.ts · jwt RS256 → ml_dsa65.sign</span>' },
-  { cls: 'ag', who: 'agent', html: '<span class="call"><b>verify_migration</b>({ baseline_file: ".pqshift/baseline.json" })</span>' },
-  { cls: 'pq', who: 'pqshift', html: '<span class="res"><b class="g">verified</b> <span>PQS-0d2e9c7e · RSA → ML-DSA-65 · 0 regressions</span></span>', think: 1100 },
+  { cls: 'ag', who: 'agent', html: '<span class="call"><b>verify_migration</b>({ baseline_file: ".pqcshift/baseline.json" })</span>' },
+  { cls: 'pq', who: 'pqcshift', html: '<span class="res"><b class="g">verified</b> <span>PQS-0d2e9c7e · RSA → ML-DSA-65 · 0 regressions</span></span>', think: 1100 },
   { cls: 'ag', who: 'agent', html: '<span class="call">reports the signer as migrated, <b>because verify agrees</b></span>' },
 ];
 

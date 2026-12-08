@@ -1,6 +1,6 @@
 /**
  * Terminal output. Colour follows the brand: red for broken or quantum-vulnerable, amber for
- * things a person must decide, lime for post-quantum and verified, blue for facts PQShift
+ * things a person must decide, lime for post-quantum and verified, blue for facts PQCShift
  * established deterministically. Respects NO_COLOR and FORCE_COLOR; plain when piped.
  */
 import type { Finding, MigrationAction, ScanResult } from '../core/model';
@@ -68,7 +68,7 @@ function levelTag(f: Finding, c: Paint): string {
 export function header(r: ScanResult, c: Paint): string[] {
   const files = r.coverage.filesScanned;
   return [
-    `${c.lime('◆')} ${c.bold('PQShift')} ${c.dim(r.tool.version)}  ${r.target}  ${c.dim(`${plural(files, 'file')} · ${r.durationMs} ms · as of ${r.asOf}`)}`,
+    `${c.lime('◆')} ${c.bold('PQCShift')} ${c.dim(r.tool.version)}  ${r.target}  ${c.dim(`${plural(files, 'file')} · ${r.durationMs} ms · as of ${r.asOf}`)}`,
     '',
   ];
 }
@@ -108,12 +108,12 @@ export function scanText(r: ScanResult, c: Paint, opts: { failOn: string; verbos
     }
     out.push(`${c.lime('✓')} ${plural(ok.length, 'usage')} appropriate today: ${[...counts].map(([k, n]) => `${k}${n > 1 ? ` ×${n}` : ''}`).join(', ')}`, '');
   }
-  if (r.summary.suppressed) out.push(c.dim(`${plural(r.summary.suppressed, 'finding')} suppressed in pqshift.yaml.`), '');
+  if (r.summary.suppressed) out.push(c.dim(`${plural(r.summary.suppressed, 'finding')} suppressed in pqcshift.yaml.`), '');
   out.push(...coverageLines(r, c), '');
   const s = r.summary.byPolicyLevel;
   out.push(`Policy ${r.policies.map((p) => p.id).join(', ')}: ${c.red(`${s.error} error${s.error === 1 ? '' : 's'}`)}, ${c.amber(`${s.warning} warning${s.warning === 1 ? '' : 's'}`)}, ${c.blue(`${s.note} note${s.note === 1 ? '' : 's'}`)}.`);
   const first = live.find((f) => f.migration.action !== 'retain' && f.migration.action !== 'none');
-  out.push(c.dim(`Next: ${first ? `pqshift explain ${first.id} · ` : ''}pqshift plan -o PQC-PLAN.md · pqshift baseline create`));
+  out.push(c.dim(`Next: ${first ? `pqcshift explain ${first.id} · ` : ''}pqcshift plan -o PQC-PLAN.md · pqcshift baseline create`));
   return out.join('\n') + '\n';
 }
 

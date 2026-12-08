@@ -4,7 +4,7 @@
  *   npm run bench
  *
  * 1. Precision and recall over the annotated corpus in test/fixtures/detect: every expected finding
- *    is written next to the line that should produce it. This corpus was written by the PQShift
+ *    is written next to the line that should produce it. This corpus was written by the PQCShift
  *    authors, so it measures regressions, not independent accuracy.
  * 2. Throughput on a synthetic tree of realistic files.
  *
@@ -56,7 +56,7 @@ const recall = tp / (tp + fn);
 const expected = tp + fn;
 
 // Throughput: a synthetic tree of N copies of the corpus plus filler files without cryptography.
-const dir = mkdtempSync(join(tmpdir(), 'pqshift-bench-'));
+const dir = mkdtempSync(join(tmpdir(), 'pqcshift-bench-'));
 const COPIES = 40;
 const filler = 'export function add(a: number, b: number) {\n  return a + b;\n}\n'.repeat(200);
 let bytes = 0;
@@ -85,11 +85,11 @@ const ms = Math.min(...runs);
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const md = `# Benchmark results
 
-PQShift ${VERSION} on Node ${process.version}, ${new Date().toISOString().slice(0, 10)}. Reproduce with \`npm run bench\`.
+PQCShift ${VERSION} on Node ${process.version}, ${new Date().toISOString().slice(0, 10)}. Reproduce with \`npm run bench\`.
 
 ## Detection on the annotated corpus
 
-The corpus (\`test/fixtures/detect\`) annotates every line that must produce a finding; every other line must produce none. It was written by the PQShift authors to cover each rule, so these numbers catch regressions; they are **not** an independent accuracy measurement.
+The corpus (\`test/fixtures/detect\`) annotates every line that must produce a finding; every other line must produce none. It was written by the PQCShift authors to cover each rule, so these numbers catch regressions; they are **not** an independent accuracy measurement.
 
 | | |
 |---|---:|

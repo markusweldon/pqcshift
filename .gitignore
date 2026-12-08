@@ -2,6 +2,6 @@ node_modules/
 dist/
 site/dist/
 coverage/
-.pqshift/
+.pqcshift/
 *.log
 .DS_Store

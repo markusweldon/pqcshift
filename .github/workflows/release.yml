@@ -45,8 +45,8 @@ jobs:
 
       - name: Smoke-test the bundle
         run: |
-          node dist/pqshift.mjs --version
-          node dist/pqshift.mjs scan test/fixtures/detect --format json --output /tmp/scan.json --fail-on none
+          node dist/pqcshift.mjs --version
+          node dist/pqcshift.mjs scan test/fixtures/detect --format json --output /tmp/scan.json --fail-on none
           node -e 'const r=require("/tmp/scan.json"); if (!r.findings.length) { console.error("no findings"); process.exit(1) }'
 
       - name: Publish to npm
@@ -61,7 +61,7 @@ jobs:
         run: |
           prerelease=""
           case "${GITHUB_REF_NAME}" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "${GITHUB_REF_NAME}" dist/pqshift.mjs dist/THIRD-PARTY-LICENSES.txt \
+          gh release create "${GITHUB_REF_NAME}" dist/pqcshift.mjs dist/THIRD-PARTY-LICENSES.txt \
             --title "${GITHUB_REF_NAME}" --generate-notes $prerelease
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,6 +1,6 @@
 # Implementation plan
 
-PQShift is **alpha**. The engine, CLI, outputs and MCP server are built and tested; interfaces may still
+PQCShift is **alpha**. The engine, CLI, outputs and MCP server are built and tested; interfaces may still
 change before 1.0. Requirement numbers refer to the [PRD](PRD.md).
 
 ## Phase 0: foundations (done)
@@ -24,7 +24,7 @@ change before 1.0. Requirement numbers refer to the [PRD](PRD.md).
 ## Phase 2: policy, planning, verification (done)
 
 - [x] Policy packs: baseline, NIST IR 8547, OMB M-26-15, CNSA 2.0, NSA PP-26-4956; phased levels; `--as-of` (R10, R11)
-- [x] `pqshift.yaml`, custom packs, suppressions with expiry (R12); exit codes (R13)
+- [x] `pqcshift.yaml`, custom packs, suppressions with expiry (R12); exit codes (R13)
 - [x] Purpose-aware migration advice and Markdown plan (R14, R15); scenario section from user input only (R16)
 - [x] Fingerprints, baseline, diff, verify with verdicts and regressions (R17–R19)
 
@@ -41,7 +41,7 @@ change before 1.0. Requirement numbers refer to the [PRD](PRD.md).
 - [x] Documentation set
 - [x] CI: typecheck, tests, build, bundle smoke test, generated-docs drift
 - [ ] Publish to npm with provenance
-- [ ] GitHub Action wrapper (`uses: markusweldon/pqshift@v0`) (R24)
+- [ ] GitHub Action wrapper (`uses: markusweldon/pqcshift@v0`) (R24)
 - [x] Website with an in-browser demo running the same engine (`site/`, `npm run site:dev`)
 
 ## Phase 5: coverage (next)
@@ -59,7 +59,7 @@ Ordered by how much real code each unlocks:
 
 - Optional AI purpose triage for `unknown` findings, as a separate step whose output is re-checked by the
   engine and never changes a finding's facts.
-- OpenFix integration tests: PQShift SARIF in, OpenFix patch, `pqshift verify` gate.
+- OpenFix integration tests: PQCShift SARIF in, OpenFix patch, `pqcshift verify` gate.
 - Aggregating CBOMs across repositories.
 
 ## Quality gates for every release

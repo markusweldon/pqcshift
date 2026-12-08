@@ -6,9 +6,9 @@ import { REF } from '../registry/algorithms';
 import type { PolicyPack } from './types';
 
 export const BASELINE: PolicyPack = {
-  id: 'pqshift-baseline',
+  id: 'pqcshift-baseline',
   version: '2026.12',
-  title: 'PQShift classical hygiene',
+  title: 'PQCShift classical hygiene',
   description: 'Cryptography that is broken or weak today, independent of quantum computers, and committed private keys.',
   scope: 'All software.',
   source: { title: 'NIST SP 800-131A and IETF deprecations', url: REF.sp800131a.url, verification: 'primary', retrieved: '2026-12-03' },
@@ -115,4 +115,4 @@ export const NSA_IMMEDIATE: PolicyPack = {
 };
 
 export const BUILTIN_PACKS: Record<string, PolicyPack> = Object.fromEntries([BASELINE, NIST_IR_8547, OMB_M_26_15, CNSA_2_0, NSA_IMMEDIATE].map((p) => [p.id, p]));
-export const DEFAULT_PACKS = ['pqshift-baseline', 'nist-ir-8547'];
+export const DEFAULT_PACKS = ['pqcshift-baseline', 'nist-ir-8547'];

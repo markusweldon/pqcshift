@@ -10,12 +10,12 @@
       "components": [
         {
           "type": "application",
-          "name": "pqshift",
+          "name": "pqcshift",
           "version": "0.1.0",
           "externalReferences": [
             {
               "type": "website",
-              "url": "https://github.com/markusweldon/pqshift"
+              "url": "https://github.com/markusweldon/pqcshift"
             }
           ]
         }
@@ -28,12 +28,12 @@
     },
     "properties": [
       {
-        "name": "pqshift:as-of",
+        "name": "pqcshift:as-of",
         "value": "2026-12-03"
       },
       {
-        "name": "pqshift:policies",
-        "value": "pqshift-baseline@2026.12,nist-ir-8547@2026-10-final"
+        "name": "pqcshift:policies",
+        "value": "pqcshift-baseline@2026.12,nist-ir-8547@2026-10-final"
       }
     ]
   },
@@ -66,23 +66,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "reduced"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "unknown"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "data-encryption"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "retain"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-ba8156f1"
         }
       ]
@@ -115,23 +115,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "unknown"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "key-establishment"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "migrate-pqc"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-06276103"
         }
       ]
@@ -167,23 +167,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "weak"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "authentication"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "replace-now"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-148cbc43"
         }
       ]
@@ -222,23 +222,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "reduced"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "broken"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "integrity"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "replace-now"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-99ee1771,PQS-7ab1c434"
         }
       ]
@@ -275,23 +275,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "acceptable"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "authentication"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "migrate-pqc"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-afac44d3"
         }
       ]
@@ -334,23 +334,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "unknown"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "authentication"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "migrate-pqc"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-3c9ac02c,PQS-75b80ae3"
         }
       ]
@@ -385,23 +385,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "acceptable"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "unknown"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "investigate"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-00f25993"
         }
       ]
@@ -435,23 +435,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "reduced"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "broken"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "integrity"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "replace-now"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-1cf0a742"
         }
       ]
@@ -495,23 +495,23 @@
       },
       "properties": [
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         },
         {
-          "name": "pqshift:classical-status",
+          "name": "pqcshift:classical-status",
           "value": "acceptable"
         },
         {
-          "name": "pqshift:purpose",
+          "name": "pqcshift:purpose",
           "value": "key-establishment"
         },
         {
-          "name": "pqshift:migration-action",
+          "name": "pqcshift:migration-action",
           "value": "migrate-pqc"
         },
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-66756f51,PQS-a9d5a572"
         }
       ]
@@ -552,7 +552,7 @@
       },
       "properties": [
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-afac44d3"
         }
       ]
@@ -593,7 +593,7 @@
       },
       "properties": [
         {
-          "name": "pqshift:finding-ids",
+          "name": "pqcshift:finding-ids",
           "value": "PQS-148cbc43"
         }
       ]
@@ -625,15 +625,15 @@
       "purl": "pkg:npm/jsonwebtoken",
       "properties": [
         {
-          "name": "pqshift:declared-in",
+          "name": "pqcshift:declared-in",
           "value": "package.json"
         },
         {
-          "name": "pqshift:version-range",
+          "name": "pqcshift:version-range",
           "value": "^9.0.2"
         },
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         }
       ]
@@ -646,15 +646,15 @@
       "purl": "pkg:pypi/cryptography@44.0.0",
       "properties": [
         {
-          "name": "pqshift:declared-in",
+          "name": "pqcshift:declared-in",
           "value": "requirements.txt"
         },
         {
-          "name": "pqshift:version-range",
+          "name": "pqcshift:version-range",
           "value": "==44.0.0"
         },
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "unknown"
         }
       ]
@@ -667,15 +667,15 @@
       "purl": "pkg:golang/golang.org/x/crypto@v0.31.0",
       "properties": [
         {
-          "name": "pqshift:declared-in",
+          "name": "pqcshift:declared-in",
           "value": "go.mod"
         },
         {
-          "name": "pqshift:version-range",
+          "name": "pqcshift:version-range",
           "value": "v0.31.0"
         },
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "unknown"
         }
       ]
@@ -688,15 +688,15 @@
       "purl": "pkg:npm/node-forge@1.3.1",
       "properties": [
         {
-          "name": "pqshift:declared-in",
+          "name": "pqcshift:declared-in",
           "value": "package.json"
         },
         {
-          "name": "pqshift:version-range",
+          "name": "pqcshift:version-range",
           "value": "1.3.1"
         },
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         }
       ]
@@ -708,15 +708,15 @@
       "purl": "pkg:pypi/pyjwt",
       "properties": [
         {
-          "name": "pqshift:declared-in",
+          "name": "pqcshift:declared-in",
           "value": "requirements.txt"
         },
         {
-          "name": "pqshift:version-range",
+          "name": "pqcshift:version-range",
           "value": ">=2.8"
         },
         {
-          "name": "pqshift:quantum-status",
+          "name": "pqcshift:quantum-status",
           "value": "vulnerable"
         }
       ]

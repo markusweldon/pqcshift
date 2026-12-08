@@ -1,5 +1,5 @@
 /**
- * pqshift.yaml: policies, failure threshold, as-of date, exclusions, suppressions with expiry,
+ * pqcshift.yaml: policies, failure threshold, as-of date, exclusions, suppressions with expiry,
  * and optional business context. Everything is optional; unknown keys are rejected so typos fail
  * loudly instead of silently doing nothing.
  */
@@ -52,7 +52,7 @@ export const ConfigSchema = z
 export type Config = z.infer<typeof ConfigSchema>;
 export type Suppression = z.infer<typeof SuppressionSchema>;
 
-export const CONFIG_NAMES = ['pqshift.yaml', 'pqshift.yml', '.pqshift.yaml', '.pqshift.yml'];
+export const CONFIG_NAMES = ['pqcshift.yaml', 'pqcshift.yml', '.pqcshift.yaml', '.pqcshift.yml'];
 
 export function findConfig(dir: string): string | undefined {
   for (const n of CONFIG_NAMES) {
@@ -106,7 +106,7 @@ export function loadPacks(ids: string[] | undefined, custom: string[] | undefine
 
 /**
  * A custom pack must be a .yaml/.yml file inside the directory of the configuration that names it, so a
- * repository's pqshift.yaml cannot make PQShift read, and echo errors about, files elsewhere on the machine.
+ * repository's pqcshift.yaml cannot make PQCShift read, and echo errors about, files elsewhere on the machine.
  */
 function confinedPack(baseDir: string, file: string): string {
   if (!/\.ya?ml$/i.test(file)) throw new ConfigError(`${file}: a policy pack must be a .yaml or .yml file.`);

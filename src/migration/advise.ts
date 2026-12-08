@@ -13,7 +13,7 @@ interface Facts {
   classicalReason: string;
 }
 
-const RESCAN = 'Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced.';
+const RESCAN = 'Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced.';
 
 function advice(partial: Partial<MigrationAdvice> & Pick<MigrationAdvice, 'action' | 'summary'>): MigrationAdvice {
   return { targets: [], preconditions: [], steps: [], validation: [], interoperability: [], rollback: [], references: [], openQuestions: [], expertReview: false, ...partial };
@@ -180,14 +180,14 @@ export function advise(f: Facts): MigrationAdvice {
         action: 'investigate', summary: 'Key exchange groups are left to OpenSSL. From OpenSSL 3.5 the defaults include and prefer hybrid ML-KEM groups (X25519MLKEM768); earlier versions have no ML-KEM groups built in. Confirm the version in production, or list the groups explicitly.',
         preconditions: ['Check the nginx or Apache build and the OpenSSL it links in production.'],
         targets: ['X25519MLKEM768 first, classical groups as fallback', 'SecP384r1MLKEM1024 where CNSA 2.0 applies (RFC 10024)'],
-        validation: ['Probe the deployed endpoint and record the negotiated group (planned: `pqshift probe`).'], references: [REF.tlsHybrid],
+        validation: ['Probe the deployed endpoint and record the negotiated group (planned: `pqcshift probe`).'], references: [REF.tlsHybrid],
         openQuestions: ['Which OpenSSL version serves this endpoint in production?'],
       });
     }
     return advice({
       action: 'investigate', summary: 'TLS with runtime-default key exchange. Confirm the deployed runtime offers a hybrid ML-KEM group (X25519MLKEM768).',
       preconditions: ['Check the runtime (Node.js, Python, Java or Go) and TLS library versions in production.'],
-      validation: ['Probe the deployed endpoint and record the negotiated group (planned: `pqshift probe`).'], references: [REF.tlsHybrid],
+      validation: ['Probe the deployed endpoint and record the negotiated group (planned: `pqcshift probe`).'], references: [REF.tlsHybrid],
       openQuestions: ['Which runtime and TLS library versions serve this endpoint in production?'],
     });
   }

@@ -1,13 +1,13 @@
 <div align="center">
 
-<img alt="PQShift" src="docs/assets/logo-dark.svg" width="460">
+<img alt="PQCShift" src="docs/assets/logo-dark.svg" width="460">
 
 **Find every key that breaks on Q-Day. Prove you've fixed it.**
 
 Local-first cryptographic discovery and post-quantum migration for JavaScript, TypeScript, Python, Java and Go,
 plus certificates, keys, OpenSSH configuration and nginx and Apache TLS configuration.
 
-[![ci](https://github.com/markusweldon/pqshift/actions/workflows/ci.yml/badge.svg)](https://github.com/markusweldon/pqshift/actions/workflows/ci.yml)
+[![ci](https://github.com/markusweldon/pqcshift/actions/workflows/ci.yml/badge.svg)](https://github.com/markusweldon/pqcshift/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-c6f432?labelColor=0a0e16)](LICENSE)
 [![CycloneDX 1.7 CBOM](https://img.shields.io/badge/CBOM-CycloneDX%201.7-7db2ff?labelColor=0a0e16)](docs/OUTPUTS.md#cyclonedx-17-cbom)
 [![SARIF 2.1.0](https://img.shields.io/badge/SARIF-2.1.0-7db2ff?labelColor=0a0e16)](docs/OUTPUTS.md#sarif-210)
@@ -20,7 +20,7 @@ plus certificates, keys, OpenSSH configuration and nginx and Apache TLS configur
 
 ---
 
-PQShift reads your code and finds every place it uses cryptography: the RSA key behind your JWTs,
+PQCShift reads your code and finds every place it uses cryptography: the RSA key behind your JWTs,
 the X25519 exchange in a Python service, the ECDH in a Java client, the MD5 in a Go handler, the TLS config pinned to
 classical curves, the private key committed in 2019. For each one it says **what the code uses it for,
 whether it is broken today, whether a quantum computer breaks it, what the standards say and when, and
@@ -32,8 +32,8 @@ from a versioned algorithm registry and versioned policy packs, and every findin
 came from.
 
 ```console
-$ npx pqshift scan
-◆ PQShift 0.1.0  project  10 files · 39 ms · as of 2026-12-04
+$ npx pqcshift scan
+◆ PQCShift 0.1.0  project  10 files · 39 ms · as of 2026-12-04
 
   12 cryptographic usages   8 quantum-vulnerable  ·  3 broken / 1 weak today  ·  0 post-quantum  ·  0 unresolved
 
@@ -68,12 +68,12 @@ INVESTIGATE: DECIDED AT RUNTIME OR PURPOSE UNKNOWN (1)
 Coverage  pem 2, manifest 3, go 1, java 1, typescript 2, python 1
 Not analyzed  rust 1  (language not supported yet; not covered by this result)
 
-Policy pqshift-baseline, nist-ir-8547: 0 errors, 10 warnings, 1 note.
+Policy pqcshift-baseline, nist-ir-8547: 0 errors, 10 warnings, 1 note.
 ```
 
 <sub>Output for the fixture project in <code>test/fixtures/project</code>; the full report is <a href="examples/scan.txt"><code>examples/scan.txt</code></a>.</sub>
 
-## Why PQShift
+## Why PQCShift
 
 NIST finalized the post-quantum standards in 2024 (FIPS 203, 204, 205) and in October 2026 published the
 transition schedule: every quantum-vulnerable public-key algorithm is **deprecated after 2030 and
@@ -84,7 +84,7 @@ Data encrypted with RSA or ECDH today can be recorded now and decrypted later.
 Migration starts with an inventory, and the inventory is the hard part: cryptography hides behind
 JWT libraries, config objects, helper functions, library defaults and key types decided at runtime. A
 scanner that matches algorithm names in text is noisy and still misses `jwt.sign(claims, key)`, which
-signs with HS256 because that is the library's default. PQShift is built for the JavaScript, TypeScript,
+signs with HS256 because that is the library's default. PQCShift is built for the JavaScript, TypeScript,
 Python, Java and Go most teams actually ship, and for the question that comes after the inventory: *did we
 actually migrate?* ([How it compares](docs/COMPETITIVE-ANALYSIS.md).)
 
@@ -93,7 +93,7 @@ actually migrate?* ([How it compares](docs/COMPETITIVE-ANALYSIS.md).)
 | **Real program analysis, not grep** | Babel and Lezer syntax trees with scopes, imports, aliases, destructuring, constant propagation and library defaults, in every supported language. A string in a comment is not a finding; a shadowed `createHash` is not a finding. |
 | **Purpose-aware** | It knows a JWT signature from a key exchange from an ETag. ML-KEM is never offered for signatures, ML-DSA never for key establishment, and when the purpose is unknown it says so instead of guessing a target. |
 | **Two separate questions** | *Broken today?* (MD5, SHA-1 signatures, DES, ECB, RSA-1024, TLS 1.0) and *broken by a quantum computer?* (RSA, ECDSA, ECDH, X25519, DH) are answered separately, so you fix today's problems first. |
-| **Verification** | `pqshift verify` compares against a baseline and rejects a migration that swapped RS256 for ES256 (still quantum-vulnerable), used a KEM where a signature was needed, or introduced something weaker. |
+| **Verification** | `pqcshift verify` compares against a baseline and rejects a migration that swapped RS256 for ES256 (still quantum-vulnerable), used a KEM where a signature was needed, or introduced something weaker. |
 | **Standards with dates and sources** | Policy packs for NIST IR 8547, OMB M-26-15, CNSA 2.0 and NSA's December 2026 advisory, each citing its source and how it was verified. Evaluate *as of* any date to see what 2031 looks like. |
 | **Fits your pipeline** | CycloneDX 1.7 CBOM, SARIF 2.1.0 for GitHub code scanning and [OpenFix](https://github.com/markusweldon/openfix), Markdown migration plans, JSON. One file, no runtime dependencies. |
 | **Agent-native** | A read-only MCP server lets Claude, Cursor, Copilot or any MCP client scan, explain, plan and verify, inside a workspace it cannot leave. |
@@ -103,13 +103,13 @@ actually migrate?* ([How it compares](docs/COMPETITIVE-ANALYSIS.md).)
 Requires Node.js 22.12 or later. Nothing else: the package is a single file with no dependencies.
 
 ```sh
-npx pqshift scan                       # find, classify, evaluate policies
-npx pqshift plan -o PQC-PLAN.md        # the migration plan, as Markdown
-npx pqshift explain PQS-577e2e7b       # evidence, reasoning and steps for one finding
-npx pqshift export -f cbom -o cbom.json
+npx pqcshift scan                       # find, classify, evaluate policies
+npx pqcshift plan -o PQC-PLAN.md        # the migration plan, as Markdown
+npx pqcshift explain PQS-577e2e7b       # evidence, reasoning and steps for one finding
+npx pqcshift export -f cbom -o cbom.json
 ```
 
-Or install it: `npm install -g pqshift`.
+Or install it: `npm install -g pqcshift`.
 
 ## What it finds
 
@@ -131,7 +131,7 @@ The full rule list is in [docs/RULES.md](docs/RULES.md).
 
 ## How it works
 
-<img alt="How PQShift works. 1 Discover: JavaScript, TypeScript, Python, Java and Go parsed into syntax trees, plus PEM certificates and keys, OpenSSH configuration and keys, nginx and Apache TLS configuration, and manifests; your code is never run. 2 Classify: algorithm, purpose, and separate quantum and classical status. 3 Evaluate: policy packs such as NIST IR 8547, OMB M-26-15, CNSA 2.0, NSA PP-26-4956 or your own, as of a date. 4 Plan: broken today first, then key exchange, then signatures; unknown purpose gets questions, not a target. You, OpenFix or an agent change the code. 5 Verify: RSA to ML-DSA is verified; RSA to ECDSA is still vulnerable; a KEM where a signature was is inappropriate; new weak crypto elsewhere is a regression. Outputs: terminal, JSON, CycloneDX 1.7 CBOM, SARIF 2.1.0, Markdown plan, read-only MCP server." src="docs/assets/how-it-works-dark.svg" width="100%">
+<img alt="How PQCShift works. 1 Discover: JavaScript, TypeScript, Python, Java and Go parsed into syntax trees, plus PEM certificates and keys, OpenSSH configuration and keys, nginx and Apache TLS configuration, and manifests; your code is never run. 2 Classify: algorithm, purpose, and separate quantum and classical status. 3 Evaluate: policy packs such as NIST IR 8547, OMB M-26-15, CNSA 2.0, NSA PP-26-4956 or your own, as of a date. 4 Plan: broken today first, then key exchange, then signatures; unknown purpose gets questions, not a target. You, OpenFix or an agent change the code. 5 Verify: RSA to ML-DSA is verified; RSA to ECDSA is still vulnerable; a KEM where a signature was is inappropriate; new weak crypto elsewhere is a regression. Outputs: terminal, JSON, CycloneDX 1.7 CBOM, SARIF 2.1.0, Markdown plan, read-only MCP server." src="docs/assets/how-it-works-dark.svg" width="100%">
 
 1. **Discover.** Walk the repository (respecting `.gitignore`, skipping symlinks, binaries and oversized files), parse each supported file into a syntax tree, and collect call sites of known cryptographic APIs. Values are resolved through constants, aliases, object spreads and library defaults; what cannot be resolved is marked `unresolved`, not guessed.
 2. **Classify.** Each call becomes a finding with an algorithm, parameters, an operation and a **purpose** (authentication, key establishment, data encryption, integrity, key derivation, TLS, or unknown). The registry gives quantum status (vulnerable, hybrid, resistant, reduced, unknown) and classical status (broken, weak, acceptable, unknown) with a one-line reason each.
@@ -145,9 +145,9 @@ fingerprints. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Verify a migration
 
 ```sh
-pqshift baseline create                       # writes .pqshift/baseline.json
+pqcshift baseline create                       # writes .pqcshift/baseline.json
 # ... change the code ...
-pqshift verify                                # compares with .pqshift/baseline.json
+pqcshift verify                                # compares with .pqcshift/baseline.json
 ```
 
 ```console
@@ -178,23 +178,23 @@ pull request. `--target PQS-…` limits it to the findings a change meant to fix
 
 | Pack | Default | Source | Says |
 |---|:---:|---|---|
-| `pqshift-baseline` | ✓ | SP 800-131A, IETF RFCs | Broken crypto and committed private keys are errors; weak crypto is a warning |
+| `pqcshift-baseline` | ✓ | SP 800-131A, IETF RFCs | Broken crypto and committed private keys are errors; weak crypto is a warning |
 | `nist-ir-8547` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, Oct 2026), read from the PDF | Quantum-vulnerable signatures and key establishment: deprecated after 2030, disallowed after 2035. SHA-1 and 112-bit strength disallowed after 2030 |
 | `us-omb-m-26-15` | | NIST IR 8547, citing EO 14412 and OMB M-26-15 | Prioritized federal systems: key establishment by 2030-12-31, signatures by 2031-12-31 |
 | `cnsa-2.0` | | NSA CNSA 2.0: algorithms confirmed against NSA PP-26-4956; dates from secondary sources (flagged as such) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512, and anything else (ChaCha20, HMAC-SHA1, SHA-256, UMAC, SLH-DSA) flagged; exclusive use by 2033 for general software |
 | `nsa-pp-26-4956` | | [NSA PP-26-4956](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) (December 2026), read from the PDF | Its inventory checks: DSA, curves other than P-384/P-521, EdDSA, DH groups below 3072 bits, RSA below 3072; TLS 1.3; ML-KEM-1024 hybrids (RFC 10024 `SecP384r1MLKEM1024`). No new dates |
 
 ```sh
-pqshift scan --policy nist-ir-8547 cnsa-2.0 --as-of 2031-01-01   # what will fail in 2031?
-pqshift scan --policy cnsa-2.0 nsa-pp-26-4956                     # national security systems
-pqshift policy show nist-ir-8547
+pqcshift scan --policy nist-ir-8547 cnsa-2.0 --as-of 2031-01-01   # what will fail in 2031?
+pqcshift scan --policy cnsa-2.0 nsa-pp-26-4956                     # national security systems
+pqcshift policy show nist-ir-8547
 ```
 
-Configuration lives in `pqshift.yaml` (`pqshift init` writes a commented one): packs, failure threshold,
+Configuration lives in `pqcshift.yaml` (`pqcshift init` writes a commented one): packs, failure threshold,
 as-of date, exclusions, custom packs, and **suppressions that need a reason and can expire**:
 
 ```yaml
-policies: [pqshift-baseline, nist-ir-8547]
+policies: [pqcshift-baseline, nist-ir-8547]
 failOn: error
 suppressions:
   - id: PQS-1a2b3c4d
@@ -207,10 +207,10 @@ When a suppression expires the finding comes back and the scan says so. See [doc
 ## Use it from an AI agent (MCP)
 
 ```sh
-claude mcp add pqshift -- npx -y pqshift mcp
+claude mcp add pqcshift -- npx -y pqcshift mcp
 ```
 
-Or add `{"mcpServers": {"pqshift": {"command": "npx", "args": ["-y", "pqshift", "mcp"]}}}` to your client's config.
+Or add `{"mcpServers": {"pqcshift": {"command": "npx", "args": ["-y", "pqcshift", "mcp"]}}}` to your client's config.
 
 | Tool | Does |
 |---|---|
@@ -232,15 +232,15 @@ and the instructions tell it not to claim a migration is done unless `verify_mig
 ```yaml
 - uses: actions/setup-node@v4
   with: { node-version: 22 }
-- run: npx -y pqshift scan --format sarif --output pqshift.sarif --fail-on error
+- run: npx -y pqcshift scan --format sarif --output pqcshift.sarif --fail-on error
 - uses: github/codeql-action/upload-sarif@v3
   if: always()
-  with: { sarif_file: pqshift.sarif, category: pqshift }
+  with: { sarif_file: pqcshift.sarif, category: pqcshift }
 ```
 
 SARIF results carry stable `partialFingerprints`, so GitHub tracks them across line moves. To fix findings
-automatically, pass the same SARIF to [OpenFix](https://github.com/markusweldon/openfix): PQShift finds and
-plans, OpenFix writes the patch, and `pqshift verify` confirms it.
+automatically, pass the same SARIF to [OpenFix](https://github.com/markusweldon/openfix): PQCShift finds and
+plans, OpenFix writes the patch, and `pqcshift verify` confirms it.
 
 Exit codes: `0` success, `1` policy failure or verification failed, `2` usage or operational error.
 
@@ -248,15 +248,15 @@ Exit codes: `0` success, `1` policy failure or verification failed, `2` usage or
 
 | Format | Command | For |
 |---|---|---|
-| Terminal | `pqshift scan` | People |
-| CycloneDX 1.7 CBOM | `pqshift export -f cbom` | Inventories, Dependency-Track, auditors ([example](examples/cbom.json)) |
-| SARIF 2.1.0 | `pqshift export -f sarif` | GitHub code scanning, OpenFix ([example](examples/results.sarif)) |
-| Markdown plan | `pqshift plan` | Tickets, reviews, leadership ([example](examples/PQC-PLAN.md)) |
-| JSON | `pqshift scan -f json` | Baselines, scripts ([example](examples/scan.json)) |
+| Terminal | `pqcshift scan` | People |
+| CycloneDX 1.7 CBOM | `pqcshift export -f cbom` | Inventories, Dependency-Track, auditors ([example](examples/cbom.json)) |
+| SARIF 2.1.0 | `pqcshift export -f sarif` | GitHub code scanning, OpenFix ([example](examples/results.sarif)) |
+| Markdown plan | `pqcshift plan` | Tickets, reviews, leadership ([example](examples/PQC-PLAN.md)) |
+| JSON | `pqcshift scan -f json` | Baselines, scripts ([example](examples/scan.json)) |
 
 Both CBOM and SARIF are validated against the official schemas in the test suite.
 
-## What PQShift does not do
+## What PQCShift does not do
 
 - It does not run, import or install anything from the repository, and never sends code anywhere.
 - It does not read private key material: a committed key is reported by type and size, then you rotate it.
@@ -280,18 +280,18 @@ regressions rather than proving accuracy. Scans of public projects such as `panv
 | [Rules](docs/RULES.md) | Every detection rule and SARIF rule |
 | [Policies](docs/POLICIES.md) | Packs, phases, custom packs, suppressions |
 | [Outputs](docs/OUTPUTS.md) | CBOM, SARIF, JSON and plan formats |
-| [Threat model](docs/THREAT-MODEL.md) | What PQShift trusts and how it is hardened |
+| [Threat model](docs/THREAT-MODEL.md) | What PQCShift trusts and how it is hardened |
 | [Competitive analysis](docs/COMPETITIVE-ANALYSIS.md) | How it compares with other PQC tools |
 | [Implementation plan](docs/IMPLEMENTATION-PLAN.md) | Roadmap |
 | [AGENTS.md](AGENTS.md) | For AI agents working on this repository |
 
 ## Part of a family
 
-PQShift is the third open-source tool in a set that shares one rule, **models propose, code verifies**:
+PQCShift is the third open-source tool in a set that shares one rule, **models propose, code verifies**:
 
 - [**CVErdict**](https://github.com/markusweldon/cverdict): every CVE gets a verdict, with receipts.
 - [**OpenFix**](https://github.com/markusweldon/openfix): scanner findings in, verified fixes out.
-- **PQShift**: every key that breaks on Q-Day, found, planned and verified.
+- **PQCShift**: every key that breaks on Q-Day, found, planned and verified.
 
 ## Contributing and security
 

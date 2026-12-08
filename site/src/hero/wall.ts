@@ -1,9 +1,9 @@
 // The hero: a cipher wall. Fourteen captured sessions, really encrypted in this browser: nine keyed
 // with ECDH P-256, five with X25519MLKEM768. A simulated Q-Day turns the nine back into their
-// secrets. Then PQShift migrates the code, and the same nine, migrated, are re-encrypted with real hybrid
+// secrets. Then PQCShift migrates the code, and the same nine, migrated, are re-encrypted with real hybrid
 // keys, and the next Q-Day opens nothing. Between the two sits the fix: a file's flagged lines
-// rewriting themselves to ML-KEM and ML-DSA, and pqshift verify agreeing. That file, its scan and
-// its verify output are real: copied from running pqshift on it.
+// rewriting themselves to ML-KEM and ML-DSA, and pqcshift verify agreeing. That file, its scan and
+// its verify output are real: copied from running pqcshift on it.
 import { classical, hybrid } from './crypto';
 import { AMBER, BLUE, churn, decode, DIM, ease, FG, foot, hex, LIME, live, mix, noise, RED, rgba, SANS, span, text, VIOLET, WHITE, W, type Ctx, type RGB, type Scene } from './fx';
 
@@ -58,9 +58,9 @@ export const wall: Scene<D> = {
         : t < FIX
           ? 'before: Q-Day (simulated)'
           : t < REW
-            ? 'the fix: migrated with PQShift'
+            ? 'the fix: migrated with PQCShift'
             : t < Q2
-              ? 'after: same traffic, migrated with PQShift'
+              ? 'after: same traffic, migrated with PQCShift'
               : 'after: Q-Day (simulated)';
     text(ctx, phase, 22, 30, 11.5, (t >= Q1 && t < FIX) || t >= Q2 ? VIOLET : t >= FIX ? LIME : FG, 1, { w: 600 });
     const base = ctx.globalAlpha;
@@ -169,7 +169,7 @@ export const wall: Scene<D> = {
     const v2 = span(t, END, END + 400);
     if (v2 > 0) {
       text(ctx, `${sealed} of 14 sealed`, 22, 396, 24, LIME, v2, { w: 700, font: SANS });
-      decode(ctx, 'Migrated with PQShift and verified:', 22, 418, 10.5, FG, t, END + 200, { per: 14, cw: 6.3 });
+      decode(ctx, 'Migrated with PQCShift and verified:', 22, 418, 10.5, FG, t, END + 200, { per: 14, cw: 6.3 });
       decode(ctx, 'recorded today, still sealed on Q-Day.', 22, 433, 10.5, FG, t, END + 700, { per: 14, cw: 6.3 });
     }
     ctx.globalAlpha = base;
@@ -210,7 +210,7 @@ export function sign(msg: Uint8Array, sk: Uint8Array) {
 export const etag = (body: string) =>
   crypto.createHash('sha256').update(body).digest('hex');`.split('\n');
 
-const FLAGGED = new Set([4, 10, 14]); // the lines pqshift scan reports: ECDH, RS256, MD5
+const FLAGGED = new Set([4, 10, 14]); // the lines pqcshift scan reports: ECDH, RS256, MD5
 
 const KW = /\b(import|from|export|function|const|return)\b/g;
 function colours(s: string): RGB[] {
@@ -231,7 +231,7 @@ const LH = 15.5;
 const CX = 46;
 const CHW = 6;
 
-/** The fix: the file's flagged lines rewrite themselves, then pqshift verify agrees. */
+/** The fix: the file's flagged lines rewrite themselves, then pqcshift verify agrees. */
 function drawFix(ctx: Ctx, t: number, base: number) {
   const inA = span(t, 0, 450);
   ctx.globalAlpha = base * inA;
@@ -285,7 +285,7 @@ function drawFix(ctx: Ctx, t: number, base: number) {
     }
   }
   const py = 350;
-  decode(ctx, '$ pqshift verify', 22, py, 10.5, DIM, t, 3000, { per: 25 });
+  decode(ctx, '$ pqcshift verify', 22, py, 10.5, DIM, t, 3000, { per: 25 });
   decode(ctx, '✓ VERIFIED', 22, py + 30, 17, LIME, t, 3600, { per: 40, w: 700, cw: 10.2 });
   decode(ctx, '3 of 3 targeted findings resolved or', 142, py + 24, 10, FG, t, 4000, { per: 14, cw: 6 });
   decode(ctx, 'appropriately replaced; no regressions.', 142, py + 39, 10, FG, t, 4400, { per: 14, cw: 6 });

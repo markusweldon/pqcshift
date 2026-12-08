@@ -1,10 +1,10 @@
 # Real-world scans
 
-Public repositories scanned with PQShift 0.1.0 (Node 22, one core, default policies) at the commits
+Public repositories scanned with PQCShift 0.1.0 (Node 22, one core, default policies) at the commits
 shown: the JavaScript, TypeScript and Python repositories on 2026-12-03, the Go and Java repositories on
 2026-12-04 (age again on 2026-12-05, after the test-helper fix below), and the OpenSSH, nginx and Apache
 repositories on 2026-12-06. Reproduce with `git clone` at that
-commit and `npx pqshift scan`.
+commit and `npx pqcshift scan`.
 
 "Production" excludes test, example, fixture and vendored paths. Each production finding was reviewed by
 hand against the source.
@@ -102,7 +102,7 @@ Notable findings, all correct:
     constructor passed to `rsa.EncryptOAEP` or `hmac.New` is a parameter of that call, not a separate
     finding.
 12. Go: `len(pub) == hpke.MLKEM768P256().ID()` was missed because the Lezer Go grammar parses the right-hand
-    side of `==` as a selector on the comparison. PQShift now reads past it; this found the comparison on
+    side of `==` as a selector on the comparison. PQCShift now reads past it; this found the comparison on
     line 117 of age's `tag/tag.go`.
 13. Java and Go: a Maven `test` scope or Gradle `testImplementation` dependency (java-jwt's Bouncy Castle) is
     labelled as such in the library inventory, as npm devDependencies already were.
@@ -127,7 +127,7 @@ Notable findings, all correct:
 - **node-jsonwebtoken** has no production findings because it delegates to the `jws` package, which is not
   modelled. Applications calling `jsonwebtoken` are covered; the library's own internals are not.
 - **forge** has no production findings because it *implements* the algorithms rather than calling a
-  cryptographic API. PQShift inventories usage, not implementations.
+  cryptographic API. PQCShift inventories usage, not implementations.
 - **certbot**'s second MD5 call passes `usedforsecurity=False` through `**cast(Mapping[str, Any], {...})`,
   which is not followed, so it is reported like the first. Suppress it with the reason (an account ID,
   not a security use).

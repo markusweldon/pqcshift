@@ -5,7 +5,7 @@
  */
 
 /** Bumped when the shape of ScanResult changes incompatibly. */
-export const SCAN_FORMAT = 'pqshift/scan/v1' as const;
+export const SCAN_FORMAT = 'pqcshift/scan/v1' as const;
 
 export type Language = 'javascript' | 'typescript' | 'python' | 'java' | 'go' | 'pem' | 'ssh' | 'webserver' | 'manifest';
 
@@ -243,7 +243,7 @@ export interface LibraryAsset {
 export interface Coverage {
   filesScanned: number;
   filesByLanguage: Record<string, number>;
-  /** Files of languages PQShift does not analyze yet, by language. Reported, never silently dropped. */
+  /** Files of languages PQCShift does not analyze yet, by language. Reported, never silently dropped. */
   unsupported: Record<string, number>;
   skipped: { path: string; reason: string }[];
   parseErrors: { path: string; message: string }[];
@@ -263,7 +263,7 @@ export interface ScanContext {
 
 export interface ScanResult {
   format: typeof SCAN_FORMAT;
-  tool: { name: 'pqshift'; version: string };
+  tool: { name: 'pqcshift'; version: string };
   /** Directory name only; never an absolute path from the scanning machine. */
   target: string;
   startedAt: string;

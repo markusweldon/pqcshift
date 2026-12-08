@@ -1,7 +1,7 @@
 {
-  "format": "pqshift/scan/v1",
+  "format": "pqcshift/scan/v1",
   "tool": {
-    "name": "pqshift",
+    "name": "pqcshift",
     "version": "0.1.0"
   },
   "target": "project",
@@ -10,7 +10,7 @@
   "asOf": "2026-12-03",
   "policies": [
     {
-      "id": "pqshift-baseline",
+      "id": "pqcshift-baseline",
       "version": "2026.12"
     },
     {
@@ -78,7 +78,7 @@
         ],
         "validation": [
           "Tests covering every read and write path of the affected data.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [],
         "rollback": [
@@ -105,7 +105,7 @@
       "id": "PQS-148cbc43",
       "policy": [
         {
-          "pack": "pqshift-baseline",
+          "pack": "pqcshift-baseline",
           "packVersion": "2026.12",
           "rule": "BASE-WEAK",
           "level": "warning",
@@ -196,7 +196,7 @@
           "Sign/verify round-trip tests with known-answer vectors for the new algorithm.",
           "Cross-implementation verification against every consumer.",
           "Negative tests: tampered messages and signatures from retired keys must fail.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [
           "Clients validating this chain must support the new signature algorithm; mixed chains need a transition plan."
@@ -291,7 +291,7 @@
         ],
         "validation": [
           "Tests covering every read and write path of the affected data.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [],
         "rollback": [
@@ -318,7 +318,7 @@
       "id": "PQS-99ee1771",
       "policy": [
         {
-          "pack": "pqshift-baseline",
+          "pack": "pqcshift-baseline",
           "packVersion": "2026.12",
           "rule": "BASE-BROKEN-HASH",
           "level": "warning",
@@ -377,7 +377,7 @@
         "validation": [
           "Interop tests between every pair of peer implementations.",
           "Confirm the negotiated group or KEM in logs or telemetry, not just configuration.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [
           "ML-KEM-768 public keys are 1,184 bytes and ciphertexts 1,088 bytes: check message size limits and MTU-sensitive paths."
@@ -571,7 +571,7 @@
           "Sign/verify round-trip tests with known-answer vectors for the new algorithm.",
           "Cross-implementation verification against every consumer.",
           "Negative tests: tampered messages and signatures from retired keys must fail.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [
           "JWT consumers outside your control (partners, gateways, mobile apps) may pin RS256/ES256.",
@@ -685,7 +685,7 @@
           "Sign/verify round-trip tests with known-answer vectors for the new algorithm.",
           "Cross-implementation verification against every consumer.",
           "Negative tests: tampered messages and signatures from retired keys must fail.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [
           "JWT consumers outside your control (partners, gateways, mobile apps) may pin RS256/ES256.",
@@ -786,7 +786,7 @@
         ],
         "validation": [
           "Tests covering every read and write path of the affected data.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [],
         "rollback": [
@@ -813,7 +813,7 @@
       "id": "PQS-7ab1c434",
       "policy": [
         {
-          "pack": "pqshift-baseline",
+          "pack": "pqcshift-baseline",
           "packVersion": "2026.12",
           "rule": "BASE-BROKEN-HASH",
           "level": "warning",
@@ -875,7 +875,7 @@
         "validation": [
           "Interop tests between every pair of peer implementations.",
           "Confirm the negotiated group or KEM in logs or telemetry, not just configuration.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [
           "ML-KEM-768 public keys are 1,184 bytes and ciphertexts 1,088 bytes: check message size limits and MTU-sensitive paths."
@@ -980,7 +980,7 @@
         "validation": [
           "Interop tests between every pair of peer implementations.",
           "Confirm the negotiated group or KEM in logs or telemetry, not just configuration.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [
           "ML-KEM-768 public keys are 1,184 bytes and ciphertexts 1,088 bytes: check message size limits and MTU-sensitive paths."
@@ -1138,7 +1138,7 @@
         ],
         "validation": [
           "Tests covering every read and write path of the affected data.",
-          "Rescan with `pqshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
+          "Rescan with `pqcshift verify --baseline <before.json>`: the finding must be resolved and no new quantum-vulnerable or classically weak usage introduced."
         ],
         "interoperability": [],
         "rollback": [
@@ -1165,7 +1165,7 @@
       "id": "PQS-1cf0a742",
       "policy": [
         {
-          "pack": "pqshift-baseline",
+          "pack": "pqcshift-baseline",
           "packVersion": "2026.12",
           "rule": "BASE-BROKEN-HASH",
           "level": "note",

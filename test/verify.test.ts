@@ -78,12 +78,12 @@ describe('verify', () => {
 });
 
 describe('loadScan', () => {
-  it('rejects files that are not PQShift scans', () => {
+  it('rejects files that are not PQCShift scans', () => {
     const dir = tempProject({ 'x.json': '{"bomFormat":"CycloneDX"}', 'y.json': 'not json' });
     expect(() => loadScan(join(dir, 'x.json'))).toThrow(BaselineError);
     expect(() => loadScan(join(dir, 'y.json'))).toThrow(BaselineError);
     const ok = join(dir, 'ok.json');
     writeFileSync(ok, JSON.stringify(run({ 'a.js': '' })));
-    expect(loadScan(ok).format).toBe('pqshift/scan/v1');
+    expect(loadScan(ok).format).toBe('pqcshift/scan/v1');
   });
 });

@@ -53,7 +53,7 @@ function resolveName(raw: string): Normalized | undefined {
  */
 export function checkAlgorithm(input: string, purpose?: Purpose, keySize?: number): CheckResult {
   const n = resolveName(input);
-  if (!n || !lookup(n.algorithm)) return { input, recognized: false, message: `"${input}" is not a name PQShift recognizes. Try a JOSE name (RS256), an OpenSSL name (aes-256-gcm), a key type (rsa, ec, ed25519, ml-dsa-65) or a TLS group (X25519MLKEM768).` };
+  if (!n || !lookup(n.algorithm)) return { input, recognized: false, message: `"${input}" is not a name PQCShift recognizes. Try a JOSE name (RS256), an OpenSSL name (aes-256-gcm), a key type (rsa, ec, ed25519, ml-dsa-65) or a TLS group (X25519MLKEM768).` };
   const params = { ...n.params, ...(keySize ? { keySize } : {}) };
   const implied: Purpose =
     purpose ?? (n.algorithm === 'TLS' ? 'transport-security' : n.algorithm === 'RSA' && !n.params.hash ? 'unknown' : (() => {

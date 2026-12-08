@@ -1,11 +1,15 @@
 # Changelog
 
-All notable changes are recorded here. PQShift follows [Semantic Versioning](https://semver.org/); before
+All notable changes are recorded here. PQCShift follows [Semantic Versioning](https://semver.org/); before
 1.0, minor versions may change interfaces.
 
 ## 0.1.0 (unreleased)
 
 First release.
+
+- The project is named PQCShift (formerly PQShift): the package and command are `pqcshift`, the config
+  file is `pqcshift.yaml`, the baseline lives in `.pqcshift/` and SARIF rule IDs start with `pqcshift/`.
+  The website is pqcshift.dev.
 
 - Discovery for JavaScript, TypeScript, Python, Java and Go on syntax trees with binding resolution and
   constant propagation; PEM certificates and keys; npm, PyPI, Go module and Maven/Gradle manifests.
@@ -19,7 +23,7 @@ First release.
 - nginx and Apache httpd: TLS protocol versions, cipher strings and key exchange groups, for servers and
   proxied upstream connections, with OpenSSL's `!` exclusion rules for cipher strings.
 - Separate quantum and classical status with reasons; purpose from API evidence; hybrid key exchange.
-- Policy packs: `pqshift-baseline`, `nist-ir-8547` (default), `us-omb-m-26-15`, `cnsa-2.0`,
+- Policy packs: `pqcshift-baseline`, `nist-ir-8547` (default), `us-omb-m-26-15`, `cnsa-2.0`,
   `nsa-pp-26-4956` (NSA's December 2026 immediate-actions advisory, read from the PDF); `cnsa-2.0` flags
   every cipher, hash, MAC and key-derivation hash outside the CNSA 2.0 table; phased levels
   and `--as-of`; custom packs; suppressions with expiry.
@@ -28,5 +32,5 @@ First release.
 - Outputs: terminal, JSON, CycloneDX 1.7 CBOM (algorithms, protocols, certificates, libraries), SARIF 2.1.0.
 - Read-only MCP server with seven tools.
 - Single-file npm bundle with no runtime dependencies, published with npm provenance.
-- Website at pqshift.vercel.app with an in-browser playground running the same engine.
+- Website at pqcshift.dev with an in-browser playground running the same engine.
 - MIT License.

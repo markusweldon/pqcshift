@@ -44,7 +44,7 @@ export function toSarif(r: ScanResult): object {
     const params = paramsLabel(f.params, f.algorithm);
     const what = `${f.algorithm ?? 'Unresolved algorithm'}${params ? ` (${params})` : ''} for ${purposeLabel(f.purpose)}`;
     results.push({
-      ruleId: `pqshift/${rule}`,
+      ruleId: `pqcshift/${rule}`,
       level: SARIF_LEVEL[level],
       message: { text: `${what}: ${f.migration.summary}` },
       locations: [{
@@ -53,42 +53,42 @@ export function toSarif(r: ScanResult): object {
           region: { startLine: f.location.line, startColumn: f.location.column, ...(f.location.endLine ? { endLine: f.location.endLine } : {}), ...(f.location.endColumn ? { endColumn: f.location.endColumn } : {}), snippet: { text: f.snippet } },
         },
       }],
-      partialFingerprints: { 'pqshiftFingerprint/v1': f.fingerprint },
+      partialFingerprints: { 'pqcshiftFingerprint/v1': f.fingerprint },
       ...(f.suppressed ? { suppressions: [{ kind: 'external', status: 'accepted', justification: f.suppressed.reason }] } : {}),
       properties: {
-        'pqshift/id': f.id,
-        'pqshift/detection-rule': `${f.ruleId}@${f.ruleVersion}`,
-        'pqshift/algorithm': f.algorithm ?? null,
-        'pqshift/purpose': f.purpose,
-        'pqshift/quantum': f.quantum,
-        'pqshift/classical': f.classical,
-        'pqshift/action': f.migration.action,
-        'pqshift/confidence': f.confidence,
-        'pqshift/scope': f.scope,
-        'pqshift/policy': f.policy.filter((p) => p.level !== 'pass').map((p) => `${p.pack}:${p.rule}:${p.level}${p.disallowedAfter ? `:disallowed-after-${p.disallowedAfter}` : ''}`),
-        ...(f.migration.targets.length ? { 'pqshift/targets': f.migration.targets } : {}),
+        'pqcshift/id': f.id,
+        'pqcshift/detection-rule': `${f.ruleId}@${f.ruleVersion}`,
+        'pqcshift/algorithm': f.algorithm ?? null,
+        'pqcshift/purpose': f.purpose,
+        'pqcshift/quantum': f.quantum,
+        'pqcshift/classical': f.classical,
+        'pqcshift/action': f.migration.action,
+        'pqcshift/confidence': f.confidence,
+        'pqcshift/scope': f.scope,
+        'pqcshift/policy': f.policy.filter((p) => p.level !== 'pass').map((p) => `${p.pack}:${p.rule}:${p.level}${p.disallowedAfter ? `:disallowed-after-${p.disallowedAfter}` : ''}`),
+        ...(f.migration.targets.length ? { 'pqcshift/targets': f.migration.targets } : {}),
         tags: ['security', 'cryptography', ...(f.quantum === 'vulnerable' ? ['post-quantum'] : [])],
       },
     });
   }
   const rules = [...usedRules].sort().map((id) => ({
-    id: `pqshift/${id}`,
+    id: `pqcshift/${id}`,
     name: SARIF_RULES[id].name,
     shortDescription: { text: SARIF_RULES[id].short },
     fullDescription: { text: SARIF_RULES[id].full },
-    helpUri: `https://github.com/markusweldon/pqshift/blob/main/docs/RULES.md#${id}`,
-    help: { text: SARIF_RULES[id].full, markdown: `${SARIF_RULES[id].full}\n\nRun \`pqshift explain <id>\` for the evidence and migration plan of a specific finding.` },
+    helpUri: `https://github.com/markusweldon/pqcshift/blob/main/docs/RULES.md#${id}`,
+    help: { text: SARIF_RULES[id].full, markdown: `${SARIF_RULES[id].full}\n\nRun \`pqcshift explain <id>\` for the evidence and migration plan of a specific finding.` },
     properties: { tags: ['security', 'cryptography'] },
   }));
   return {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
     version: '2.1.0',
     runs: [{
-      tool: { driver: { name: 'PQShift', semanticVersion: r.tool.version, version: r.tool.version, informationUri: 'https://github.com/markusweldon/pqshift', rules } },
-      automationDetails: { id: `pqshift/${r.target}/` },
+      tool: { driver: { name: 'PQCShift', semanticVersion: r.tool.version, version: r.tool.version, informationUri: 'https://github.com/markusweldon/pqcshift', rules } },
+      automationDetails: { id: `pqcshift/${r.target}/` },
       invocations: [{ executionSuccessful: true, endTimeUtc: new Date(Date.parse(r.startedAt) + r.durationMs).toISOString() }],
       results,
-      properties: { 'pqshift/as-of': r.asOf, 'pqshift/policies': r.policies.map((p) => `${p.id}@${p.version}`) },
+      properties: { 'pqcshift/as-of': r.asOf, 'pqcshift/policies': r.policies.map((p) => `${p.id}@${p.version}`) },
     }],
   };
 }

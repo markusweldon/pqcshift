@@ -115,12 +115,12 @@ function initPlay() {
 
   let current = SAMPLES[0];
   const edits = new Map<string, string>();
-  const active = new Set(['pqshift-baseline', 'nist-ir-8547']);
+  const active = new Set(['pqcshift-baseline', 'nist-ir-8547']);
   let marks = new Map<number, string>();
   let open: string | null = null;
 
   tabs.innerHTML = SAMPLES.map((s, i) => `<button role="tab" aria-selected="${i === 0}" data-id="${s.id}">${esc(s.label)}</button>`).join('');
-  const packIds = ['pqshift-baseline', 'nist-ir-8547', 'us-omb-m-26-15', 'cnsa-2.0', 'nsa-pp-26-4956'];
+  const packIds = ['pqcshift-baseline', 'nist-ir-8547', 'us-omb-m-26-15', 'cnsa-2.0', 'nsa-pp-26-4956'];
   packsEl.innerHTML = packIds.map((p) => `<button aria-pressed="${active.has(p)}" data-pack="${p}">${p}</button>`).join('');
 
   const paint = () => {
@@ -307,13 +307,13 @@ function initPlay() {
 initPlay();
 
 // ---------------------------------------------------------------- verify terminal
-// Real output, copied from the CLI: the Node sample, a baseline, three changes, then `pqshift verify`.
+// Real output, copied from the CLI: the Node sample, a baseline, three changes, then `pqcshift verify`.
 type Seg = [string, string?];
 const TERM: { cmd?: string; out?: Seg[][]; pause?: number }[] = [
-  { cmd: 'pqshift baseline create' },
-  { out: [[['Wrote a baseline of 4 findings to .pqshift/baseline.json', 't-dim']]] },
+  { cmd: 'pqcshift baseline create' },
+  { out: [[['Wrote a baseline of 4 findings to .pqcshift/baseline.json', 't-dim']]] },
   { out: [[['# change the code: RS256 → ES256, MD5 → SHA-256, createSign RSA → ml_dsa65.sign', 't-dim']]] },
-  { cmd: 'pqshift verify' },
+  { cmd: 'pqcshift verify' },
   {
     out: [
       [['✗ NOT VERIFIED', 't-red t-b'], ['  2 of 4 targeted findings resolved or appropriately replaced; 2 open or rejected; 0 regressions.']],

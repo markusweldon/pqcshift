@@ -1,11 +1,11 @@
 {
-  "name": "pqshift",
+  "name": "pqcshift",
   "version": "0.1.0",
   "description": "Find every key that breaks on Q-Day, and prove you've fixed it. Local-first cryptographic discovery, post-quantum migration planning and migration verification, with CycloneDX CBOM, SARIF and an MCP server.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "pqshift": "dist/pqshift.mjs"
+    "pqcshift": "dist/pqcshift.mjs"
   },
   "files": [
     "dist",
@@ -18,10 +18,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/markusweldon/pqshift.git"
+    "url": "git+https://github.com/markusweldon/pqcshift.git"
   },
-  "homepage": "https://github.com/markusweldon/pqshift#readme",
-  "bugs": "https://github.com/markusweldon/pqshift/issues",
+  "homepage": "https://github.com/markusweldon/pqcshift#readme",
+  "bugs": "https://github.com/markusweldon/pqcshift/issues",
   "keywords": [
     "post-quantum",
     "pqc",
@@ -39,7 +39,7 @@
     "static-analysis"
   ],
   "scripts": {
-    "pqshift": "tsx src/cli/main.ts",
+    "pqcshift": "tsx src/cli/main.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build": "vite build",

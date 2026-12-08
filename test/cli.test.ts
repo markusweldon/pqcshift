@@ -13,7 +13,7 @@ const cli = async (cwd: string, ...argv: string[]) => {
 
 const BAD = { 'src/a.ts': `import { createCipheriv } from 'crypto';\nexport const c = createCipheriv('des-cbc', k, iv);\n` };
 
-describe('pqshift', () => {
+describe('pqcshift', () => {
   it('prints its version, matching package.json', async () => {
     const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8'));
     expect(VERSION).toBe(pkg.version);
@@ -46,7 +46,7 @@ describe('pqshift', () => {
     expect((await cli(PROJECT, 'scan', '--policy', 'nope')).code).toBe(2);
     expect((await cli(PROJECT, 'scan', '--as-of', 'tomorrow')).code).toBe(2);
     expect((await cli(PROJECT, 'frobnicate')).code).toBe(2);
-    const bad = tempProject({ 'pqshift.yaml': 'failOn: sometimes\n' });
+    const bad = tempProject({ 'pqcshift.yaml': 'failOn: sometimes\n' });
     const r = await cli(bad, 'scan');
     expect(r.code).toBe(2);
     expect(r.err).toMatch(/failOn/);
@@ -71,22 +71,22 @@ describe('pqshift', () => {
     expect(r.out).toContain('REPLACE-NOW');
     expect(r.out).toContain('AES-256-GCM');
     await cli(dir, 'baseline', 'create');
-    expect((await cli(dir, 'explain', id.toLowerCase(), '.pqshift/baseline.json')).code).toBe(0);
+    expect((await cli(dir, 'explain', id.toLowerCase(), '.pqcshift/baseline.json')).code).toBe(0);
     expect((await cli(dir, 'explain', 'PQS-ffffffff')).code).toBe(2);
   });
 
   it('baseline, change, verify', async () => {
     const dir = tempProject(BAD);
     expect((await cli(dir, 'baseline', 'create')).code).toBe(0);
-    let v = await cli(dir, 'verify', '--baseline', '.pqshift/baseline.json');
+    let v = await cli(dir, 'verify', '--baseline', '.pqcshift/baseline.json');
     expect(v.code).toBe(1);
     expect(v.out).toContain('NOT VERIFIED');
     const { writeFileSync } = await import('node:fs');
     writeFileSync(join(dir, 'src/a.ts'), `import { createCipheriv } from 'crypto';\nexport const c = createCipheriv('aes-256-gcm', k, iv);\n`);
-    v = await cli(dir, 'verify', '--baseline', '.pqshift/baseline.json');
+    v = await cli(dir, 'verify', '--baseline', '.pqcshift/baseline.json');
     expect(v.out).toContain('VERIFIED');
     expect(v.code).toBe(0);
-    const d = await cli(dir, 'diff', '.pqshift/baseline.json', '--json');
+    const d = await cli(dir, 'diff', '.pqcshift/baseline.json', '--json');
     expect(JSON.parse(d.out).changed).toHaveLength(1);
   });
 
@@ -98,7 +98,7 @@ describe('pqshift', () => {
 
   it('policy show validates a custom pack file, and custom packs apply to scans', async () => {
     const pack = `id: acme\nversion: "1"\ntitle: ACME\ndescription: d\nscope: s\nsource: { title: t, url: "https://example.com/", verification: none, retrieved: "2026-01-01" }\nrules:\n  - { id: ACME-DES, title: No DES, match: { algorithm: [DES] }, level: error, message: No DES. }\n`;
-    const dir = tempProject({ ...BAD, 'acme.yaml': pack, 'bad.yaml': pack.replace('level: error', 'level: fatal'), 'pqshift.yaml': 'policies: []\ncustomPolicies: [acme.yaml]\n' });
+    const dir = tempProject({ ...BAD, 'acme.yaml': pack, 'bad.yaml': pack.replace('level: error', 'level: fatal'), 'pqcshift.yaml': 'policies: []\ncustomPolicies: [acme.yaml]\n' });
     const shown = await cli(dir, 'policy', 'show', 'acme.yaml');
     expect(shown.code).toBe(0);
     expect(shown.out).toContain('ACME-DES');
@@ -112,11 +112,11 @@ describe('pqshift', () => {
 
   it('refuses custom packs outside the configuration directory and never echoes their content', async () => {
     const secret = tempProject({ 'secret.yaml': 'SECRET-CONTENT: [unclosed\n' });
-    const dir = tempProject({ ...BAD, 'pqshift.yaml': `customPolicies: [${JSON.stringify(join(secret, 'secret.yaml'))}]\n` });
+    const dir = tempProject({ ...BAD, 'pqcshift.yaml': `customPolicies: [${JSON.stringify(join(secret, 'secret.yaml'))}]\n` });
     const out = await cli(dir, 'scan');
     expect(out.code).toBe(2);
     expect(out.err).toContain('must be inside');
-    const inside = tempProject({ ...BAD, 'p.yaml': 'SECRET-CONTENT: [unclosed\n', 'pqshift.yaml': 'customPolicies: [p.yaml]\n' });
+    const inside = tempProject({ ...BAD, 'p.yaml': 'SECRET-CONTENT: [unclosed\n', 'pqcshift.yaml': 'customPolicies: [p.yaml]\n' });
     const parse = await cli(inside, 'scan');
     expect(parse.code).toBe(2);
     expect(parse.err).not.toContain('SECRET-CONTENT');

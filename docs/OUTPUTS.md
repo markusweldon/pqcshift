@@ -5,25 +5,25 @@ fixture project live in [`examples/`](../examples) and are regenerated with `npm
 
 | Format | Command | Example |
 |---|---|---|
-| Terminal | `pqshift scan` | [scan.txt](../examples/scan.txt) |
-| JSON | `pqshift scan -f json` | [scan.json](../examples/scan.json) |
-| CycloneDX 1.7 CBOM | `pqshift export -f cbom` | [cbom.json](../examples/cbom.json) |
-| SARIF 2.1.0 | `pqshift export -f sarif` | [results.sarif](../examples/results.sarif) |
-| Markdown plan | `pqshift plan` | [PQC-PLAN.md](../examples/PQC-PLAN.md) |
+| Terminal | `pqcshift scan` | [scan.txt](../examples/scan.txt) |
+| JSON | `pqcshift scan -f json` | [scan.json](../examples/scan.json) |
+| CycloneDX 1.7 CBOM | `pqcshift export -f cbom` | [cbom.json](../examples/cbom.json) |
+| SARIF 2.1.0 | `pqcshift export -f sarif` | [results.sarif](../examples/results.sarif) |
+| Markdown plan | `pqcshift plan` | [PQC-PLAN.md](../examples/PQC-PLAN.md) |
 
 `-o <file>` writes to a file instead of stdout. Nothing in any output contains an absolute path from the
-scanning machine, private-key material, or anything PQShift did not read from the repository.
+scanning machine, private-key material, or anything PQCShift did not read from the repository.
 
 ## JSON scan
 
-`format: "pqshift/scan/v1"`. This is the canonical result: `baseline`, `diff`, `verify` and `explain` read
+`format: "pqcshift/scan/v1"`. This is the canonical result: `baseline`, `diff`, `verify` and `explain` read
 it, and every other format is derived from it.
 
 | Field | Contents |
 |---|---|
-| `tool`, `target`, `startedAt`, `durationMs` | PQShift version; the scanned directory's **name** only |
+| `tool`, `target`, `startedAt`, `durationMs` | PQCShift version; the scanned directory's **name** only |
 | `asOf`, `policies` | The date phased policies were evaluated at, and each pack's id and version |
-| `context` | Planning inputs from `pqshift.yaml`, if any |
+| `context` | Planning inputs from `pqcshift.yaml`, if any |
 | `findings[]` | One per usage; see below |
 | `libraries[]` | Cryptographic libraries declared in manifests, with the manifest path and version range |
 | `coverage` | Files per language, unsupported languages, skipped files with reasons, parse errors, each detector's id, version and modelled libraries, and the scan's limitations |
@@ -70,9 +70,9 @@ the official schema (vendored in [`schemas/vendor`](../schemas/vendor)) in the t
 - **Library components**: cryptographic libraries from code and manifests, with a `purl` for npm and PyPI
   packages and the declared version only when it is exact. `dependencies[].provides` links each library to
   the assets it provides; the application `dependsOn` every library.
-- **Properties**: each asset has `pqshift:quantum-status`, `pqshift:classical-status`, `pqshift:purpose`,
-  `pqshift:migration-action` and `pqshift:finding-ids`; metadata has `pqshift:as-of` and
-  `pqshift:policies`.
+- **Properties**: each asset has `pqcshift:quantum-status`, `pqcshift:classical-status`, `pqcshift:purpose`,
+  `pqcshift:migration-action` and `pqcshift:finding-ids`; metadata has `pqcshift:as-of` and
+  `pqcshift:policies`.
 - **Serial number**: derived from the scan content, so the same scan produces the same CBOM byte for byte.
 
 Load it into anything that reads CycloneDX, such as OWASP Dependency-Track, or keep it as an audit record
@@ -86,36 +86,36 @@ official schema in the test suite, for GitHub code scanning, other SARIF viewers
 
 - **Which findings**: those whose worst policy level is `error`, `warning` or `note`. Findings every policy
   passes (such as AES-256-GCM) are in the CBOM and JSON, not in SARIF, because there is nothing to act on.
-- **Rules**: ten stable rule ids under `pqshift/`, listed only if used:
+- **Rules**: ten stable rule ids under `pqcshift/`, listed only if used:
 
   | Rule | When |
   |---|---|
-  | `pqshift/committed-private-key` | A private key in the repository |
-  | `pqshift/broken-crypto` | Classically broken (MD5, SHA-1, DES, RC4, ECB, …) |
-  | `pqshift/weak-crypto` | Below classical minimums |
-  | `pqshift/quantum-vulnerable-signature` | RSA, ECDSA, EdDSA, DSA used to sign or verify |
-  | `pqshift/quantum-vulnerable-key-establishment` | RSA, DH, ECDH, X25519 used to agree on or transport keys |
-  | `pqshift/quantum-vulnerable-unknown-purpose` | A quantum-vulnerable key whose use the source does not show |
-  | `pqshift/unresolved-algorithm` | Algorithm decided at runtime |
-  | `pqshift/tls-classical-key-exchange` | TLS groups pinned to classical curves |
-  | `pqshift/tls-runtime-key-exchange` | TLS relying on the runtime's default groups |
-  | `pqshift/policy-strength` | Adequate in general, below what an enabled pack requires |
+  | `pqcshift/committed-private-key` | A private key in the repository |
+  | `pqcshift/broken-crypto` | Classically broken (MD5, SHA-1, DES, RC4, ECB, …) |
+  | `pqcshift/weak-crypto` | Below classical minimums |
+  | `pqcshift/quantum-vulnerable-signature` | RSA, ECDSA, EdDSA, DSA used to sign or verify |
+  | `pqcshift/quantum-vulnerable-key-establishment` | RSA, DH, ECDH, X25519 used to agree on or transport keys |
+  | `pqcshift/quantum-vulnerable-unknown-purpose` | A quantum-vulnerable key whose use the source does not show |
+  | `pqcshift/unresolved-algorithm` | Algorithm decided at runtime |
+  | `pqcshift/tls-classical-key-exchange` | TLS groups pinned to classical curves |
+  | `pqcshift/tls-runtime-key-exchange` | TLS relying on the runtime's default groups |
+  | `pqcshift/policy-strength` | Adequate in general, below what an enabled pack requires |
 
 - **Level**: the worst policy level, so `--as-of` and pack choice change levels, never results.
 - **Message**: what was found and for which purpose, then the migration summary.
-- **Fingerprints**: `partialFingerprints["pqshiftFingerprint/v1"]`, so code scanning tracks a result across
+- **Fingerprints**: `partialFingerprints["pqcshiftFingerprint/v1"]`, so code scanning tracks a result across
   line moves.
 - **Suppressions**: suppressed findings carry `suppressions: [{ kind: "external", status: "accepted",
   justification }]`.
-- **Properties**: `pqshift/id`, `pqshift/detection-rule`, `pqshift/algorithm`, `pqshift/purpose`,
-  `pqshift/quantum`, `pqshift/classical`, `pqshift/action`, `pqshift/confidence`, `pqshift/scope`,
-  `pqshift/policy` (`pack:rule:level`), `pqshift/targets`; tags include `post-quantum` for
+- **Properties**: `pqcshift/id`, `pqcshift/detection-rule`, `pqcshift/algorithm`, `pqcshift/purpose`,
+  `pqcshift/quantum`, `pqcshift/classical`, `pqcshift/action`, `pqcshift/confidence`, `pqcshift/scope`,
+  `pqcshift/policy` (`pack:rule:level`), `pqcshift/targets`; tags include `post-quantum` for
   quantum-vulnerable results. Run properties record the as-of date and packs.
 - **Paths**: relative to `%SRCROOT%`.
 
 ## Markdown migration plan
 
-`pqshift plan` writes a plan a team can turn into tickets. Findings are ordered by evidence, not by a score:
+`pqcshift plan` writes a plan a team can turn into tickets. Findings are ordered by evidence, not by a score:
 
 1. **Committed private keys**: rotate.
 2. **Broken today**, then **weak today**: fix regardless of quantum timelines.
@@ -131,8 +131,8 @@ Each item has the evidence (file, line, snippet), the classification and why, ca
 the purpose is known), preconditions, steps, validation, interoperability notes, rollback and references.
 Then come the cryptographic dependencies, coverage and limitations.
 
-If `pqshift.yaml` supplies all three planning inputs (`confidentialityLifetimeYears`, `migrationYears`,
-`scenarioCrqcYear`), the plan adds a Mosca's inequality section, labelled as *your* scenario. PQShift never
+If `pqcshift.yaml` supplies all three planning inputs (`confidentialityLifetimeYears`, `migrationYears`,
+`scenarioCrqcYear`), the plan adds a Mosca's inequality section, labelled as *your* scenario. PQCShift never
 supplies a quantum-computer date of its own.
 
 ## Terminal

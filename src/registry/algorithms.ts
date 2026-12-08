@@ -1,5 +1,5 @@
 /**
- * The cryptographic registry: one entry per algorithm family PQShift reasons about. Quantum and
+ * The cryptographic registry: one entry per algorithm family PQCShift reasons about. Quantum and
  * classical status are separate questions and are answered separately. Classical status can depend
  * on parameters (RSA-1024 vs RSA-3072), so it is a function of the observed parameters.
  *

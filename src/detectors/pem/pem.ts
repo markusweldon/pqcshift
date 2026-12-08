@@ -254,7 +254,7 @@ export function detectPem(path: string, source: string): Observation[] {
       const params: CryptoParams = {};
       if (info.bits) params.keySize = info.bits;
       if (info.curve) params.curve = info.curve;
-      const notes = ['A private key is committed to the repository. Treat it as compromised: rotate it and remove it from history. PQShift reports only its type and size.'];
+      const notes = ['A private key is committed to the repository. Treat it as compromised: rotate it and remove it from history. PQCShift reports only its type and size.'];
       if (!info.alg) notes.push(label === 'ENCRYPTED PRIVATE KEY' ? 'Encrypted key: algorithm not readable without the passphrase.' : 'Key format not recognized: algorithm not read.');
       else if (label === 'OPENSSH PRIVATE KEY') notes.push('Type and size read from the key\'s public section (openssh-key-v1 header).');
       out.push({ ...base(line, 'private-key'), snippet: `-----BEGIN ${label}----- (${info.alg ?? 'unknown'}${info.bits ? `-${info.bits}` : ''}${info.curve ? ` ${info.curve}` : ''}, contents not read)`, algorithmRaw: info.alg, algorithm: info.alg, params, operation: 'key-import', purpose: info.alg === 'Ed25519' || info.alg === 'ML-DSA' || (label === 'OPENSSH PRIVATE KEY' && info.alg) ? 'authentication' : 'unknown', resolution: info.alg ? 'resolved' : 'unresolved', confidence: 'high', notes });

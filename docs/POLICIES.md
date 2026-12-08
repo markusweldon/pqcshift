@@ -5,27 +5,27 @@ A **policy pack** says *what that means for you*: a level (`error`, `warning`, `
 named standard, as of a date. Findings never change between packs; only levels do.
 
 ```sh
-pqshift policy list                      # built-in packs, versions and sources
-pqshift policy show nist-ir-8547         # rules, levels, dates
-pqshift policy show policy/acme.yaml     # validate and show a custom pack
-pqshift policy check                     # evaluate policies only; exit 1 on failure (CI)
-pqshift scan --policy nist-ir-8547 cnsa-2.0 --as-of 2031-01-01
+pqcshift policy list                      # built-in packs, versions and sources
+pqcshift policy show nist-ir-8547         # rules, levels, dates
+pqcshift policy show policy/acme.yaml     # validate and show a custom pack
+pqcshift policy check                     # evaluate policies only; exit 1 on failure (CI)
+pqcshift scan --policy nist-ir-8547 cnsa-2.0 --as-of 2031-01-01
 ```
 
 ## Built-in packs
 
 Every pack records its source, whether that source was read directly (`primary`) or through summaries
-(`secondary`), and the date it was retrieved. `pqshift policy show <id>` prints all of it.
+(`secondary`), and the date it was retrieved. `pqcshift policy show <id>` prints all of it.
 
 | Pack | Version | Default | Source | Verification |
 |---|---|:---:|---|---|
-| `pqshift-baseline` | `2026.12` | ✓ | [NIST SP 800-131A Rev. 2](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final) and IETF deprecations | primary |
+| `pqcshift-baseline` | `2026.12` | ✓ | [NIST SP 800-131A Rev. 2](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final) and IETF deprecations | primary |
 | `nist-ir-8547` | `2026-10-final` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, October 2026), Tables 2, 4, 6–8, §3.2, §4.1 | primary |
 | `us-omb-m-26-15` | `2026-10` | | NIST IR 8547 Executive Summary and §4.1.2, citing EO 14412 and OMB M-26-15 | primary (the memorandum itself was not read) |
 | `cnsa-2.0` | `2026-12` | | [NSA CNSA 2.0](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF) and FAQ | algorithms **primary** (PP-26-4956 Appendix Table I); dates **secondary**: the CNSA 2.0 FAQ refused automated download |
 | `nsa-pp-26-4956` | `2026-12-v1.0` | | [NSA PP-26-4956: Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), December 2026, actions 1–6 and Appendix | primary |
 
-### `pqshift-baseline`: classical hygiene
+### `pqcshift-baseline`: classical hygiene
 
 Cryptography that is unsafe today, with or without a quantum computer.
 
@@ -115,7 +115,7 @@ the day *after* the date in the rule, so `disallowedAfter: 2035-12-31` makes a f
 2036-01-01. To see what a deadline will do to your codebase before it arrives:
 
 ```sh
-pqshift scan --as-of 2036-01-01 --fail-on error
+pqcshift scan --as-of 2036-01-01 --fail-on error
 ```
 
 The as-of date and pack versions are recorded in every output (JSON `asOf` and `policies`, CBOM metadata
@@ -134,12 +134,12 @@ Paths are classified as `production`, `test`, `example` or `vendored` (see [ARCH
 
 ## Configuration
 
-`pqshift.yaml` (or `.pqshift.yaml`) in the scanned directory, or `--config <file>`. `pqshift init` writes a
+`pqcshift.yaml` (or `.pqcshift.yaml`) in the scanned directory, or `--config <file>`. `pqcshift init` writes a
 commented one. Every key is optional; unknown keys are rejected so a typo fails instead of silently doing
 nothing.
 
 ```yaml
-policies: [pqshift-baseline, nist-ir-8547]   # built-in packs, in order
+policies: [pqcshift-baseline, nist-ir-8547]   # built-in packs, in order
 customPolicies: [policy/acme.yaml]           # paths relative to this file
 failOn: error                                # error | warning | note | none
 asOf: "2031-01-01"                           # default: today
@@ -184,7 +184,7 @@ which is intended. Use `path` with `algorithm` for a broader, deliberate decisio
 
 ## Custom packs
 
-A pack is YAML validated against a strict schema (`src/policy/types.ts`). `pqshift policy show <file>.yaml`
+A pack is YAML validated against a strict schema (`src/policy/types.ts`). `pqcshift policy show <file>.yaml`
 validates one and prints it; list it under `customPolicies` to use it. With `policies: []`, only your
 custom packs apply.
 

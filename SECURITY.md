@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through GitHub's
-[private vulnerability reporting](https://github.com/markusweldon/pqshift/security/advisories/new). Do
+[private vulnerability reporting](https://github.com/markusweldon/pqcshift/security/advisories/new). Do
 not open a public issue.
 
 Include what you found, how to reproduce it (a minimal repository or file is ideal), and the impact. We aim
@@ -11,7 +11,7 @@ to acknowledge reports within three working days and to agree a disclosure date 
 
 ## Supported versions
 
-PQShift is alpha. Security fixes go into the latest release only.
+PQCShift is alpha. Security fixes go into the latest release only.
 
 ## In scope
 
@@ -26,7 +26,7 @@ PQShift is alpha. Security fixes go into the latest release only.
 ## Out of scope
 
 - Missed detections and false positives in general: please open an ordinary issue with a sample.
-- Vulnerabilities in the scanned code (that is what PQShift reports).
+- Vulnerabilities in the scanned code (that is what PQCShift reports).
 - Findings that require a compromised machine or Node.js runtime.
 
 The design and its controls are described in [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).

@@ -26,10 +26,10 @@ jobs:
       - run: npm run site:build
       - name: Smoke-test the bundle
         run: |
-          node dist/pqshift.mjs --version
-          node dist/pqshift.mjs scan test/fixtures/project --fail-on none
-          node dist/pqshift.mjs export test/fixtures/project -f sarif -o pqshift.sarif
-          test -s pqshift.sarif
+          node dist/pqcshift.mjs --version
+          node dist/pqcshift.mjs scan test/fixtures/project --fail-on none
+          node dist/pqcshift.mjs export test/fixtures/project -f sarif -o pqcshift.sarif
+          test -s pqcshift.sarif
       - name: Generated files are up to date
         run: |
           npm run docs:rules
@@ -47,10 +47,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
-      - run: node dist/pqshift.mjs scan . --exclude test/fixtures benchmarks --format sarif --output pqshift.sarif --fail-on error
+      - run: node dist/pqcshift.mjs scan . --exclude test/fixtures benchmarks --format sarif --output pqcshift.sarif --fail-on error
       - uses: github/codeql-action/upload-sarif@v3
         if: always() && github.event_name == 'push'
         continue-on-error: true
         with:
-          sarif_file: pqshift.sarif
-          category: pqshift
+          sarif_file: pqcshift.sarif
+          category: pqcshift

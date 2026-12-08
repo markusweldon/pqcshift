@@ -19,7 +19,7 @@ export function loadScan(path: string): ScanResult {
     throw new BaselineError(`${path}: ${e instanceof Error ? e.message : String(e)}`);
   }
   if (!data || typeof data !== 'object' || (data as ScanResult).format !== SCAN_FORMAT || !Array.isArray((data as ScanResult).findings)) {
-    throw new BaselineError(`${path}: not a PQShift scan (expected "format": "${SCAN_FORMAT}"). Create one with \`pqshift scan --format json\` or \`pqshift baseline create\`.`);
+    throw new BaselineError(`${path}: not a PQCShift scan (expected "format": "${SCAN_FORMAT}"). Create one with \`pqcshift scan --format json\` or \`pqcshift baseline create\`.`);
   }
   return data as ScanResult;
 }

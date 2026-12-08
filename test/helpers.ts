@@ -17,7 +17,7 @@ afterEach(() => {
 
 /** A temporary directory with the given files. Removed after the test. */
 export function tempProject(files: Record<string, string>): string {
-  const dir = mkdtempSync(join(tmpdir(), 'pqshift-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'pqcshift-test-'));
   temps.push(dir);
   for (const [p, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, p)), { recursive: true });

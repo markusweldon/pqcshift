@@ -7,13 +7,13 @@ import { thirdPartyLicenses } from '../scripts/licenses-plugin';
 const version = (JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')) as { version: string }).version;
 
 const stampVersion = (): Plugin => ({
-  name: 'pqshift-version',
-  transformIndexHtml: (html) => html.replaceAll('%PQSHIFT_VERSION%', version),
+  name: 'pqcshift-version',
+  transformIndexHtml: (html) => html.replaceAll('%PQCSHIFT_VERSION%', version),
 });
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   publicDir: 'public',
-  plugins: [stampVersion(), thirdPartyLicenses('the pqshift.vercel.app website')],
+  plugins: [stampVersion(), thirdPartyLicenses('the pqcshift.dev website')],
   build: { outDir: 'dist', emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 2000 },
 });

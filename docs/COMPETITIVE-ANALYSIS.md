@@ -1,11 +1,11 @@
 # Competitive analysis
 
 Finding cryptography in code is not new, and post-quantum scanners appeared quickly after NIST published
-FIPS 203, 204 and 205. This page compares PQShift with the open-source tools we found, from their own
+FIPS 203, 204 and 205. This page compares PQCShift with the open-source tools we found, from their own
 READMEs and documentation as read on 2026-12-03. Projects move fast; if something here is out of date,
 please open an issue or a pull request and we will correct it.
 
-We have not benchmarked these tools against each other, so nothing below claims PQShift is more accurate
+We have not benchmarked these tools against each other, so nothing below claims PQCShift is more accurate
 than any of them.
 
 ## The tools
@@ -26,18 +26,18 @@ than any of them.
 
 Being honest about this is the point of the page.
 
-- **Languages.** PQShift analyzes JavaScript, TypeScript, Python, Java and Go. pqc-tools covers 14
-  languages; PQC-MAT and others cover C and C++, and several tools cover Rust and C#, which PQShift only
+- **Languages.** PQCShift analyzes JavaScript, TypeScript, Python, Java and Go. pqc-tools covers 14
+  languages; PQC-MAT and others cover C and C++, and several tools cover Rust and C#, which PQCShift only
   counts.
 - **Beyond source code.** CBOMkit-theia scans container images; ShorStop reads configuration files and
-  many manifest formats; open-quantum-secure, PostQuant and pqc-tools probe live TLS endpoints. PQShift
+  many manifest formats; open-quantum-secure, PostQuant and pqc-tools probe live TLS endpoints. PQCShift
   reads source, PEM files and npm, PyPI, Go and Maven/Gradle manifests, and makes no network connections.
 - **Ecosystem.** CBOMkit is the most established CBOM toolset and integrates with SonarQube. pqc-tools ships more MCP tools and an optional LLM triage step.
-- **Maturity.** PQShift is alpha.
+- **Maturity.** PQCShift is alpha.
 
-## Where PQShift is different
+## Where PQCShift is different
 
-| | PQShift | Common elsewhere |
+| | PQCShift | Common elsewhere |
 |---|---|---|
 | **How detection works** | Real syntax trees for every supported language, with scope-aware binding resolution (imports, aliases, shadowing) and bounded constant propagation, so `createHash(ALG)` resolves when `ALG` is a constant and a local `sign()` that shadows an import is not reported | Regular expressions or text patterns for some or all languages in several of the tools above |
 | **Purpose** | Every finding has a purpose that the API proves (sign, agree, encrypt, hash, derive). Unknown purpose means no automatic target, so ML-KEM is never offered for a signature or ML-DSA for key exchange | PQCensus shares this approach for Python |
@@ -48,11 +48,11 @@ Being honest about this is the point of the page.
 | **Unresolved is a result** | Runtime-decided algorithms are reported as `unresolved` with what to find out | Varies |
 | **Agents** | A read-only MCP server confined to its workspace, with untrusted-content instructions and a scan → explain → change → verify loop | Some tools offer MCP; pqc-tools has a larger tool set |
 | **Install footprint** | One bundled npm package, zero runtime dependencies | Varies |
-| **Remediation** | Hands SARIF to [OpenFix](https://github.com/markusweldon/openfix) to write the patch; `pqshift verify` confirms it | Varies |
+| **Remediation** | Hands SARIF to [OpenFix](https://github.com/markusweldon/openfix) to write the patch; `pqcshift verify` confirms it | Varies |
 
-## Where PQShift fits
+## Where PQCShift fits
 
-PQShift is for teams that need to answer *what do we migrate first, to what, and is it done?* for
+PQCShift is for teams that need to answer *what do we migrate first, to what, and is it done?* for
 JavaScript, TypeScript, Python, Java and Go services, in CI and in agent workflows. If you need C, C++ or Rust coverage,
 container images or endpoint scanning today, use one of the tools above alongside it: CycloneDX CBOMs from
 several tools can be combined.

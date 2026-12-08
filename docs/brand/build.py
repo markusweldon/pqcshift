@@ -1,5 +1,5 @@
 # ruff: noqa: E501
-"""Build the PQShift brand images in docs/assets/.
+"""Build the PQCShift brand images in docs/assets/.
 
 Run from the repository root:
 
@@ -253,7 +253,7 @@ def headline(c: Canvas, T: dict, x, y, size, plain: str, hl: str = "", ls=-0.02,
 
 def header(c: Canvas, T: dict, eyebrow: str, title: tuple[str, str], chip_parts) -> None:
     mark(c, 32, 30, 46, T["tile"], T["tile_ink"])
-    c.spans(94, 44, [("PQSHIFT", T["text"], 700), ("  /  " + eyebrow, T["faint"], 500)], 12, font="mono", ls=0.14)
+    c.spans(94, 44, [("PQCSHIFT", T["text"], 700), ("  /  " + eyebrow, T["faint"], 500)], 12, font="mono", ls=0.14)
     headline(c, T, 93, 75, 28, *title)
     # terminal-style chip on the right
     w = sum(measure(p[0], 15, "mono", 500) for p in chip_parts) + 36
@@ -326,16 +326,16 @@ def tag(c, T, x, y, s, fg, bg, size=12.5, font="mono", weight=500, h=24):
 
 
 def logo(T: dict) -> str:
-    c = Canvas(640, 180, "PQShift")
+    c = Canvas(640, 180, "PQCShift")
     background(c, T)
     mark(c, 36, 38, 104, T["tile"], T["tile_ink"])
-    headline(c, T, 164, 106, 68, "PQ", "Shift", ls=-0.035)
+    headline(c, T, 164, 106, 68, "PQC", "Shift", ls=-0.035)
     c.text(167, 140, "post-quantum migration, verified", 17, T["muted"], font="mono", weight=500, ls=-0.01)
     return c.svg()
 
 
 def mark_svg() -> str:
-    c = Canvas(64, 64, "PQShift")
+    c = Canvas(64, 64, "PQCShift")
     mark(c, 0, 0, 64, INK, LIME)
     return c.svg()
 
@@ -346,11 +346,11 @@ def mark_svg() -> str:
 
 
 def how_it_works(T: dict) -> str:
-    c = Canvas(1280, 700, "How PQShift works: discover, classify, evaluate, plan, verify.")
+    c = Canvas(1280, 700, "How PQCShift works: discover, classify, evaluate, plan, verify.")
     background(c, T, glow_at=(0.85, 0.0))
     header(
         c, T, "HOW IT WORKS", ("Find it. Plan it. ", "Prove it."),
-        [("$ ", T["lime_text"], 700), ("npx pqshift ", T["text"]), ("scan", T["muted"])],
+        [("$ ", T["lime_text"], 700), ("npx pqcshift ", T["text"]), ("scan", T["muted"])],
     )
 
     X0, W, GAP, Y, H = 32, 220, 29, 160, 380
@@ -367,7 +367,7 @@ def how_it_works(T: dict) -> str:
         pill(c, mid, 112, label, fg, T[acc + "_tint"], center=True)
 
     titles = ["Discover", "Classify", "Evaluate", "Plan", "Verify"]
-    footers = ["never runs your code", "registry + reasons", "--as-of 2036-01-01", "pqshift plan", "pqshift verify"]
+    footers = ["never runs your code", "registry + reasons", "--as-of 2036-01-01", "pqcshift plan", "pqcshift verify"]
     for i, x in enumerate(cols):
         acc = T[accents[i]]
         hero = i == 4
@@ -471,14 +471,14 @@ def how_it_works(T: dict) -> str:
 
 
 def social(T: dict) -> str:
-    c = Canvas(1280, 640, "PQShift")
+    c = Canvas(1280, 640, "PQCShift")
     background(c, T, glow_at=(0.95, 0.05), card=False)
     mark(c, 96, 128, 132, T["tile"], T["tile_ink"])
-    headline(c, T, 262, 226, 112, "PQ", "Shift", ls=-0.035)
+    headline(c, T, 262, 226, 112, "PQC", "Shift", ls=-0.035)
     c.text(100, 354, "Every key that breaks on Q-Day.", 50, T["text"], weight=700, ls=-0.025)
     c.text(100, 414, "Found, planned and verified.", 50, T["lime"], weight=700, ls=-0.025)
     c.text(102, 470, "Local-first cryptographic discovery and post-quantum", 24, T["muted"])
-    c.text(102, 504, "migration for JavaScript, TypeScript and Python.", 24, T["muted"])
+    c.text(102, 504, "migration for code, certificates, SSH and TLS config.", 24, T["muted"])
 
     x, y, w, h = 900, 118, 300, 380
     c.defs.append('<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>')
@@ -498,7 +498,7 @@ def social(T: dict) -> str:
     c.line(x + 24, y + 290, x + w - 24, y + 290, T["line"])
     pill(c, x + 24, y + 312, "VERIFIED", INK, T["lime"], size=12, h=26)
     c.text(x + w - 24, y + 330, "after the change", 13, T["muted"], font="mono", weight=500, anchor="end")
-    c.spans(102, 572, [("$ ", T["lime_text"], 700), ("npx pqshift ", T["text"]), ("scan", T["muted"]), ("   ·   github.com/markusweldon/pqshift", T["faint"])], 20, font="mono")
+    c.spans(102, 572, [("$ ", T["lime_text"], 700), ("npx pqcshift ", T["text"]), ("scan", T["muted"]), ("   ·   github.com/markusweldon/pqcshift", T["faint"])], 20, font="mono")
     return c.svg()
 
 

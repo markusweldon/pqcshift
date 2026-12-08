@@ -1,9 +1,9 @@
 /**
  * Bundles the CLI and MCP server into one file with no runtime dependencies (Node built-ins only):
  *
- *   npm run build    dist/pqshift.mjs, the `bin` of the npm package
+ *   npm run build    dist/pqcshift.mjs, the `bin` of the npm package
  *
- * Everything is bundled so `npx pqshift` installs nothing else: no transitive dependency is
+ * Everything is bundled so `npx pqcshift` installs nothing else: no transitive dependency is
  * fetched or executed at install or run time.
  */
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ import { thirdPartyLicenses } from './scripts/licenses-plugin';
 const here = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
-  plugins: [thirdPartyLicenses('pqshift.mjs')],
+  plugins: [thirdPartyLicenses('pqcshift.mjs')],
   root: here,
   logLevel: 'warn',
   publicDir: false,
@@ -25,7 +25,7 @@ export default defineConfig({
     minify: false,
     rolldownOptions: {
       output: {
-        entryFileNames: 'pqshift.mjs',
+        entryFileNames: 'pqcshift.mjs',
         banner: '#!/usr/bin/env node',
         codeSplitting: false,
       },

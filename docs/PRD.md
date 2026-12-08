@@ -1,6 +1,6 @@
-# PQShift: product requirements
+# PQCShift: product requirements
 
-**Status:** v0.1 (alpha) implemented. This document states what PQShift is for and what it must do; the
+**Status:** v0.1 (alpha) implemented. This document states what PQCShift is for and what it must do; the
 [implementation plan](IMPLEMENTATION-PLAN.md) tracks what is built.
 
 ## Problem
@@ -111,7 +111,7 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
 
 ### Distribution (must)
 
-- R23. `npx pqshift` with no runtime dependencies; Node 22.12 or later.
+- R23. `npx pqcshift` with no runtime dependencies; Node 22.12 or later.
 - R24. A GitHub Actions example; the SARIF upload path documented.
 
 ### Later (should)
@@ -127,7 +127,7 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
 - Predicting when a cryptographically relevant quantum computer will exist.
 - Implementing cryptography, or recommending specific libraries beyond the standards.
 - Probing live endpoints from the engine (network access breaks local-first determinism).
-- Rewriting code. Remediation belongs to OpenFix; PQShift verifies the result.
+- Rewriting code. Remediation belongs to OpenFix; PQCShift verifies the result.
 
 ## Success measures
 
@@ -136,11 +136,11 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
 - 100% precision and recall on the annotated corpus, with every rule covered by positive and negative cases
   (regression measure, not an accuracy claim).
 - A 500-file repository scans in about a second on one core.
-- An agent can complete scan → change → verify through MCP without reading PQShift's documentation.
+- An agent can complete scan → change → verify through MCP without reading PQCShift's documentation.
 
 ## Family
 
-PQShift is part of a family with one stance, *models propose, code verifies*:
+PQCShift is part of a family with one stance, *models propose, code verifies*:
 [CVErdict](https://github.com/markusweldon/cverdict) gives every CVE a verdict with receipts;
-[OpenFix](https://github.com/markusweldon/openfix) turns scanner findings into verified fixes; PQShift finds
+[OpenFix](https://github.com/markusweldon/openfix) turns scanner findings into verified fixes; PQCShift finds
 every key that breaks on Q-Day, plans the migration and verifies it.

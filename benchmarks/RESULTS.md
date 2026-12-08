@@ -1,10 +1,10 @@
 # Benchmark results
 
-PQShift 0.1.0 on Node v22.23.5, 2026-12-06. Reproduce with `npm run bench`.
+PQCShift 0.1.0 on Node v22.23.5, 2026-12-06. Reproduce with `npm run bench`.
 
 ## Detection on the annotated corpus
 
-The corpus (`test/fixtures/detect`) annotates every line that must produce a finding; every other line must produce none. It was written by the PQShift authors to cover each rule, so these numbers catch regressions; they are **not** an independent accuracy measurement.
+The corpus (`test/fixtures/detect`) annotates every line that must produce a finding; every other line must produce none. It was written by the PQCShift authors to cover each rule, so these numbers catch regressions; they are **not** an independent accuracy measurement.
 
 | | |
 |---|---:|

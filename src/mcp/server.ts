@@ -22,7 +22,7 @@ import { BUILTIN_PACKS, DEFAULT_PACKS } from '../policy/packs';
 export const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
 export const MCP_INSTRUCTIONS = [
-  'PQShift finds cryptography in JavaScript, TypeScript, Python, Java and Go code, says whether it is broken today or quantum-vulnerable, and plans and verifies post-quantum migrations. Everything is deterministic and local: statuses come from a versioned registry and policy packs, not from a model.',
+  'PQCShift finds cryptography in JavaScript, TypeScript, Python, Java and Go code, says whether it is broken today or quantum-vulnerable, and plans and verifies post-quantum migrations. Everything is deterministic and local: statuses come from a versioned registry and policy packs, not from a model.',
   'Workflow for a migration: call scan, read explain_finding for the finding you will change, make the change, then call verify_migration with the scan_id from before. Report the verdicts as they are; do not claim a migration is done unless verify_migration passes.',
   'Before writing new cryptographic code, call check_algorithm with the algorithm and its purpose.',
   'Never offer ML-KEM for signatures or ML-DSA for key establishment. When a finding\'s purpose is unknown, find out how the key is used before choosing a target.',
@@ -34,7 +34,7 @@ const PAGE = 100;
 
 const PURPOSES = ['authentication', 'key-establishment', 'data-encryption', 'integrity', 'password-storage', 'key-derivation', 'transport-security', 'non-security', 'unknown'] as const;
 const relPath = z.string().max(1024).optional().describe('Directory to scan, relative to the workspace root. Default: the root.');
-const policies = z.array(z.string().max(64)).min(1).max(8).optional().describe(`Policy packs, replacing the configured ones. Built-in: ${Object.keys(BUILTIN_PACKS).join(', ')}. Default: pqshift.yaml, else ${DEFAULT_PACKS.join(', ')}.`);
+const policies = z.array(z.string().max(64)).min(1).max(8).optional().describe(`Policy packs, replacing the configured ones. Built-in: ${Object.keys(BUILTIN_PACKS).join(', ')}. Default: pqcshift.yaml, else ${DEFAULT_PACKS.join(', ')}.`);
 const asOf = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Evaluate phased policies as of this date (YYYY-MM-DD), e.g. 2031-01-01 to preview deprecation.');
 const scanId = z.string().max(64).describe('A scan_id returned by scan in this session.');
 
@@ -105,7 +105,7 @@ export function createServer(root: string): McpServer {
   const latestOrScan = (id: string | undefined, path: string | undefined) => (id ? stored(id) : doScan(path));
 
   const server = new McpServer(
-    { name: 'io.github.markusweldon/pqshift', title: 'PQShift', version: VERSION },
+    { name: 'io.github.markusweldon/pqcshift', title: 'PQCShift', version: VERSION },
     { capabilities: { tools: { listChanged: false } }, instructions: MCP_INSTRUCTIONS },
   );
 
@@ -116,7 +116,7 @@ export function createServer(root: string): McpServer {
         return run(args);
       } catch (e) {
         if (e instanceof UsageError || e instanceof ConfigError || e instanceof BaselineError) return failure(e.message);
-        return failure(`PQShift could not answer: ${e instanceof Error ? e.message : String(e)}`);
+        return failure(`PQCShift could not answer: ${e instanceof Error ? e.message : String(e)}`);
       }
     });
   };
@@ -191,7 +191,7 @@ export function createServer(root: string): McpServer {
     'Rescan and compare with an earlier scan. Each targeted finding is verified (replaced by something appropriate for the same purpose), resolved (gone), open, inappropriate (for example ML-KEM where a signature is needed), still-vulnerable or weakened; new broken or quantum-vulnerable usages are regressions. pass is true only when every target is verified or resolved and there are no regressions.',
     z.object({
       baseline_scan_id: scanId.optional().describe('The scan from before the change.'),
-      baseline_file: z.string().max(1024).optional().describe('Or a baseline JSON file in the workspace (pqshift baseline create).'),
+      baseline_file: z.string().max(1024).optional().describe('Or a baseline JSON file in the workspace (pqcshift baseline create).'),
       targets: z.array(z.string().min(6).max(80)).max(200).optional().describe('Finding ids that were meant to be fixed. Default: every finding that needed action.'),
       path: relPath,
     }),

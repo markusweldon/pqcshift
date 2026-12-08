@@ -111,11 +111,11 @@ export function toCbom(r: ScanResult): object {
         })),
       },
       properties: [
-        { name: 'pqshift:quantum-status', value: f.quantum },
-        { name: 'pqshift:classical-status', value: f.classical },
-        { name: 'pqshift:purpose', value: [...new Set(fs.map((x) => x.purpose))].sort().join(',') },
-        { name: 'pqshift:migration-action', value: f.migration.action },
-        { name: 'pqshift:finding-ids', value: fs.map((x) => x.id).join(',') },
+        { name: 'pqcshift:quantum-status', value: f.quantum },
+        { name: 'pqcshift:classical-status', value: f.classical },
+        { name: 'pqcshift:purpose', value: [...new Set(fs.map((x) => x.purpose))].sort().join(',') },
+        { name: 'pqcshift:migration-action', value: f.migration.action },
+        { name: 'pqcshift:finding-ids', value: fs.map((x) => x.id).join(',') },
       ],
     });
     for (const x of fs) {
@@ -152,7 +152,7 @@ export function toCbom(r: ScanResult): object {
         },
       },
       evidence: { occurrences: findings.filter((x) => x.certificate?.sha256 === hash).map((x) => ({ location: x.location.path, line: x.location.line })) },
-      properties: [{ name: 'pqshift:finding-ids', value: findings.filter((x) => x.certificate?.sha256 === hash).map((x) => x.id).join(',') }],
+      properties: [{ name: 'pqcshift:finding-ids', value: findings.filter((x) => x.certificate?.sha256 === hash).map((x) => x.id).join(',') }],
     });
   }
 
@@ -170,7 +170,7 @@ export function toCbom(r: ScanResult): object {
       type: 'library', 'bom-ref': lr, name: l.library.name,
       ...(exact && version ? { version } : {}),
       purl: `pkg:${l.library.ecosystem}/${encodeURIComponent(l.library.name).replaceAll('%2F', '/')}${exact && version ? `@${version}` : ''}`,
-      properties: [{ name: 'pqshift:declared-in', value: l.manifest }, ...(l.library.version ? [{ name: 'pqshift:version-range', value: l.library.version }] : []), { name: 'pqshift:quantum-status', value: l.quantum }],
+      properties: [{ name: 'pqcshift:declared-in', value: l.manifest }, ...(l.library.version ? [{ name: 'pqcshift:version-range', value: l.library.version }] : []), { name: 'pqcshift:quantum-status', value: l.quantum }],
     });
   }
   const appRef = 'application';
@@ -187,9 +187,9 @@ export function toCbom(r: ScanResult): object {
     version: 1,
     metadata: {
       timestamp: r.startedAt,
-      tools: { components: [{ type: 'application', name: 'pqshift', version: r.tool.version, externalReferences: [{ type: 'website', url: 'https://github.com/markusweldon/pqshift' }] }] },
+      tools: { components: [{ type: 'application', name: 'pqcshift', version: r.tool.version, externalReferences: [{ type: 'website', url: 'https://github.com/markusweldon/pqcshift' }] }] },
       component: { type: 'application', 'bom-ref': appRef, name: r.target },
-      properties: [{ name: 'pqshift:as-of', value: r.asOf }, { name: 'pqshift:policies', value: r.policies.map((p) => `${p.id}@${p.version}`).join(',') }],
+      properties: [{ name: 'pqcshift:as-of', value: r.asOf }, { name: 'pqcshift:policies', value: r.policies.map((p) => `${p.id}@${p.version}`).join(',') }],
     },
     components: [...components, ...[...libs.values()]],
     dependencies,

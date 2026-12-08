@@ -1,7 +1,7 @@
-PQShift
+PQCShift
 Copyright 2026 Markus Weldon
 
-PQShift is licensed under the MIT License (see LICENSE). The files below keep their own licenses.
+PQCShift is licensed under the MIT License (see LICENSE). The files below keep their own licenses.
 
 schemas/vendor/bom-1.7.schema.json, cryptography-defs.schema.json, spdx.schema.json and
 jsf-0.82.schema.json are from the CycloneDX specification (https://github.com/CycloneDX/specification),
@@ -11,5 +11,5 @@ Copyright OWASP Foundation, licensed under the Apache License, Version 2.0
 schemas/vendor/sarif-schema-2.1.0.json is from the OASIS Static Analysis Results Interchange
 Format (SARIF) Version 2.1.0 standard, Copyright OASIS Open, published under the OASIS IPR Policy.
 
-The published bundle (dist/pqshift.mjs) includes third-party packages; their licenses are in
+The published bundle (dist/pqcshift.mjs) includes third-party packages; their licenses are in
 dist/THIRD-PARTY-LICENSES.txt.
