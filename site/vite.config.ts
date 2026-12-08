@@ -14,6 +14,6 @@ const stampVersion = (): Plugin => ({
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   publicDir: 'public',
-  plugins: [stampVersion(), thirdPartyLicenses('the pqshift.dev website')],
+  plugins: [stampVersion(), thirdPartyLicenses('the pqshift.vercel.app website')],
   build: { outDir: 'dist', emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 2000 },
 });

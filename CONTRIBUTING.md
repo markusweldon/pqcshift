@@ -19,7 +19,7 @@ npm test
 npm run pqshift -- scan path/to/repo
 ```
 
-The website (pqshift.dev) lives in `site/`. `npm run site:dev` serves it locally; its playground runs the
+The website (pqshift.vercel.app) lives in `site/`. `npm run site:dev` serves it locally; its playground runs the
 same engine as the CLI through `src/core/snippet.ts`, so the engine's browser-safe modules must not import
 Node built-ins (a test enforces this). Text on the site that shows command output must be copied from a
 real run, not written by hand.
