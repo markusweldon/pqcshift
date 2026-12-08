@@ -1,6 +1,7 @@
 name: Release
 
-# Publishes to npm with provenance when a version tag (v0.1.0, v0.2.0-beta.1, ...) is pushed.
+# Publishes to npm with provenance when a version tag (v0.1.0, v0.2.0-beta.1, ...) is pushed, or when a
+# release is published on github.com with a new tag.
 # Uses npm trusted publishing (OIDC): no npm token is stored anywhere. On npmjs.com, the pqcshift
 # package's trusted publisher must name this repository, this workflow file (release.yml) and the
 # GitHub environment "npm". Trusted publishing needs npm 11.5.1 or later and a public repository.
@@ -63,7 +64,12 @@ jobs:
         run: |
           prerelease=""
           case "${GITHUB_REF_NAME}" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "${GITHUB_REF_NAME}" dist/pqcshift.mjs dist/THIRD-PARTY-LICENSES.txt \
-            --title "${GITHUB_REF_NAME}" --generate-notes $prerelease
+          # A release made on github.com (which creates the tag) gets the build attached instead.
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/pqcshift.mjs dist/THIRD-PARTY-LICENSES.txt --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/pqcshift.mjs dist/THIRD-PARTY-LICENSES.txt \
+              --title "${GITHUB_REF_NAME}" --generate-notes $prerelease
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
