@@ -5,3 +5,4 @@ coverage/
 .pqcshift/
 *.log
 .DS_Store
+__pycache__/

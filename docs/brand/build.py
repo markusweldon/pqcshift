@@ -330,7 +330,7 @@ def logo(T: dict) -> str:
     background(c, T)
     mark(c, 36, 38, 104, T["tile"], T["tile_ink"])
     headline(c, T, 164, 106, 68, "PQC", "Shift", ls=-0.035)
-    c.text(167, 140, "post-quantum migration, verified", 17, T["muted"], font="mono", weight=500, ls=-0.01)
+    c.text(167, 140, "post-quantum cryptography migration, verified", 17, T["muted"], font="mono", weight=500, ls=-0.01)
     return c.svg()
 
 
