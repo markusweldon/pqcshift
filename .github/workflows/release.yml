@@ -57,6 +57,18 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
+      - name: Hold the old name (pqshift) for the project
+        # Publishes a code-free pointer package once, so `npx pqshift` can never run someone else's code.
+        run: |
+          if npm view pqshift version >/dev/null 2>&1; then
+            echo "::warning::pqshift already exists on npm. Check that it is ours: npm owner ls pqshift"
+          else
+            (cd packaging/npm-pqshift && npm publish --provenance --access public)
+            npm deprecate pqshift "PQShift is now PQCShift: use npx pqcshift"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
       - name: Create the GitHub release
         run: |
           prerelease=""

@@ -9,7 +9,7 @@ First release.
 
 - The project is named PQCShift (formerly PQShift): the package and command are `pqcshift`, the config
   file is `pqcshift.yaml`, the baseline lives in `.pqcshift/` and SARIF rule IDs start with `pqcshift/`.
-  The website is pqcshift.dev.
+  The website is pqcshift.dev. The old npm name `pqshift` is held as a code-free pointer to `pqcshift`.
 
 - Discovery for JavaScript, TypeScript, Python, Java and Go on syntax trees with binding resolution and
   constant propagation; PEM certificates and keys; npm, PyPI, Go module and Maven/Gradle manifests.
