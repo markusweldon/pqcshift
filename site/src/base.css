@@ -138,6 +138,7 @@ strong { font-weight: 700; color: var(--fg); }
   .tp svg { width: 10px; height: 10px; }
 }
 @media (max-width: 380px) { .trust { column-gap: 3px; } .tp { padding: 5px; font-size: 10.5px; } .tp-wide { display: none; } .tp-narrow { display: inline; } }
+.hero-kicker { margin: 0 0 10px; font-size: 12px; }
 .lede { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--muted); max-width: 640px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .cta.center { justify-content: center; }
