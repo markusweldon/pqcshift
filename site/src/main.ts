@@ -1,3 +1,4 @@
+import { inject } from '@vercel/analytics';
 import './style.css';
 import { SAMPLES } from './samples';
 import { initHero } from './hero';
@@ -375,3 +376,6 @@ function initTerm() {
   replay?.addEventListener('click', () => (reduced ? instant() : play()));
 }
 initTerm();
+
+// Vercel Web Analytics: cookieless page views, served from this origin.
+inject();
