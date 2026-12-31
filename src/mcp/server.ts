@@ -35,7 +35,7 @@ const PAGE = 100;
 const PURPOSES = ['authentication', 'key-establishment', 'data-encryption', 'integrity', 'password-storage', 'key-derivation', 'transport-security', 'non-security', 'unknown'] as const;
 const relPath = z.string().max(1024).optional().describe('Directory to scan, relative to the workspace root. Default: the root.');
 const policies = z.array(z.string().max(64)).min(1).max(8).optional().describe(`Policy packs, replacing the configured ones. Built-in: ${Object.keys(BUILTIN_PACKS).join(', ')}. Default: pqcshift.yaml, else ${DEFAULT_PACKS.join(', ')}.`);
-const asOf = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Evaluate phased policies as of this date (YYYY-MM-DD), e.g. 2031-01-01 to preview deprecation.');
+const asOf = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Evaluate phased policies as of this date (YYYY-MM-DD), e.g. 2028-01-01 to preview upcoming deadlines.');
 const scanId = z.string().max(64).describe('A scan_id returned by scan in this session.');
 
 function answer(value: object) {

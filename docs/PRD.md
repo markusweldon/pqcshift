@@ -5,9 +5,10 @@
 
 ## Problem
 
-NIST IR 8547 deprecates every quantum-vulnerable public-key algorithm (RSA, ECDSA, EdDSA, DH, ECDH) after
-2030 and disallows them after 2035. US federal high value assets have earlier deadlines, and CNSA 2.0 sets
-2030–2033 for national security systems. Data encrypted with classical key exchange today can be recorded
+NIST has deprecated elliptic curves below 384 bits (P-256, Ed25519) and disallows them after 2027; RSA,
+Diffie-Hellman and larger curves are deprecated after 2028, with disallowance planned after 2032 (schedule of
+December 30, 2026). US federal high value assets have their own deadlines, and CNSA 2.0 sets 2030–2033 for
+national security systems. Data encrypted with classical key exchange today can be recorded
 now and decrypted later.
 
 Every engineering organization therefore has to answer three questions, repeatedly, for code that changes
@@ -31,7 +32,7 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
 |---|---|
 | **Application engineer** | Run one command, see what matters in their service, get a concrete change to make |
 | **Security / AppSec engineer** | Inventory across repositories, policy gates in CI, results in GitHub code scanning, accepted risks with expiry |
-| **Platform / compliance lead** | A CBOM per release, mapping to NIST IR 8547 / OMB / CNSA dates, a plan leadership can read |
+| **Platform / compliance lead** | A CBOM per release, mapping to NIST / OMB / CNSA dates, a plan leadership can read |
 | **AI coding agent** | Structured, trustworthy tools to find, explain, change and verify; guardrails against false "done" |
 
 ## Principles
@@ -78,7 +79,7 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
 
 ### Policy (must)
 
-- R10. Built-in packs: classical baseline, NIST IR 8547 (default), OMB M-26-15, CNSA 2.0 and NSA PP-26-4956 (opt in).
+- R10. Built-in packs: classical baseline, the NIST transition schedule (default), OMB M-26-15, CNSA 2.0 and NSA PP-26-4956 (opt in).
 - R11. Phased levels evaluated as of a date; `--as-of` to preview.
 - R12. Custom packs in YAML with a strict schema; suppressions with reasons and expiry.
 - R13. Exit codes: 0 pass, 1 policy or verification failure, 2 operational error.

@@ -408,14 +408,14 @@ def how_it_works(T: dict) -> str:
 
     # 3 Evaluate
     x = cols[2]
-    for k, n in enumerate(["nist-ir-8547", "us-omb-m-26-15", "cnsa-2.0", "your-pack.yaml"]):
+    for k, n in enumerate(["nist-transitions", "us-omb-m-26-15", "cnsa-2.0", "your-pack.yaml"]):
         cy = Y + 86 + k * 34
         c.rect(x + 20, cy, 3, 24, 1.5, T["blue"])
         c.text(x + 32, cy + 17, n, 13.5, T["text"], font="mono")
     # timeline
     ty = Y + 262
     c.line(x + 24, ty, x + W - 24, ty, T["line"], 2)
-    for px, yr, col in [(x + 40, "today", "amber"), (x + 110, "2030", "amber"), (x + 180, "2035", "red")]:
+    for px, yr, col in [(x + 40, "today", "amber"), (x + 110, "2028", "amber"), (x + 180, "2032", "red")]:
         c.add(f'<circle cx="{f(px)}" cy="{f(ty)}" r="5" fill="{T[col]}"/>')
         c.text(px, ty + 24, yr, 12.5, T["muted"], font="mono", anchor="middle")
     c.text(x + 110, ty - 14, "deprecated", 11.5, T["faint"], font="mono", anchor="middle")
@@ -489,7 +489,7 @@ def social(T: dict) -> str:
     c.text(x + 24, y + 68, "RSA-2048 · signs JWTs", 19, T["text"], weight=700)
     c.text(x + 24, y + 90, "src/auth/tokens.ts:14", 13, T["muted"], font="mono", weight=500)
     c.line(x + 24, y + 110, x + w - 24, y + 110, T["line"])
-    rows = [("cross", "quantum", "vulnerable"), ("check", "classical", "adequate"), ("query", "NIST IR 8547", "error after 2035"), ("check", "target", "ML-DSA-65")]
+    rows = [("cross", "quantum", "vulnerable"), ("check", "classical", "adequate"), ("query", "NIST", "error after 2032"), ("check", "target", "ML-DSA-65")]
     for k, (kind, a, b) in enumerate(rows):
         cy = y + 142 + k * 36
         {"cross": cross, "check": check, "query": query}[kind](c, x + 34, cy - 5, 9.5, T)

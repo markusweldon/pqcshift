@@ -2,20 +2,20 @@
   "format": "pqcshift/scan/v1",
   "tool": {
     "name": "pqcshift",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "target": "project",
-  "startedAt": "2026-12-03T12:00:00.000Z",
+  "startedAt": "2026-12-31T12:00:00.000Z",
   "durationMs": 0,
-  "asOf": "2026-12-03",
+  "asOf": "2026-12-31",
   "policies": [
     {
       "id": "pqcshift-baseline",
       "version": "2026.12"
     },
     {
-      "id": "nist-ir-8547",
-      "version": "2026-10-final"
+      "id": "nist-transitions",
+      "version": "2026-12-30"
     }
   ],
   "context": {},
@@ -91,8 +91,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
@@ -112,16 +112,16 @@
           "message": "Below current classical minimums."
         },
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-QV-SIGNATURE",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-EC-384",
           "level": "warning",
-          "message": "Quantum-vulnerable signature: deprecated after 2030, disallowed after 2035 (IR 8547 Table 2).",
-          "deprecatedAfter": "2030-12-31",
-          "disallowedAfter": "2035-12-31",
+          "message": "P-384 and larger curves are deprecated after 2028, with disallowance planned after 2032. If the curve is below 384 bits, it is deprecated now and disallowed after 2027.",
+          "deprecatedAfter": "2028-12-31",
+          "disallowedAfter": "2032-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         }
@@ -216,8 +216,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
@@ -232,16 +232,16 @@
       "id": "PQS-afac44d3",
       "policy": [
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-QV-SIGNATURE",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-RSA-DH",
           "level": "warning",
-          "message": "Quantum-vulnerable signature: deprecated after 2030, disallowed after 2035 (IR 8547 Table 2).",
-          "deprecatedAfter": "2030-12-31",
-          "disallowedAfter": "2035-12-31",
+          "message": "RSA and finite-field Diffie-Hellman of 2048 bits or more are deprecated after 2028, with disallowance planned after 2032.",
+          "deprecatedAfter": "2028-12-31",
+          "disallowedAfter": "2032-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         }
@@ -304,8 +304,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
@@ -397,8 +397,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
@@ -413,16 +413,16 @@
       "id": "PQS-06276103",
       "policy": [
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-QV-KEY-ESTABLISHMENT",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-EC-384",
           "level": "warning",
-          "message": "Quantum-vulnerable key establishment: deprecated after 2030, disallowed after 2035 (IR 8547 Table 4). Application guidance may require earlier migration because of harvest-now-decrypt-later risk.",
-          "deprecatedAfter": "2030-12-31",
-          "disallowedAfter": "2035-12-31",
+          "message": "P-384 and larger curves are deprecated after 2028, with disallowance planned after 2032. If the curve is below 384 bits, it is deprecated now and disallowed after 2027.",
+          "deprecatedAfter": "2028-12-31",
+          "disallowedAfter": "2032-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         }
@@ -477,8 +477,8 @@
         "rollback": [],
         "references": [
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           },
           {
@@ -499,16 +499,16 @@
       "id": "PQS-00f25993",
       "policy": [
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-QV-UNKNOWN-PURPOSE",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-RSA-DH",
           "level": "warning",
-          "message": "Quantum-vulnerable key: whichever way it is used, IR 8547 deprecates it after 2030 and disallows it after 2035.",
-          "deprecatedAfter": "2030-12-31",
-          "disallowedAfter": "2035-12-31",
+          "message": "RSA and finite-field Diffie-Hellman of 2048 bits or more are deprecated after 2028, with disallowance planned after 2032.",
+          "deprecatedAfter": "2028-12-31",
+          "disallowedAfter": "2032-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         }
@@ -592,8 +592,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           },
           {
@@ -613,16 +613,16 @@
       "id": "PQS-3c9ac02c",
       "policy": [
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-QV-SIGNATURE",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-RSA-DH",
           "level": "warning",
-          "message": "Quantum-vulnerable signature: deprecated after 2030, disallowed after 2035 (IR 8547 Table 2).",
-          "deprecatedAfter": "2030-12-31",
-          "disallowedAfter": "2035-12-31",
+          "message": "RSA and finite-field Diffie-Hellman of 2048 bits or more are deprecated after 2028, with disallowance planned after 2032.",
+          "deprecatedAfter": "2028-12-31",
+          "disallowedAfter": "2032-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         }
@@ -706,8 +706,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           },
           {
@@ -727,16 +727,16 @@
       "id": "PQS-75b80ae3",
       "policy": [
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-QV-SIGNATURE",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-RSA-DH",
           "level": "warning",
-          "message": "Quantum-vulnerable signature: deprecated after 2030, disallowed after 2035 (IR 8547 Table 2).",
-          "deprecatedAfter": "2030-12-31",
-          "disallowedAfter": "2035-12-31",
+          "message": "RSA and finite-field Diffie-Hellman of 2048 bits or more are deprecated after 2028, with disallowance planned after 2032.",
+          "deprecatedAfter": "2028-12-31",
+          "disallowedAfter": "2032-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         }
@@ -799,8 +799,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
@@ -895,8 +895,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
@@ -911,17 +911,17 @@
       "id": "PQS-66756f51",
       "policy": [
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-QV-KEY-ESTABLISHMENT",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-X25519",
           "level": "warning",
-          "message": "Quantum-vulnerable key establishment: deprecated after 2030, disallowed after 2035 (IR 8547 Table 4). Application guidance may require earlier migration because of harvest-now-decrypt-later risk.",
-          "deprecatedAfter": "2030-12-31",
-          "disallowedAfter": "2035-12-31",
+          "message": "NIST does not approve X25519 or X448 on their own, and the December 30, 2026 joint statement puts curves other than P-384 and P-521 first in line for migration. This pack applies the date for curves below 384 bits. A hybrid with ML-KEM, such as X25519MLKEM768, is not affected.",
+          "deprecatedAfter": "2026-12-29",
+          "disallowedAfter": "2027-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
-            "status": "final"
+            "title": "ODNI, ONCD, NSA, CISA and NIST: Follow-Up Joint Statement on Post Quantum Cryptography (December 30, 2026)",
+            "url": "https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography",
+            "status": "guidance"
           }
         }
       ]
@@ -1000,8 +1000,8 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
@@ -1016,17 +1016,17 @@
       "id": "PQS-a9d5a572",
       "policy": [
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-QV-KEY-ESTABLISHMENT",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-X25519",
           "level": "warning",
-          "message": "Quantum-vulnerable key establishment: deprecated after 2030, disallowed after 2035 (IR 8547 Table 4). Application guidance may require earlier migration because of harvest-now-decrypt-later risk.",
-          "deprecatedAfter": "2030-12-31",
-          "disallowedAfter": "2035-12-31",
+          "message": "NIST does not approve X25519 or X448 on their own, and the December 30, 2026 joint statement puts curves other than P-384 and P-521 first in line for migration. This pack applies the date for curves below 384 bits. A hybrid with ML-KEM, such as X25519MLKEM768, is not affected.",
+          "deprecatedAfter": "2026-12-29",
+          "disallowedAfter": "2027-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
-            "status": "final"
+            "title": "ODNI, ONCD, NSA, CISA and NIST: Follow-Up Joint Statement on Post Quantum Cryptography (December 30, 2026)",
+            "url": "https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography",
+            "status": "guidance"
           }
         }
       ]
@@ -1076,8 +1076,8 @@
         "rollback": [],
         "references": [
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
@@ -1122,7 +1122,7 @@
       "quantum": "reduced",
       "classical": "broken",
       "quantumReason": "Hash; quantum attacks are not the issue.",
-      "classicalReason": "SHA-1 chosen-prefix collisions are practical; NIST deprecates it for all uses and disallows it in FIPS modules after 2030 (IR 8547 Table 8 note 4).",
+      "classicalReason": "SHA-1 chosen-prefix collisions are practical; NIST disallows it for signing now and for every other use after 2030.",
       "scope": "test",
       "classicalSecurityBits": 63,
       "nistQuantumLevel": 0,
@@ -1151,15 +1151,15 @@
             "status": "final"
           },
           {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         ],
         "openQuestions": [],
         "expertReview": false,
         "action": "replace-now",
-        "summary": "Broken today, independent of quantum computers: fix this first. SHA-1 chosen-prefix collisions are practical; NIST deprecates it for all uses and disallows it in FIPS modules after 2030 (IR 8547 Table 8 note 4)."
+        "summary": "Broken today, independent of quantum computers: fix this first. SHA-1 chosen-prefix collisions are practical; NIST disallows it for signing now and for every other use after 2030."
       },
       "fingerprint": "1cf0a7424c87416b94875a44d6873ddf",
       "id": "PQS-1cf0a742",
@@ -1172,15 +1172,16 @@
           "message": "Collisions are practical. If this is not a security use (checksum, cache key, ETag), suppress it with that reason; in Python, pass usedforsecurity=False."
         },
         {
-          "pack": "nist-ir-8547",
-          "packVersion": "2026-10-final",
-          "rule": "IR8547-SHA1",
+          "pack": "nist-transitions",
+          "packVersion": "2026-12-30",
+          "rule": "NIST-SHA1",
           "level": "note",
-          "message": "SHA-1 is deprecated for all uses and disallowed in FIPS-validated modules after 2030 (IR 8547 Table 8 note 4).",
+          "message": "SHA-1 is deprecated outside signatures, disallowed after 2030, and already disallowed for signing.",
+          "deprecatedAfter": "2026-12-29",
           "disallowedAfter": "2030-12-31",
           "reference": {
-            "title": "NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)",
-            "url": "https://doi.org/10.6028/NIST.IR.8547",
+            "title": "NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)",
+            "url": "https://csrc.nist.gov/projects/crypto-transitions/timelines",
             "status": "final"
           }
         }

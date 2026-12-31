@@ -11,9 +11,11 @@
  */
 import type { ClassicalStatus, CryptoParams, Primitive, QuantumStatus, Reference } from '../core/model';
 
-export const REGISTRY_VERSION = '2026.12.0';
+export const REGISTRY_VERSION = '2026.12.1';
 
 export const REF = {
+  nistTransitions: { title: 'NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)', url: 'https://csrc.nist.gov/projects/crypto-transitions/timelines', status: 'final' },
+  usgStatement: { title: 'ODNI, ONCD, NSA, CISA and NIST: Follow-Up Joint Statement on Post Quantum Cryptography (December 30, 2026)', url: 'https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography', status: 'guidance' },
   ir8547: { title: 'NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)', url: 'https://doi.org/10.6028/NIST.IR.8547', status: 'final' },
   fips203: { title: 'FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)', url: 'https://doi.org/10.6028/NIST.FIPS.203', status: 'final' },
   fips204: { title: 'FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)', url: 'https://doi.org/10.6028/NIST.FIPS.204', status: 'final' },
@@ -159,7 +161,7 @@ function hashEntry(id: string, family: string, primitive: Primitive = 'hash'): A
     quantumReason: 'Grover-type attacks give at most a quadratic speedup; NIST IR 8547 §4.1.3 treats approved hashes as significantly less vulnerable than public-key schemes.',
     classical: () =>
       bits !== undefined && bits <= 112
-        ? { status: 'acceptable', reason: `${id} gives ${bits} bits of collision resistance; NIST disallows 112-bit symmetric strength in 2030 (IR 8547 §4.1.3).`, bits }
+        ? { status: 'acceptable', reason: `${id} gives ${bits} bits of collision resistance; NIST has deprecated it and disallows it for new protection after 2030.`, bits }
         : acceptable(`${id} gives ${bits ?? 'at least 128'} bits of collision resistance.`, bits),
     nistLevel: () => HASH_LEVEL[id],
     references: [REF.ir8547],
@@ -168,16 +170,16 @@ function hashEntry(id: string, family: string, primitive: Primitive = 'hash'): A
 
 const entries: AlgorithmEntry[] = [
   // ---- Quantum-vulnerable public-key (IR 8547 Tables 2 and 4) ----
-  { id: 'RSA', cdxFamily: 'RSASSA-PKCS1', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: ifc('RSA'), nistLevel: () => 0, references: [REF.ir8547, REF.sp80057], oid: '1.2.840.113549.1.1.1' },
-  { id: 'DSA', cdxFamily: 'DSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: (p) => ({ status: 'weak', reason: 'DSA is no longer approved for signature generation (FIPS 186-5); verification only.', bits: ifcBits(p.keySize) }), nistLevel: () => 0, references: [REF.ir8547], oid: '1.2.840.10040.4.1' },
-  { id: 'DH', cdxFamily: 'FFDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: ifc('DH'), nistLevel: () => 0, references: [REF.ir8547] },
-  { id: 'ECDSA', cdxFamily: 'ECDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('ECDSA'), nistLevel: () => 0, references: [REF.ir8547], oid: '1.2.840.10045.2.1' },
-  { id: 'ECDH', cdxFamily: 'ECDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('ECDH'), nistLevel: () => 0, references: [REF.ir8547] },
-  { id: 'EC', cdxFamily: undefined, primitive: 'unknown', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('EC'), nistLevel: () => 0, references: [REF.ir8547], oid: '1.2.840.10045.2.1' },
-  { id: 'Ed25519', cdxFamily: 'EdDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('Ed25519 gives about 128 bits of classical security.', 128), nistLevel: () => 0, references: [REF.ir8547], oid: '1.3.101.112' },
-  { id: 'Ed448', cdxFamily: 'EdDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('Ed448 gives about 224 bits of classical security.', 224), nistLevel: () => 0, references: [REF.ir8547], oid: '1.3.101.113' },
-  { id: 'X25519', cdxFamily: 'ECDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('X25519 gives about 128 bits of classical security.', 128), nistLevel: () => 0, references: [REF.ir8547], oid: '1.3.101.110' },
-  { id: 'X448', cdxFamily: 'ECDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('X448 gives about 224 bits of classical security.', 224), nistLevel: () => 0, references: [REF.ir8547], oid: '1.3.101.111' },
+  { id: 'RSA', cdxFamily: 'RSASSA-PKCS1', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: ifc('RSA'), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547, REF.sp80057], oid: '1.2.840.113549.1.1.1' },
+  { id: 'DSA', cdxFamily: 'DSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: (p) => ({ status: 'weak', reason: 'DSA is no longer approved for signature generation (FIPS 186-5); verification only.', bits: ifcBits(p.keySize) }), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.2.840.10040.4.1' },
+  { id: 'DH', cdxFamily: 'FFDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: ifc('DH'), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547] },
+  { id: 'ECDSA', cdxFamily: 'ECDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('ECDSA'), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.2.840.10045.2.1' },
+  { id: 'ECDH', cdxFamily: 'ECDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('ECDH'), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547] },
+  { id: 'EC', cdxFamily: undefined, primitive: 'unknown', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('EC'), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.2.840.10045.2.1' },
+  { id: 'Ed25519', cdxFamily: 'EdDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('Ed25519 gives about 128 bits of classical security.', 128), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.3.101.112' },
+  { id: 'Ed448', cdxFamily: 'EdDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('Ed448 gives about 224 bits of classical security.', 224), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.3.101.113' },
+  { id: 'X25519', cdxFamily: 'ECDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('X25519 gives about 128 bits of classical security.', 128), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.3.101.110' },
+  { id: 'X448', cdxFamily: 'ECDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('X448 gives about 224 bits of classical security.', 224), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.3.101.111' },
 
   // ---- Post-quantum (FIPS 203/204/205; IR 8547 Tables 3 and 5) ----
   { id: 'ML-KEM', cdxFamily: 'ML-KEM', primitive: 'kem', quantum: 'resistant', quantumReason: 'FIPS 203 module-lattice KEM, approved post-quantum key establishment (IR 8547 Table 5).', classical: (p) => acceptable(`${p.parameterSet ?? 'ML-KEM'}; NIST recommends ML-KEM-768 as the default parameter set.`), nistLevel: (p) => ML_KEM_LEVEL[p.parameterSet ?? ''], references: [REF.fips203, REF.ir8547] },
@@ -210,7 +212,7 @@ const entries: AlgorithmEntry[] = [
   // ---- Hashes (IR 8547 Table 8) ----
   { id: 'MD5', cdxFamily: 'MD5', primitive: 'hash', quantum: 'reduced', quantumReason: 'Hash; quantum attacks are not the issue.', classical: () => ({ status: 'broken', reason: 'MD5 collisions are practical (RFC 6151); never use it for signatures, integrity against attackers or passwords.' }), references: [REF.rfc6151] },
   { id: 'MD4', cdxFamily: 'MD4', primitive: 'hash', quantum: 'reduced', quantumReason: 'Hash; quantum attacks are not the issue.', classical: () => ({ status: 'broken', reason: 'MD4 is completely broken.' }), references: [] },
-  { id: 'SHA-1', cdxFamily: 'SHA-1', primitive: 'hash', quantum: 'reduced', quantumReason: 'Hash; quantum attacks are not the issue.', classical: () => ({ status: 'broken', reason: 'SHA-1 chosen-prefix collisions are practical; NIST deprecates it for all uses and disallows it in FIPS modules after 2030 (IR 8547 Table 8 note 4).', bits: 63 }), nistLevel: () => 0, references: [REF.ir8547, REF.shattered] },
+  { id: 'SHA-1', cdxFamily: 'SHA-1', primitive: 'hash', quantum: 'reduced', quantumReason: 'Hash; quantum attacks are not the issue.', classical: () => ({ status: 'broken', reason: 'SHA-1 chosen-prefix collisions are practical; NIST disallows it for signing now and for every other use after 2030.', bits: 63 }), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547, REF.shattered] },
   { id: 'RIPEMD-160', cdxFamily: 'RIPEMD', primitive: 'hash', quantum: 'reduced', quantumReason: 'Hash; quantum attacks are not the issue.', classical: () => ({ status: 'weak', reason: 'RIPEMD-160 has an 80-bit collision bound and is not NIST-approved.', bits: 80 }), references: [] },
   hashEntry('SHA-224', 'SHA-2'),
   hashEntry('SHA-256', 'SHA-2'),

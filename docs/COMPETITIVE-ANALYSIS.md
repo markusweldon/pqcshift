@@ -43,7 +43,7 @@ Being honest about this is the point of the page.
 | **Purpose** | Every finding has a purpose that the API proves (sign, agree, encrypt, hash, derive). Unknown purpose means no automatic target, so ML-KEM is never offered for a signature or ML-DSA for key exchange | PQCensus shares this approach for Python |
 | **Quantum vs classical** | Two separate statuses with a reason each. MD5 is broken today *and* Grover-affected; X25519 is fine today *and* quantum-vulnerable | In several tools, merged into one severity or score |
 | **Scores** | None. Findings, standards and dates | 0–100 "readiness" scores in several tools |
-| **Policies** | Versioned packs with the source, its verification status and retrieval date; phased levels evaluated as of any date (`--as-of 2036-01-01`) | Fixed severities, or dates embedded in rules |
+| **Policies** | Versioned packs with the source, its verification status and retrieval date; phased levels evaluated as of any date (`--as-of 2028-01-01`) | Fixed severities, or dates embedded in rules |
 | **Verification** | `verify` judges each change against the original purpose: `verified`, `still-vulnerable`, `inappropriate`, `weakened`, plus regressions anywhere in production code | Diff of findings, or a pass/fail check (pqc-tools has a `verify_fix` gate) |
 | **Unresolved is a result** | Runtime-decided algorithms are reported as `unresolved` with what to find out | Varies |
 | **Agents** | A read-only MCP server confined to its workspace, with untrusted-content instructions and a scan → explain → change → verify loop | Some tools offer MCP; pqc-tools has a larger tool set |

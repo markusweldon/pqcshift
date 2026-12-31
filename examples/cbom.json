@@ -2,16 +2,16 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:02b8cdf2-5604-45bb-8f04-4c0af9fd8992",
+  "serialNumber": "urn:uuid:63bf30e5-ed5c-41b9-9e56-dbcacc1b452a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-03T12:00:00.000Z",
+    "timestamp": "2026-12-31T12:00:00.000Z",
     "tools": {
       "components": [
         {
           "type": "application",
           "name": "pqcshift",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "externalReferences": [
             {
               "type": "website",
@@ -29,11 +29,11 @@
     "properties": [
       {
         "name": "pqcshift:as-of",
-        "value": "2026-12-03"
+        "value": "2026-12-31"
       },
       {
         "name": "pqcshift:policies",
-        "value": "pqcshift-baseline@2026.12,nist-ir-8547@2026-10-final"
+        "value": "pqcshift-baseline@2026.12,nist-transitions@2026-12-30"
       }
     ]
   },

@@ -116,12 +116,12 @@ function initPlay() {
 
   let current = SAMPLES[0];
   const edits = new Map<string, string>();
-  const active = new Set(['pqcshift-baseline', 'nist-ir-8547']);
+  const active = new Set(['pqcshift-baseline', 'nist-transitions']);
   let marks = new Map<number, string>();
   let open: string | null = null;
 
   tabs.innerHTML = SAMPLES.map((s, i) => `<button role="tab" aria-selected="${i === 0}" data-id="${s.id}">${esc(s.label)}</button>`).join('');
-  const packIds = ['pqcshift-baseline', 'nist-ir-8547', 'us-omb-m-26-15', 'cnsa-2.0', 'nsa-pp-26-4956'];
+  const packIds = ['pqcshift-baseline', 'nist-transitions', 'us-omb-m-26-15', 'cnsa-2.0', 'nsa-pp-26-4956'];
   packsEl.innerHTML = packIds.map((p) => `<button aria-pressed="${active.has(p)}" data-pack="${p}">${p}</button>`).join('');
 
   const paint = () => {

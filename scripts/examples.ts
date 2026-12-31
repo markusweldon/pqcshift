@@ -14,7 +14,7 @@ import { BUILTIN_PACKS, DEFAULT_PACKS } from '../src/policy/packs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const out = join(ROOT, 'examples');
 mkdirSync(out, { recursive: true });
-const r = scan(join(ROOT, 'test/fixtures/project'), { packs: DEFAULT_PACKS.map((id) => BUILTIN_PACKS[id]), now: () => new Date('2026-12-03T12:00:00Z') }).result;
+const r = scan(join(ROOT, 'test/fixtures/project'), { packs: DEFAULT_PACKS.map((id) => BUILTIN_PACKS[id]), now: () => new Date('2026-12-31T12:00:00Z') }).result;
 r.durationMs = 0;
 writeFileSync(join(out, 'scan.json'), render(r, 'json'));
 writeFileSync(join(out, 'cbom.json'), render(r, 'cbom'));

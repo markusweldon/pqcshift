@@ -12,6 +12,8 @@ interface Group {
   title: string;
   findings: Finding[];
   rank: number;
+  /** Earliest date a policy disallows it, for ordering; empty when one already does, '9' when none will. */
+  due: string;
 }
 
 const ACTION_LABEL: Record<MigrationAction, string> = {
@@ -31,6 +33,12 @@ function rankOf(f: Finding): number {
   if (f.migration.action === 'strengthen') return 5;
   if (f.migration.action === 'investigate') return 6;
   return 9;
+}
+
+function dueOf(f: Finding): string {
+  // Deadlines order the post-quantum work only: what is broken or weak today is already first, and test code has no deadline.
+  if (rankOf(f) < 3 || f.scope !== 'production') return '9';
+  return f.policy.reduce((d, p) => { const at = p.disallowedAfter ?? (p.level === 'error' ? '' : '9'); return at < d ? at : d; }, '9');
 }
 
 const RANK_HEADING: Record<number, string> = {
@@ -57,10 +65,13 @@ function groups(findings: Finding[]): Group[] {
   for (const f of findings) {
     const key = [f.migration.action, f.algorithm ?? f.api, f.purpose, paramsLabel(f.params, f.algorithm), f.migration.summary].join('|');
     const g = m.get(key);
-    if (g) g.findings.push(f);
-    else m.set(key, { key, title: groupTitle(f), findings: [f], rank: rankOf(f) });
+    const due = dueOf(f);
+    if (g) {
+      g.findings.push(f);
+      if (due < g.due) g.due = due;
+    } else m.set(key, { key, title: groupTitle(f), findings: [f], rank: rankOf(f), due });
   }
-  return [...m.values()].sort((a, b) => a.rank - b.rank || b.findings.length - a.findings.length || (a.title < b.title ? -1 : 1));
+  return [...m.values()].sort((a, b) => a.rank - b.rank || (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) || b.findings.length - a.findings.length || (a.title < b.title ? -1 : 1));
 }
 
 function list(title: string, items: string[]): string[] {

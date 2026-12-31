@@ -6,10 +6,10 @@ named standard, as of a date. Findings never change between packs; only levels d
 
 ```sh
 pqcshift policy list                      # built-in packs, versions and sources
-pqcshift policy show nist-ir-8547         # rules, levels, dates
+pqcshift policy show nist-transitions     # rules, levels, dates
 pqcshift policy show policy/acme.yaml     # validate and show a custom pack
 pqcshift policy check                     # evaluate policies only; exit 1 on failure (CI)
-pqcshift scan --policy nist-ir-8547 cnsa-2.0 --as-of 2031-01-01
+pqcshift scan --policy nist-transitions cnsa-2.0 --as-of 2028-01-01
 ```
 
 ## Built-in packs
@@ -20,10 +20,11 @@ Every pack records its source, whether that source was read directly (`primary`)
 | Pack | Version | Default | Source | Verification |
 |---|---|:---:|---|---|
 | `pqcshift-baseline` | `2026.12` | ✓ | [NIST SP 800-131A Rev. 2](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final) and IETF deprecations | primary |
-| `nist-ir-8547` | `2026-10-final` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, October 2026), Tables 2, 4, 6–8, §3.2, §4.1 | primary |
+| `nist-transitions` | `2026-12-30` | ✓ | [NIST Cryptographic Algorithm Transition Timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines), December 30, 2026 | primary, tested against NIST's data file |
 | `us-omb-m-26-15` | `2026-10` | | NIST IR 8547 Executive Summary and §4.1.2, citing EO 14412 and OMB M-26-15 | primary (the memorandum itself was not read) |
 | `cnsa-2.0` | `2026-12` | | [NSA CNSA 2.0](https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF) and FAQ | algorithms **primary** (PP-26-4956 Appendix Table I); dates **secondary**: the CNSA 2.0 FAQ refused automated download |
 | `nsa-pp-26-4956` | `2026-12-v1.0` | | [NSA PP-26-4956: Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), December 2026, actions 1–6 and Appendix | primary |
+| `nist-ir-8547` | `2026-10-final` | | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (October 2026) | primary; superseded by `nist-transitions` |
 
 ### `pqcshift-baseline`: classical hygiene
 
@@ -37,7 +38,44 @@ Cryptography that is unsafe today, with or without a quantum computer.
 | `BASE-PRIVATE-KEY` | error | A private key committed to the repository |
 | `BASE-UNPINNED` | note | A signature or key-exchange algorithm decided at runtime |
 
-### `nist-ir-8547`: the NIST transition
+### `nist-transitions`: the NIST schedule
+
+On December 30, 2026 NIST [accelerated its transition schedule](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition)
+and moved it to a [web page](https://csrc.nist.gov/projects/crypto-transitions/timelines) whose dates supersede SP 800-131A and IR 8547. The same day ODNI, ONCD, NSA,
+CISA and NIST published a [joint statement](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography)
+naming what to migrate first.
+
+| Rule | Today | Deprecated after | Disallowed after |
+|---|---|---|---|
+| `NIST-EC-BELOW-384`: ECDSA and ECDH on P-224, P-256, secp256k1, brainpoolP256r1 | deprecated: warning | | 2027-12-31: **error** |
+| `NIST-ED25519` | deprecated: warning | | 2027-12-31: **error** |
+| `NIST-X25519`: X25519 or X448 without ML-KEM | warning | | 2027-12-31: **error** |
+| `NIST-EC-384`: P-384, P-521, or a curve the source does not show | warning | 2028-12-31: warning | 2032-12-31 (planned): **error** |
+| `NIST-ED448` | warning | 2028-12-31: warning | 2032-12-31 (planned): **error** |
+| `NIST-RSA-DH`: RSA and Diffie-Hellman, 2048 bits or more | warning | 2028-12-31: warning | 2032-12-31 (planned): **error** |
+| `NIST-TLS-GROUPS`: TLS pinned to classical groups | warning | 2028-12-31: warning | 2032-12-31 (planned): **error** |
+| `NIST-SHA1`, `NIST-HASH-112`, `NIST-MAC-KDF-HASH`: SHA-1, SHA-224, SHA-512/224, SHA3-224, and HMAC, HKDF or PBKDF2 over them | deprecated: warning | | 2030-12-31: **error** |
+| `NIST-BELOW-112`, `NIST-EC-BELOW-112`: RSA and DH below 2048 bits, P-192 | **error** | | already |
+| `NIST-DSA` | **error** | | already |
+| `NIST-SHA1-SIGNATURE`: RSA, ECDSA or DSA over SHA-1 | **error** | | already |
+
+- **Legacy use.** NIST lets you keep verifying signatures and decrypting data protected while an algorithm was
+  still allowed. Calls that only verify or decrypt are therefore capped at a warning.
+- **Hybrids are fine.** NIST allows a retired algorithm to stay as one input to a hybrid with ML-KEM, so
+  X25519MLKEM768 and the other RFC 10024 groups are not flagged.
+- **X25519 and X448** have no entry in NIST's table: NIST never approved them on their own. The joint statement
+  names curves other than P-384 and P-521 for accelerated migration, so this pack gives them the date for curves
+  below 384 bits. That is our reading, and the rule's message says so.
+- **Not checked:** Diffie-Hellman with FIPS 186-type parameters (disallowed), RSA key transport outside
+  SP 800-56B (PKCS#1 v1.5 encryption is a baseline warning), HMAC key strength, and pairing-based cryptography.
+
+`test/nist-transitions.test.ts` evaluates the pack against the data file NIST publishes, on both sides of every
+date.
+
+### `nist-ir-8547`: the October 2026 dates (superseded)
+
+Kept so older configurations and results can be reproduced. A scan that uses it says it is superseded; put
+`nist-transitions` in `policies` instead.
 
 | Rule | Before | Deprecated after | Disallowed after |
 |---|---|---|---|
@@ -49,7 +87,8 @@ Cryptography that is unsafe today, with or without a quantum computer.
 
 Deprecated means "allowed, with risk accepted", so it stays a warning. IR 8547 also notes that
 application guidance may require earlier migration for key establishment because recorded traffic can be
-decrypted later; the migration plan ranks key establishment ahead of signatures for that reason.
+decrypted later; the migration plan ranks key establishment ahead of signatures for that reason, and within each
+of those groups puts the earliest deadline first.
 
 ### `us-omb-m-26-15`: prioritized US federal systems (opt in)
 
@@ -111,11 +150,11 @@ yet. The advisory does not discuss any new attack on the algorithms it approves.
 ## Dates and `--as-of`
 
 Phased rules pick their level from the **as-of date**, which defaults to today (UTC). A level changes on
-the day *after* the date in the rule, so `disallowedAfter: 2035-12-31` makes a finding an error from
-2036-01-01. To see what a deadline will do to your codebase before it arrives:
+the day *after* the date in the rule, so `disallowedAfter: 2027-12-31` makes a finding an error from
+2028-01-01. To see what a deadline will do to your codebase before it arrives:
 
 ```sh
-pqcshift scan --as-of 2036-01-01 --fail-on error
+pqcshift scan --as-of 2028-01-01 --fail-on error
 ```
 
 The as-of date and pack versions are recorded in every output (JSON `asOf` and `policies`, CBOM metadata
@@ -139,7 +178,7 @@ commented one. Every key is optional; unknown keys are rejected so a typo fails 
 nothing.
 
 ```yaml
-policies: [pqcshift-baseline, nist-ir-8547]   # built-in packs, in order
+policies: [pqcshift-baseline, nist-transitions]   # built-in packs, in order
 customPolicies: [policy/acme.yaml]           # paths relative to this file
 failOn: error                                # error | warning | note | none
 asOf: "2031-01-01"                           # default: today

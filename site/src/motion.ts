@@ -49,13 +49,13 @@ function decode(els: HTMLElement[], reduced: boolean, ms = 1100) {
 const DAY = 86_400_000;
 const fmt = new Intl.NumberFormat('en-US');
 
-/** Days left until NIST IR 8547 deprecates (after 2030) and disallows (after 2035), from today. */
+/** Days left until NIST disallows curves below 384 bits (after 2027) and, as planned, everything quantum-vulnerable (after 2032). */
 function initRail(reduced: boolean) {
   const rail = $('#rail');
   if (!rail) return;
   const start = Date.UTC(2024, 7, 13); // FIPS 203, 204 and 205 published
-  const dep = Date.UTC(2030, 11, 31);
-  const dis = Date.UTC(2035, 11, 31);
+  const dep = Date.UTC(2027, 11, 31);
+  const dis = Date.UTC(2032, 11, 31);
   const now = Date.now();
   const at = (t: number) => `${(((t - start) / (dis - start)) * 100).toFixed(1)}%`;
   rail.style.setProperty('--now', at(Math.min(Math.max(now, start), dis)));

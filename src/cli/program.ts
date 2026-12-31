@@ -47,8 +47,8 @@ ${DEFAULT_PACKS.map((p) => `  - ${p}`).join('\n')}
 # Exit with code 1 when a finding reaches this level: error, warning, note or none.
 failOn: error
 
-# Evaluate phased policies as of this date instead of today, e.g. to preview 2031.
-# asOf: "2031-01-01"
+# Evaluate phased policies as of this date instead of today, e.g. to preview 2028.
+# asOf: "2028-01-01"
 
 # Test, example and vendored code: "note" caps findings at note level, "same" treats them like
 # production code, "ignore" leaves them out of policy evaluation.
@@ -115,6 +115,10 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
   const doScan = (path: string, flags: ScanFlags) => {
     const p = openProject(at(path), { config: flags.config ? at(flags.config) : undefined, asOf: flags.asOf });
     const outcome = scanProject(p, overrides(flags));
+    for (const { id } of outcome.result.policies) {
+      const next = BUILTIN_PACKS[id]?.supersededBy;
+      if (next) io.err(`Policy pack ${id} uses superseded dates: use ${next} instead.\n`);
+    }
     for (const s of outcome.expiredSuppressions) io.err(`Suppression expired on ${s.expires} and no longer applies: ${s.reason}\n`);
     return { project: p, result: outcome.result };
   };
@@ -206,7 +210,7 @@ export async function runCli(argv: string[], io: Io): Promise<number> {
     .description('list the built-in policy packs')
     .action(() => {
       for (const p of Object.values(BUILTIN_PACKS)) {
-        io.out(`${p.id}${DEFAULT_PACKS.includes(p.id) ? ' (default)' : ''}  ${p.version}\n  ${p.title}\n  Scope: ${p.scope}\n  Source: ${p.source.title} (${p.source.verification} source)\n\n`);
+        io.out(`${p.id}${DEFAULT_PACKS.includes(p.id) ? ' (default)' : ''}  ${p.version}\n  ${p.title}\n  Scope: ${p.scope}\n  Source: ${p.source.title} (${p.source.verification} source)\n${p.supersededBy ? `  Superseded by: ${p.supersededBy}\n` : ''}\n`);
       }
     });
   policy

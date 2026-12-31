@@ -83,7 +83,7 @@
         <div class="hero-bg" aria-hidden="true"><div class="grid"></div><div class="glow"></div></div>
         <div class="wrap hero-in">
           <div>
-            <a class="news" href="#standards"><b>NEW</b><span><span class="news-long">Policy pack for </span>NSA’s December 2026 advisory →</span></a>
+            <a class="news" href="#problem"><b>NEW</b><span>NIST moved the deadline up.<span class="news-long"> PQCShift is ready.</span> →</span></a>
             <ul class="trust" aria-label="What PQCShift is">
               <li><a class="tp" href="https://github.com/markusweldon/pqcshift/blob/main/LICENSE" title="MIT licensed: free to use, change and share"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Free</a></li>
               <li><a class="tp" href="https://github.com/markusweldon/pqcshift" title="Read every line on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/></svg>Open source</a></li>
@@ -131,30 +131,32 @@
       <!-- ================= problem ================= -->
       <section class="sec" id="problem" aria-labelledby="prob-title">
         <div class="wrap">
-          <p class="kicker mono">The deadline is written down</p>
-          <h2 id="prob-title">RSA and elliptic curves have an end date. <span class="dimh">Your codebase doesn't know it yet.</span></h2>
+          <p class="kicker mono">The deadline just moved up</p>
+          <h2 id="prob-title">P-256 and Ed25519 have until the end of 2027. <span class="dimh">Your codebase doesn't know it yet.</span></h2>
           <p class="narrow">
-            NIST has published the post-quantum standards and the retirement schedule for everything they replace. Data you
-            encrypt with classical key exchange today can be recorded now and decrypted later.
+            On December 30, 2026, NIST <a href="https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition">accelerated its schedule</a>
+            for retiring RSA and elliptic curves, and <a href="https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography">ODNI, ONCD, NSA, CISA and NIST</a>
+            told industry which algorithms to replace first. PQCShift checks your code against the new dates.
           </p>
           <div class="rail reveal" id="rail">
             <div class="rail-track" aria-hidden="true">
               <i class="rail-fill"></i>
               <span class="rail-tick" style="--at: 0%"><b class="mono">Aug 2024</b>FIPS 203–205</span>
-              <span class="rail-tick" style="--at: 56.1%"><b class="mono">end 2030</b>deprecated</span>
-              <span class="rail-tick end" style="--at: 100%"><b class="mono">end 2035</b>disallowed</span>
+              <span class="rail-tick" style="--at: 40.4%"><b class="mono">end 2027</b>P-256</span>
+              <span class="rail-tick end" style="--at: 100%"><b class="mono">end 2032</b>RSA, P-384</span>
               <span class="rail-now" id="rail-now"><b class="mono">today</b></span>
             </div>
-            <p class="rail-count mono"><span><b id="rail-dep">0</b> days until quantum-vulnerable signatures and key exchange are deprecated</span><span><b id="rail-dis" class="red-t">0</b> until they're disallowed <span class="dim">(NIST IR 8547)</span></span></p>
+            <p class="rail-count mono"><span><b id="rail-dep">0</b> days until NIST disallows P-256 and Ed25519</span><span><b id="rail-dis" class="red-t">0</b> until RSA and larger curves follow <span class="dim">(planned)</span></span></p>
           </div>
           <ol class="timeline reveal">
             <li data-hue="lime"><b class="mono">Aug 2024</b><span>FIPS 203, 204 and 205 published: ML-KEM, ML-DSA, SLH-DSA.</span></li>
             <li data-hue="lime"><b class="mono">Aug 2026</b><span>RFC 10024 standardizes hybrid TLS 1.3 key exchange: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024.</span></li>
-            <li data-hue="amber"><b class="mono">Dec 2026</b><span>NSA advisory PP-26-4956: six immediate actions toward post-quantum, starting with a cryptography inventory. No new dates.</span></li>
-            <li data-hue="amber"><b class="mono">2030</b><span>NIST IR 8547: quantum-vulnerable signatures and key establishment <em>deprecated</em>. SHA-1 and 112-bit strength disallowed.</span></li>
-            <li data-hue="amber"><b class="mono">2030–31</b><span>US federal high value assets: quantum-resistant key establishment by end of 2030, signatures by end of 2031 (OMB M-26-15, as cited by IR 8547).</span></li>
+            <li data-hue="amber"><b class="mono">Dec 2026</b><span>NIST <em>deprecates</em> P-256, Ed25519 and every curve below 384 bits. NSA says start with a cryptography inventory.</span></li>
+            <li data-hue="red"><b class="mono">End 2027</b><span>Those curves are <em>disallowed</em> for signing and key exchange.</span></li>
+            <li data-hue="amber"><b class="mono">End 2028</b><span>RSA, Diffie-Hellman, P-384 and larger curves <em>deprecated</em>.</span></li>
+            <li data-hue="amber"><b class="mono">2030–31</b><span>US federal high value assets: quantum-resistant key establishment by end of 2030, signatures by end of 2031. SHA-1 <em>disallowed</em> after 2030.</span></li>
+            <li data-hue="red"><b class="mono">End 2032</b><span>Every quantum-vulnerable public-key algorithm <em>disallowed</em>, as NIST plans it today.</span></li>
             <li data-hue="amber"><b class="mono">2033</b><span>CNSA 2.0: exclusive use for browsers, servers and cloud services in national security systems.</span></li>
-            <li data-hue="red"><b class="mono">2035</b><span>NIST IR 8547: RSA, ECDSA, EdDSA, DH and ECDH <em>disallowed</em>.</span></li>
           </ol>
           <div class="hndl reveal">
             <div class="hndl-card">
@@ -212,8 +214,8 @@
                 <label class="asof mono small">as of
                   <select id="asof">
                     <option value="">today</option>
-                    <option value="2031-01-01">2031</option>
-                    <option value="2036-01-01">2036</option>
+                    <option value="2028-01-01">2028</option>
+                    <option value="2033-01-01">2033</option>
                   </select>
                 </label>
               </div>
@@ -273,12 +275,12 @@
             <li class="step reveal" data-hue="blue">
               <span class="n mono">03</span><h3>Evaluate</h3>
               <div class="viz v-eval mono" aria-hidden="true">
-                <div class="ev-alg">ECDSA P-256 · signatures <span class="dim">· nist-ir-8547</span></div>
+                <div class="ev-alg">RSA-2048 · signatures <span class="dim">· nist-transitions</span></div>
                 <div class="ev-track"><i class="ev-fill"></i><i class="ev-knob"></i></div>
-                <div class="ev-ticks"><span>today</span><span>after 2030</span><span>after 2035</span></div>
+                <div class="ev-ticks"><span>today</span><span>after 2028</span><span>after 2032</span></div>
                 <div class="ev-pills"><b class="evp e1">warning</b><b class="evp e2">deprecated · warning</b><b class="evp e3">disallowed · error</b></div>
               </div>
-              <p>Versioned policy packs with sources and dates: NIST IR 8547, OMB M-26-15, CNSA 2.0, NSA's December 2026 advisory, or your own. Preview any date with <code>--as-of</code>.</p>
+              <p>Versioned policy packs with sources and dates: NIST's December 30 schedule, OMB M-26-15, CNSA 2.0, NSA's December 2026 advisory, or your own. Preview any date with <code>--as-of</code>.</p>
             </li>
             <li class="step reveal" data-hue="amber">
               <span class="n mono">04</span><h3>Plan</h3>
@@ -365,7 +367,7 @@ createHash(ALG)  <span class="c-red">→ SHA-1</span></pre></article>
           <h2 id="std-title">Every policy cites its source. <span class="lime">And says when it was read.</span></h2>
           <p class="narrow">Packs are versioned YAML: the rule, the level by date, the source URL, and whether it was read from the primary document. Add your own in minutes.</p>
           <div class="packs-grid">
-            <article class="pk reveal"><div class="pk-top"><b class="mono">nist-ir-8547</b><span class="pk-tag lime-tag mono">default · primary</span></div><p>Quantum-vulnerable signatures and key establishment deprecated after 2030, disallowed after 2035. SHA-1 and 112-bit strength disallowed after 2030.</p></article>
+            <article class="pk reveal"><div class="pk-top"><b class="mono">nist-transitions</b><span class="pk-tag lime-tag mono">default · primary</span></div><p>NIST's schedule of December 30, 2026. P-256, Ed25519 and other curves below 384 bits disallowed after 2027; RSA and larger curves deprecated after 2028. Tested against NIST's own data file.</p></article>
             <article class="pk reveal"><div class="pk-top"><b class="mono">pqcshift-baseline</b><span class="pk-tag lime-tag mono">default · primary</span></div><p>Broken ciphers and signatures and committed private keys are errors; collision-broken hashes and weak cryptography are warnings. SP 800-131A and IETF deprecations.</p></article>
             <article class="pk reveal"><div class="pk-top"><b class="mono">us-omb-m-26-15</b><span class="pk-tag mono">opt in · via IR 8547</span></div><p>Prioritized federal systems: key establishment by 2030-12-31, signatures by 2031-12-31.</p></article>
             <article class="pk reveal"><div class="pk-top"><b class="mono">cnsa-2.0</b><span class="pk-tag amber-tag mono">opt in · secondary</span></div><p>ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512, and anything else flagged. Algorithms confirmed against NSA's 2026 advisory; dates still marked secondary.</p></article>
@@ -373,7 +375,7 @@ createHash(ALG)  <span class="c-red">→ SHA-1</span></pre></article>
           </div>
           <div class="code-card reveal">
             <div class="term-bar"><span class="mono dim">pqcshift.yaml</span></div>
-<pre class="mono small"><span class="c-blue">policies</span>: [pqcshift-baseline, nist-ir-8547]
+<pre class="mono small"><span class="c-blue">policies</span>: [pqcshift-baseline, nist-transitions]
 <span class="c-blue">failOn</span>: error
 <span class="c-blue">suppressions</span>:
   - <span class="c-blue">id</span>: PQS-4e7e1d5c

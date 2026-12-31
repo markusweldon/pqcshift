@@ -184,7 +184,7 @@ Plus `go.tls.config-field` (assignments to `tls.Config` `MinVersion`, `MaxVersio
 
 ### quantum-vulnerable-signature
 
-**Quantum-vulnerable digital signature.** RSA, ECDSA, EdDSA or DSA signatures are broken by Shor's algorithm. NIST IR 8547 deprecates them after 2030 and disallows them after 2035. Plan a move to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205).
+**Quantum-vulnerable digital signature.** RSA, ECDSA, EdDSA or DSA signatures are broken by Shor's algorithm. NIST has deprecated curves below 384 bits (P-256, Ed25519) and disallows signing with them after 2027; RSA and larger curves are deprecated after 2028, with disallowance planned after 2032. Plan a move to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205).
 
 ### quantum-vulnerable-key-establishment
 
@@ -212,7 +212,7 @@ Plus `go.tls.config-field` (assignments to `tls.Config` `MinVersion`, `MaxVersio
 
 ## Algorithm registry
 
-Registry version `2026.12.0`. Classical status may depend on parameters (key size, mode, padding, iterations).
+Registry version `2026.12.1`. Classical status may depend on parameters (key size, mode, padding, iterations).
 
 | Algorithm | Primitive | Quantum | Why |
 |---|---|---|---|

@@ -25,7 +25,7 @@ const isCert = (o: Observation) => o.ruleId === 'pem.certificate' || o.ruleId ==
 function signatureTargets(o: Observation): MigrationAdvice {
   const jwt = isJwt(o);
   const cert = isCert(o);
-  const refs: Reference[] = [REF.fips204, REF.fips205, REF.ir8547];
+  const refs: Reference[] = [REF.fips204, REF.fips205, REF.nistTransitions];
   const preconditions = ['Inventory every producer and consumer of these signatures; all verifiers must support the new algorithm before signers switch.'];
   const interoperability: string[] = [];
   if (jwt) {
@@ -70,7 +70,7 @@ function keyEstablishmentTargets(o: Observation): MigrationAdvice {
     validation: ['Interop tests between every pair of peer implementations.', 'Confirm the negotiated group or KEM in logs or telemetry, not just configuration.', RESCAN],
     interoperability: ['ML-KEM-768 public keys are 1,184 bytes and ciphertexts 1,088 bytes: check message size limits and MTU-sensitive paths.'],
     rollback: ['A hybrid exchange can fall back to classical-only by configuration while peers are upgraded.'],
-    references: [REF.fips203, REF.sp800227, REF.ir8547, ...(o.purpose === 'transport-security' ? [REF.tlsHybrid] : [])],
+    references: [REF.fips203, REF.sp800227, REF.nistTransitions, ...(o.purpose === 'transport-security' ? [REF.tlsHybrid] : [])],
     openQuestions: ['How long must data protected by this exchange stay confidential?'],
   });
 }
@@ -84,7 +84,7 @@ function pkeTargets(): MigrationAdvice {
     steps: ['Introduce an envelope format that names the KEM and AEAD used.', 'Encrypt new data with ML-KEM + AEAD; keep RSA decryption for existing ciphertexts.', 'Re-encrypt long-lived stored data that must stay confidential beyond the transition.'],
     validation: ['Round-trip tests across all decrypting implementations.', 'Confirm old ciphertexts still decrypt during the transition.', RESCAN],
     rollback: ['Keep RSA decryption available until all data encrypted with it has expired or been re-encrypted.'],
-    references: [REF.fips203, REF.sp800227, REF.ir8547],
+    references: [REF.fips203, REF.sp800227, REF.nistTransitions],
     openQuestions: ['Is this RSA use key transport (wrapping a symmetric key) or encrypting data directly?', 'How long must the encrypted data stay confidential?'],
   });
 }
@@ -95,7 +95,7 @@ function unknownPurpose(o: Observation): MigrationAdvice {
     summary: `${o.algorithm ?? 'This key'} is quantum-vulnerable, but the source does not show whether it signs or establishes keys. No target is proposed until the purpose is known.`,
     preconditions: ['Trace where this key is used: signing/verification points to ML-DSA; encryption or key agreement points to ML-KEM.'],
     openQuestions: ['Does this key sign, verify, encrypt, or agree on keys?', 'Which systems hold or consume the public key?'],
-    references: [REF.ir8547, REF.nccoe],
+    references: [REF.nistTransitions, REF.nccoe],
   });
 }
 
@@ -128,9 +128,9 @@ function replaceNow(o: Observation, reason: string, quantum: QuantumStatus, clas
   } else if (a === 'RSA' && o.params.padding === 'pkcs1v15' && (o.operation === 'encrypt' || o.operation === 'decrypt')) {
     targets = ['RSA-OAEP as an interim fix', 'ML-KEM-768 + AEAD (KEM/DEM) as the post-quantum target'];
   } else if (a === 'RSA' || a === 'DH' || a === 'DSA') {
-    targets = a === 'DSA' ? ['Ed25519 or ECDSA P-256 as an interim fix', 'ML-DSA (FIPS 204) as the post-quantum target'] : [`${a}-3072 as an interim fix`, pqTarget];
+    targets = a === 'DSA' ? ['ML-DSA (FIPS 204)', 'ECDSA P-384 only as an interim fix'] : [`${a}-3072 as an interim fix`, pqTarget];
   } else if (a === 'ECDSA' || a === 'ECDH' || a === 'EC') {
-    targets = ['P-256 or stronger as an interim fix', pqTarget];
+    targets = [pqTarget, 'P-384 only as an interim fix: NIST has deprecated smaller curves'];
   } else if (o.params.hash === 'SHA-1' || o.params.hash === 'MD5') {
     targets = ['SHA-256 or stronger'];
   }
@@ -139,7 +139,7 @@ function replaceNow(o: Observation, reason: string, quantum: QuantumStatus, clas
     action: 'replace-now', summary, targets, steps,
     validation: ['Tests covering every read and write path of the affected data.', RESCAN],
     rollback: ['Keep the old algorithm for verification or decryption only, never for new data.'],
-    references: [REF.sp800131a, REF.ir8547],
+    references: [REF.sp800131a, REF.nistTransitions],
   });
 }
 
@@ -160,7 +160,7 @@ export function advise(f: Facts): MigrationAdvice {
         preconditions: ['The TLS library must support ML-KEM groups (for example OpenSSL 3.5 or later).'],
         steps: ['Prepend X25519MLKEM768 to the configured groups.', 'Confirm peers negotiate it; keep classical groups for older clients.'],
         validation: ['Handshake tests with representative clients.', 'Confirm the negotiated group in logs or with a TLS probe.', RESCAN],
-        rollback: ['Remove the hybrid group from the list.'], references: [REF.tlsHybrid, REF.ir8547],
+        rollback: ['Remove the hybrid group from the list.'], references: [REF.tlsHybrid, REF.nistTransitions],
       });
     }
     if (o.language === 'webserver') {
@@ -221,12 +221,12 @@ export function advise(f: Facts): MigrationAdvice {
 
   if (f.quantum === 'reduced') {
     if (o.algorithm === 'AES' && o.params.keySize && o.params.keySize < 256) {
-      return advice({ action: 'retain', summary: `AES-${o.params.keySize} meets NIST PQC security category ${o.params.keySize === 128 ? 1 : 3}. CNSA 2.0 requires AES-256; see the policy result.`, references: [REF.ir8547] });
+      return advice({ action: 'retain', summary: `AES-${o.params.keySize} meets NIST PQC security category ${o.params.keySize === 128 ? 1 : 3}. CNSA 2.0 requires AES-256; see the policy result.`, references: [REF.nistTransitions] });
     }
     if (['SHA-224', 'SHA-512/224', 'SHA3-224'].includes(o.algorithm)) {
-      return advice({ action: 'strengthen', summary: `${o.algorithm} gives 112-bit collision resistance; NIST disallows 112-bit symmetric strength in 2030.`, targets: ['SHA-256', 'SHA-384'], references: [REF.ir8547] });
+      return advice({ action: 'strengthen', summary: `${o.algorithm} gives 112-bit collision resistance; NIST has deprecated it and disallows it for new protection after 2030.`, targets: ['SHA-256', 'SHA-384'], references: [REF.nistTransitions] });
     }
-    return advice({ action: 'retain', summary: 'Symmetric or hash primitive: quantum attacks give at most a quadratic speedup, and the parameters are adequate.', references: [REF.ir8547] });
+    return advice({ action: 'retain', summary: 'Symmetric or hash primitive: quantum attacks give at most a quadratic speedup, and the parameters are adequate.', references: [REF.nistTransitions] });
   }
 
   return advice({ action: 'investigate', summary: `${o.algorithmRaw ?? o.algorithm} is not classified in the registry yet.`, expertReview: true });

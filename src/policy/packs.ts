@@ -21,11 +21,89 @@ export const BASELINE: PolicyPack = {
   ],
 };
 
+/** Curves of 224 to 383 bits: NIST's first group. secp256k1 and brainpoolP256r1 take the status of their strength (SP 800-131A Rev. 3 via FIPS 140-3 IG C.A). */
+const SMALL_CURVES = ['P-224', 'P-256', 'secp256k1', 'brainpoolP256r1'];
+/** Below 112-bit strength: disallowed for years already. */
+const WEAK_CURVES = ['P-192'];
+const EC = ['ECDSA', 'ECDH', 'EC'];
+const SMALL_EC_PHASES = { deprecatedAfter: '2026-12-29', disallowedAfter: '2027-12-31', levels: { before: 'warning', deprecated: 'warning', disallowed: 'error' } } as const;
+const OTHER_QV_PHASES = { deprecatedAfter: '2028-12-31', disallowedAfter: '2032-12-31', levels: { before: 'warning', deprecated: 'warning', disallowed: 'error' } } as const;
+const HASH_112 = ['SHA-224', 'SHA-512/224', 'SHA3-224'];
+const HASH_112_PHASES = { deprecatedAfter: '2026-12-29', disallowedAfter: '2030-12-31', levels: { before: 'warning', deprecated: 'warning', disallowed: 'error' } } as const;
+
+export const NIST_TRANSITIONS: PolicyPack = {
+  id: 'nist-transitions',
+  version: '2026-12-30',
+  title: 'NIST Cryptographic Algorithm Transitions',
+  description: 'NIST\'s accelerated schedule of December 30, 2026, which supersedes the dates in SP 800-131A and IR 8547. Elliptic curves below 384 bits, including P-256 and Ed25519, are deprecated now and disallowed after 2027. RSA, Diffie-Hellman and larger curves are deprecated after 2028, with disallowance planned after 2032. SHA-1 and 112-bit hashes are disallowed after 2030.',
+  scope: 'Systems following NIST standards and guidelines, including US federal systems. The December 30, 2026 joint statement by ODNI, ONCD, NSA, CISA and NIST gives the private sector the same priorities.',
+  source: { title: 'NIST Cryptographic Algorithm Transition Timelines, December 30, 2026', url: REF.nistTransitions.url, verification: 'primary', retrieved: '2026-12-31', notes: 'Read from the page and its crypto-status data files. NIST calls the 2032 disallowance planned and says it will revise the page. X25519 and X448 have no entry of their own; NIST-X25519 explains how they are treated. Not checked: Diffie-Hellman with FIPS 186-type parameters, RSA key transport outside SP 800-56B, HMAC key strength, and pairing-based cryptography.' },
+  rules: [
+    {
+      id: 'NIST-EC-BELOW-384', title: 'Elliptic curve below 384 bits', match: { algorithm: EC, curve: SMALL_CURVES }, phases: SMALL_EC_PHASES, legacyLevel: 'warning',
+      message: 'Deprecated now and disallowed after 2027 for signing and new key establishment; verifying signatures and recomputing keys for existing data stays allowed as legacy use. NIST recommends migrating off these curves now.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-ED25519', title: 'Ed25519', match: { algorithm: ['Ed25519'] }, phases: SMALL_EC_PHASES, legacyLevel: 'warning',
+      message: 'Ed25519 is deprecated now and disallowed for signing after 2027; verifying existing signatures stays allowed as legacy use. NIST recommends migrating off it now.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-X25519', title: 'X25519 or X448 on its own', match: { algorithm: ['X25519', 'X448'] }, phases: SMALL_EC_PHASES, legacyLevel: 'warning',
+      message: 'NIST does not approve X25519 or X448 on their own, and the December 30, 2026 joint statement puts curves other than P-384 and P-521 first in line for migration. This pack applies the date for curves below 384 bits. A hybrid with ML-KEM, such as X25519MLKEM768, is not affected.', reference: REF.usgStatement,
+    },
+    {
+      id: 'NIST-EC-384', title: 'Elliptic curve of 384 bits or more, or not visible in the source', match: { algorithm: EC, exceptCurve: [...SMALL_CURVES, ...WEAK_CURVES] }, phases: OTHER_QV_PHASES, legacyLevel: 'warning',
+      message: 'P-384 and larger curves are deprecated after 2028, with disallowance planned after 2032. If the curve is below 384 bits, it is deprecated now and disallowed after 2027.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-ED448', title: 'Ed448', match: { algorithm: ['Ed448'] }, phases: OTHER_QV_PHASES, legacyLevel: 'warning',
+      message: 'Ed448 is deprecated after 2028, with disallowance for signing planned after 2032.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-RSA-DH', title: 'RSA or Diffie-Hellman', match: { algorithm: ['RSA', 'DH'], notKeySizeBelow: 2048 }, phases: OTHER_QV_PHASES, legacyLevel: 'warning',
+      message: 'RSA and finite-field Diffie-Hellman of 2048 bits or more are deprecated after 2028, with disallowance planned after 2032.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-TLS-GROUPS', title: 'TLS key exchange pinned to classical groups', match: { algorithm: ['TLS'], quantum: ['vulnerable'] }, phases: OTHER_QV_PHASES,
+      message: 'Only classical key exchange groups are offered. P-256 is deprecated now and disallowed after 2027; P-384 and larger are deprecated after 2028, with disallowance planned after 2032. Add a hybrid ML-KEM group.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-BELOW-112', title: 'RSA or Diffie-Hellman below 2048 bits', match: { algorithm: ['RSA', 'DH'], keySizeBelow: 2048 }, level: 'error', legacyLevel: 'warning',
+      message: 'Disallowed: below 112-bit security. Verifying signatures and recomputing keys for existing data is legacy use.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-EC-BELOW-112', title: 'Elliptic curve below 224 bits', match: { algorithm: EC, curve: WEAK_CURVES }, level: 'error', legacyLevel: 'warning',
+      message: 'Disallowed: below 112-bit security. Verifying signatures and recomputing keys for existing data is legacy use.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-DSA', title: 'DSA', match: { algorithm: ['DSA'] }, level: 'error', legacyLevel: 'warning',
+      message: 'DSA is disallowed for signing; verifying existing signatures is legacy use. The December 30, 2026 joint statement names it among the most vulnerable algorithms, to be mitigated immediately.', reference: REF.usgStatement,
+    },
+    {
+      id: 'NIST-SHA1-SIGNATURE', title: 'Signature over SHA-1', match: { algorithm: ['RSA', 'ECDSA', 'DSA'], hash: ['SHA-1'], purpose: ['authentication'], notRuleId: ['pem.certificate'] }, level: 'error', legacyLevel: 'warning',
+      message: 'SHA-1 is disallowed for signing; verifying existing signatures is legacy use.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-SHA1', title: 'SHA-1', match: { algorithm: ['SHA-1'], notPurpose: ['non-security'] }, phases: HASH_112_PHASES,
+      message: 'SHA-1 is deprecated outside signatures, disallowed after 2030, and already disallowed for signing.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-HASH-112', title: 'Hash with 112-bit collision strength', match: { algorithm: HASH_112 }, phases: HASH_112_PHASES,
+      message: 'SHA-224, SHA-512/224 and SHA3-224 are deprecated and disallowed for new protection after 2030.', reference: REF.nistTransitions,
+    },
+    {
+      id: 'NIST-MAC-KDF-HASH', title: 'HMAC or key derivation over SHA-1 or a 112-bit hash', match: { algorithm: ['HMAC', 'HKDF', 'PBKDF2'], hash: ['SHA-1', ...HASH_112] }, phases: HASH_112_PHASES,
+      message: 'HMAC, HKDF and PBKDF2 over SHA-1 or a 112-bit hash are deprecated and disallowed for new protection after 2030. Use SHA-256 or stronger.', reference: REF.nistTransitions,
+    },
+  ],
+};
+
 export const NIST_IR_8547: PolicyPack = {
   id: 'nist-ir-8547',
   version: '2026-10-final',
-  title: 'NIST IR 8547: Transition to Post-Quantum Cryptography Standards',
-  description: 'NIST deprecates all quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035 (Tables 2 and 4). 112-bit symmetric strength and SHA-1 are disallowed in 2030 (§4.1.3, Table 8 note 4).',
+  title: 'NIST IR 8547: Transition to Post-Quantum Cryptography Standards (superseded)',
+  supersededBy: 'nist-transitions',
+  description: 'The October 2026 dates, superseded by NIST on December 30, 2026: use nist-transitions. Kept so that older configurations and results can be reproduced. Quantum-vulnerable public-key algorithms deprecated after 2030 and disallowed after 2035 (Tables 2 and 4). 112-bit symmetric strength and SHA-1 are disallowed in 2030 (§4.1.3, Table 8 note 4).',
   scope: 'Systems following NIST standards and guidelines, including US federal systems. Federal high value assets have earlier deadlines (see the us-omb-m-26-15 pack).',
   source: { title: 'NIST IR 8547 (final), October 2026', url: REF.ir8547.url, verification: 'primary', retrieved: '2026-12-03', notes: 'Read from the published PDF: Tables 2, 4, 6-8 and §3.2, §4.1.' },
   rules: [
@@ -114,5 +192,5 @@ export const NSA_IMMEDIATE: PolicyPack = {
   ],
 };
 
-export const BUILTIN_PACKS: Record<string, PolicyPack> = Object.fromEntries([BASELINE, NIST_IR_8547, OMB_M_26_15, CNSA_2_0, NSA_IMMEDIATE].map((p) => [p.id, p]));
-export const DEFAULT_PACKS = ['pqcshift-baseline', 'nist-ir-8547'];
+export const BUILTIN_PACKS: Record<string, PolicyPack> = Object.fromEntries([BASELINE, NIST_TRANSITIONS, OMB_M_26_15, CNSA_2_0, NSA_IMMEDIATE, NIST_IR_8547].map((p) => [p.id, p]));
+export const DEFAULT_PACKS = ['pqcshift-baseline', 'nist-transitions'];

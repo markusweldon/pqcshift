@@ -33,7 +33,7 @@ came from.
 
 ```console
 $ npx pqcshift scan
-◆ PQCShift 0.1.0  project  10 files · 39 ms · as of 2026-12-04
+◆ PQCShift 0.2.0  project  10 files · 39 ms · as of 2026-12-31
 
   12 cryptographic usages   8 quantum-vulnerable  ·  3 broken / 1 weak today  ·  0 post-quantum  ·  0 unresolved
 
@@ -68,18 +68,25 @@ INVESTIGATE: DECIDED AT RUNTIME OR PURPOSE UNKNOWN (1)
 Coverage  pem 2, manifest 3, go 1, java 1, typescript 2, python 1
 Not analyzed  rust 1  (language not supported yet; not covered by this result)
 
-Policy pqcshift-baseline, nist-ir-8547: 0 errors, 10 warnings, 1 note.
+Policy pqcshift-baseline, nist-transitions: 0 errors, 10 warnings, 1 note.
 ```
 
 <sub>Output for the fixture project in <code>test/fixtures/project</code>; the full report is <a href="examples/scan.txt"><code>examples/scan.txt</code></a>.</sub>
 
 ## Why PQCShift
 
-NIST finalized the post-quantum standards in 2024 (FIPS 203, 204, 205) and in October 2026 published the
-transition schedule: every quantum-vulnerable public-key algorithm is **deprecated after 2030 and
-disallowed after 2035** ([NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547)). US federal high-value
-systems must move key establishment by **December 31, 2030** and signatures by **December 31, 2031**.
-Data encrypted with RSA or ECDH today can be recorded now and decrypted later.
+NIST finalized the post-quantum standards in 2024 (FIPS 203, 204, 205). On December 30, 2026 it
+[accelerated the retirement of everything they replace](https://csrc.nist.gov/projects/crypto-transitions/timelines):
+
+- **Now:** elliptic curves below 384 bits, including **P-256 and Ed25519**, are deprecated. NIST recommends
+  moving off them now, and disallows them for signing and key exchange **after 2027**.
+- **After 2028:** RSA, Diffie-Hellman, P-384 and larger curves are deprecated.
+- **After 2032:** every quantum-vulnerable public-key algorithm is planned to be disallowed.
+
+The same day, [ODNI, ONCD, NSA, CISA and NIST](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography)
+told the private sector which algorithms to replace first. US federal high-value systems must move key
+establishment by December 31, 2030 and signatures by December 31, 2031. And data encrypted with RSA or ECDH
+today can be recorded now and decrypted later.
 
 Migration starts with an inventory, and the inventory is the hard part: cryptography hides behind
 JWT libraries, config objects, helper functions, library defaults and key types decided at runtime. A
@@ -94,7 +101,7 @@ actually migrate?* ([How it compares](docs/COMPETITIVE-ANALYSIS.md).)
 | **Purpose-aware** | It knows a JWT signature from a key exchange from an ETag. ML-KEM is never offered for signatures, ML-DSA never for key establishment, and when the purpose is unknown it says so instead of guessing a target. |
 | **Two separate questions** | *Broken today?* (MD5, SHA-1 signatures, DES, ECB, RSA-1024, TLS 1.0) and *broken by a quantum computer?* (RSA, ECDSA, ECDH, X25519, DH) are answered separately, so you fix today's problems first. |
 | **Verification** | `pqcshift verify` compares against a baseline and rejects a migration that swapped RS256 for ES256 (still quantum-vulnerable), used a KEM where a signature was needed, or introduced something weaker. |
-| **Standards with dates and sources** | Policy packs for NIST IR 8547, OMB M-26-15, CNSA 2.0 and NSA's December 2026 advisory, each citing its source and how it was verified. Evaluate *as of* any date to see what 2031 looks like. |
+| **Standards with dates and sources** | Policy packs for NIST's December 30, 2026 schedule, OMB M-26-15, CNSA 2.0 and NSA's December 2026 advisory, each citing its source and how it was verified. Evaluate *as of* any date to see what 2028 looks like. |
 | **Fits your pipeline** | CycloneDX 1.7 CBOM, SARIF 2.1.0 for GitHub code scanning and [OpenFix](https://github.com/markusweldon/openfix), Markdown migration plans, JSON. One file, no runtime dependencies. |
 | **Agent-native** | A read-only MCP server lets Claude, Cursor, Copilot or any MCP client scan, explain, plan and verify, inside a workspace it cannot leave. |
 
@@ -132,7 +139,7 @@ The full rule list is in [docs/RULES.md](docs/RULES.md).
 
 ## How it works
 
-<img alt="How PQCShift works. 1 Discover: JavaScript, TypeScript, Python, Java and Go parsed into syntax trees, plus PEM certificates and keys, OpenSSH configuration and keys, nginx and Apache TLS configuration, and manifests; your code is never run. 2 Classify: algorithm, purpose, and separate quantum and classical status. 3 Evaluate: policy packs such as NIST IR 8547, OMB M-26-15, CNSA 2.0, NSA PP-26-4956 or your own, as of a date. 4 Plan: broken today first, then key exchange, then signatures; unknown purpose gets questions, not a target. You, OpenFix or an agent change the code. 5 Verify: RSA to ML-DSA is verified; RSA to ECDSA is still vulnerable; a KEM where a signature was is inappropriate; new weak crypto elsewhere is a regression. Outputs: terminal, JSON, CycloneDX 1.7 CBOM, SARIF 2.1.0, Markdown plan, read-only MCP server." src="docs/assets/how-it-works-dark.svg" width="100%">
+<img alt="How PQCShift works. 1 Discover: JavaScript, TypeScript, Python, Java and Go parsed into syntax trees, plus PEM certificates and keys, OpenSSH configuration and keys, nginx and Apache TLS configuration, and manifests; your code is never run. 2 Classify: algorithm, purpose, and separate quantum and classical status. 3 Evaluate: policy packs such as NIST's transition schedule, OMB M-26-15, CNSA 2.0, NSA PP-26-4956 or your own, as of a date. 4 Plan: broken today first, then key exchange, then signatures; unknown purpose gets questions, not a target. You, OpenFix or an agent change the code. 5 Verify: RSA to ML-DSA is verified; RSA to ECDSA is still vulnerable; a KEM where a signature was is inappropriate; new weak crypto elsewhere is a regression. Outputs: terminal, JSON, CycloneDX 1.7 CBOM, SARIF 2.1.0, Markdown plan, read-only MCP server." src="docs/assets/how-it-works-dark.svg" width="100%">
 
 1. **Discover.** Walk the repository (respecting `.gitignore`, skipping symlinks, binaries and oversized files), parse each supported file into a syntax tree, and collect call sites of known cryptographic APIs. Values are resolved through constants, aliases, object spreads and library defaults; what cannot be resolved is marked `unresolved`, not guessed.
 2. **Classify.** Each call becomes a finding with an algorithm, parameters, an operation and a **purpose** (authentication, key establishment, data encryption, integrity, key derivation, TLS, or unknown). The registry gives quantum status (vulnerable, hybrid, resistant, reduced, unknown) and classical status (broken, weak, acceptable, unknown) with a one-line reason each.
@@ -180,22 +187,23 @@ pull request. `--target PQS-…` limits it to the findings a change meant to fix
 | Pack | Default | Source | Says |
 |---|:---:|---|---|
 | `pqcshift-baseline` | ✓ | SP 800-131A, IETF RFCs | Broken crypto and committed private keys are errors; weak crypto is a warning |
-| `nist-ir-8547` | ✓ | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, Oct 2026), read from the PDF | Quantum-vulnerable signatures and key establishment: deprecated after 2030, disallowed after 2035. SHA-1 and 112-bit strength disallowed after 2030 |
+| `nist-transitions` | ✓ | [NIST transition timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) (December 30, 2026), tested against NIST's data file | Curves below 384 bits (P-256, Ed25519): deprecated now, disallowed after 2027. RSA, DH and larger curves: deprecated after 2028, disallowance planned after 2032. SHA-1 and 112-bit hashes disallowed after 2030 |
 | `us-omb-m-26-15` | | NIST IR 8547, citing EO 14412 and OMB M-26-15 | Prioritized federal systems: key establishment by 2030-12-31, signatures by 2031-12-31 |
 | `cnsa-2.0` | | NSA CNSA 2.0: algorithms confirmed against NSA PP-26-4956; dates from secondary sources (flagged as such) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512, and anything else (ChaCha20, HMAC-SHA1, SHA-256, UMAC, SLH-DSA) flagged; exclusive use by 2033 for general software |
 | `nsa-pp-26-4956` | | [NSA PP-26-4956](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) (December 2026), read from the PDF | Its inventory checks: DSA, curves other than P-384/P-521, EdDSA, DH groups below 3072 bits, RSA below 3072; TLS 1.3; ML-KEM-1024 hybrids (RFC 10024 `SecP384r1MLKEM1024`). No new dates |
+| `nist-ir-8547` | | [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (October 2026) | Superseded by `nist-transitions` (2030 and 2035 dates). Kept to reproduce older results |
 
 ```sh
-pqcshift scan --policy nist-ir-8547 cnsa-2.0 --as-of 2031-01-01   # what will fail in 2031?
+pqcshift scan --as-of 2028-01-01                                  # what will fail in 2028?
 pqcshift scan --policy cnsa-2.0 nsa-pp-26-4956                     # national security systems
-pqcshift policy show nist-ir-8547
+pqcshift policy show nist-transitions
 ```
 
 Configuration lives in `pqcshift.yaml` (`pqcshift init` writes a commented one): packs, failure threshold,
 as-of date, exclusions, custom packs, and **suppressions that need a reason and can expire**:
 
 ```yaml
-policies: [pqcshift-baseline, nist-ir-8547]
+policies: [pqcshift-baseline, nist-transitions]
 failOn: error
 suppressions:
   - id: PQS-1a2b3c4d

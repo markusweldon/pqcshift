@@ -41,6 +41,11 @@ describe('pqcshift', () => {
     expect((await cli(PROJECT, 'scan', '--as-of', '2036-01-01')).code).toBe(1);
   });
 
+  it('scan: says when a configured pack uses superseded dates', async () => {
+    expect((await cli(PROJECT, 'scan', '--policy', 'nist-ir-8547')).err).toContain('use nist-transitions instead');
+    expect((await cli(PROJECT, 'scan')).err).not.toContain('superseded');
+  });
+
   it('exit 2 on usage and configuration errors', async () => {
     expect((await cli(PROJECT, 'scan', 'nope')).code).toBe(2);
     expect((await cli(PROJECT, 'scan', '--policy', 'nope')).code).toBe(2);
@@ -91,7 +96,7 @@ describe('pqcshift', () => {
   });
 
   it('policy list, show and check', async () => {
-    expect((await cli(PROJECT, 'policy', 'list')).out).toContain('nist-ir-8547 (default)');
+    expect((await cli(PROJECT, 'policy', 'list')).out).toContain('nist-transitions (default)');
     expect((await cli(PROJECT, 'policy', 'show', 'cnsa-2.0')).out).toContain('secondary');
     expect((await cli(tempProject(BAD), 'policy', 'check')).code).toBe(1);
   });
