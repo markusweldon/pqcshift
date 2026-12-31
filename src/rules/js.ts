@@ -6,6 +6,7 @@ import type { CryptoParams, Purpose } from '../core/model';
 import { digestName, normalizeCurve, normalizeDigest, normalizeKeyType, normalizeTlsGroup } from '../registry/normalize';
 import { apiOf, num, prop, str, type Value } from '../detectors/ir';
 import { defined, fromValue, implied, lib, type Draft, type Rule } from './helpers';
+import { JS_PAIRING } from './pairing';
 
 const NODE = lib('node:crypto', 'builtin');
 const WEB = lib('Web Crypto API', 'builtin');
@@ -514,4 +515,5 @@ export const JS_RULES: Rule[] = [
   forgeRsa, forgeMd, forgeCipher,
   cjsHash, cjsHmac, cjsCipher, cjsPbkdf2,
   nacl, nobleCurves, noblePq,
+  ...JS_PAIRING,
 ];

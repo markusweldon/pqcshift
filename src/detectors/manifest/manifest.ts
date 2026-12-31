@@ -12,6 +12,9 @@ interface Known {
   note: string;
 }
 
+const PAIRING: Known = { provides: ['BLS signatures', 'pairings'], quantum: 'vulnerable', note: 'Pairing-based cryptography: among the most vulnerable, per the joint US government statement of December 30, 2026.' };
+const PROOFS: Known = { provides: ['Zero-knowledge proofs (Groth16, PLONK)'], quantum: 'vulnerable', note: 'Proofs rest on pairings: among the most vulnerable, per the joint US government statement of December 30, 2026.' };
+
 const NPM: Record<string, Known> = {
   jsonwebtoken: { provides: ['JWS: HS*, RS*, PS*, ES*'], quantum: 'vulnerable', note: 'Asymmetric JWT algorithms are quantum-vulnerable; no ML-DSA support.' },
   jose: { provides: ['JWS/JWE/JWK: RSA, ECDSA, EdDSA, ECDH-ES, AES'], quantum: 'unknown', note: 'Check the installed version for ML-DSA support.' },
@@ -19,7 +22,13 @@ const NPM: Record<string, Known> = {
   'crypto-js': { provides: ['AES', 'DES', '3DES', 'RC4', 'MD5', 'SHA-1', 'SHA-2', 'PBKDF2'], quantum: 'reduced', note: 'Symmetric only. Discontinued by its maintainers in 2023.' },
   tweetnacl: { provides: ['X25519', 'Ed25519', 'XSalsa20-Poly1305'], quantum: 'vulnerable', note: 'Curve25519 key agreement and signatures are quantum-vulnerable.' },
   'tweetnacl-util': { provides: [], quantum: 'unknown', note: 'Encoding helpers only.' },
-  '@noble/curves': { provides: ['ECDSA', 'ECDH', 'Ed25519', 'Ed448', 'X25519', 'X448'], quantum: 'vulnerable', note: 'Elliptic-curve primitives are quantum-vulnerable.' },
+  '@noble/curves': { provides: ['ECDSA', 'ECDH', 'Ed25519', 'Ed448', 'X25519', 'X448', 'BLS', 'pairings'], quantum: 'vulnerable', note: 'Elliptic-curve primitives are quantum-vulnerable.' },
+  '@noble/bls12-381': PAIRING,
+  '@chainsafe/bls': PAIRING,
+  '@chainsafe/blst': PAIRING,
+  'bls-eth-wasm': PAIRING,
+  'mcl-wasm': PAIRING,
+  snarkjs: PROOFS,
   '@noble/hashes': { provides: ['SHA-2', 'SHA-3', 'BLAKE', 'HMAC', 'HKDF', 'PBKDF2', 'scrypt', 'Argon2'], quantum: 'reduced', note: 'Hashes and KDFs.' },
   '@noble/post-quantum': { provides: ['ML-KEM', 'ML-DSA', 'SLH-DSA'], quantum: 'resistant', note: 'FIPS 203/204/205 implementations.' },
   elliptic: { provides: ['ECDSA', 'ECDH', 'EdDSA'], quantum: 'vulnerable', note: 'Elliptic-curve primitives are quantum-vulnerable.' },
@@ -50,6 +59,11 @@ const PYPI: Record<string, Known> = {
   bcrypt: { provides: ['bcrypt'], quantum: 'reduced', note: 'Password hashing.' },
   'argon2-cffi': { provides: ['Argon2'], quantum: 'reduced', note: 'Password hashing.' },
   'passlib': { provides: ['Password hashing schemes'], quantum: 'reduced', note: 'Password hashing.' },
+  'py-ecc': PAIRING,
+  py_ecc: PAIRING,
+  blspy: PAIRING,
+  'chia-rs': PAIRING,
+  chia_rs: PAIRING,
   'liboqs-python': { provides: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'other liboqs schemes'], quantum: 'resistant', note: 'Open Quantum Safe bindings; check that only standardized parameter sets are used.' },
   'oqs': { provides: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'other liboqs schemes'], quantum: 'resistant', note: 'Open Quantum Safe bindings.' },
 };
@@ -63,6 +77,13 @@ const GO: Record<string, Known> = {
   'gopkg.in/square/go-jose.v2': { provides: ['JWS/JWE/JWK: RSA, ECDSA, EdDSA, ECDH-ES, AES'], quantum: 'vulnerable', note: 'Classical JOSE algorithms; superseded by github.com/go-jose/go-jose.' },
   'github.com/lestrrat-go/jwx': { provides: ['JWS/JWE/JWK: RSA, ECDSA, EdDSA, ECDH-ES, AES'], quantum: 'unknown', note: 'Check the installed version for post-quantum algorithm support.' },
   'github.com/cloudflare/circl': { provides: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'HPKE', 'X25519', 'Ed25519'], quantum: 'unknown', note: 'Post-quantum and classical schemes; the code scan shows which are used.' },
+  'github.com/consensys/gnark': PROOFS,
+  'github.com/consensys/gnark-crypto': PAIRING,
+  'github.com/supranational/blst': PAIRING,
+  'github.com/herumi/bls-eth-go-binary': PAIRING,
+  'github.com/cloudflare/bn256': PAIRING,
+  'github.com/kilic/bls12-381': PAIRING,
+  'github.com/drand/kyber': PAIRING,
   'filippo.io/hpke': { provides: ['HPKE: DHKEM, ML-KEM, hybrid ML-KEM'], quantum: 'unknown', note: 'Offers hybrid ML-KEM KEMs; the code scan shows which KEM is used.' },
   'github.com/open-quantum-safe/liboqs-go': { provides: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'other liboqs schemes'], quantum: 'resistant', note: 'Open Quantum Safe bindings; check that only standardized parameter sets are used.' },
 };
@@ -72,6 +93,8 @@ const MAVEN: Record<string, Known> = {
   'org.bouncycastle/bcprov': { provides: ['RSA', 'ECDSA', 'ECDH', 'EdDSA', 'AES', 'ML-KEM', 'ML-DSA', 'SLH-DSA'], quantum: 'unknown', note: 'Recent releases include ML-KEM, ML-DSA and SLH-DSA alongside classical algorithms; the code scan shows which are used.' },
   'org.bouncycastle/bcpkix': { provides: ['X.509', 'CMS', 'PKCS#10'], quantum: 'unknown', note: 'Certificate and CMS signatures follow the keys used.' },
   'org.bouncycastle/bcpg': { provides: ['OpenPGP: RSA, ECC, AES'], quantum: 'unknown', note: 'Check the installed version for post-quantum OpenPGP support.' },
+  'tech.pegasys/jblst': PAIRING,
+  'org.miracl.milagro.amcl/milagro-crypto-java': PAIRING,
   'com.auth0/java-jwt': { provides: ['JWS: HS*, RS*, ES*'], quantum: 'vulnerable', note: 'Asymmetric JWT algorithms are quantum-vulnerable.' },
   'io.jsonwebtoken/jjwt': { provides: ['JWS/JWE: HS*, RS*, PS*, ES*, EdDSA'], quantum: 'vulnerable', note: 'Asymmetric JWT algorithms are quantum-vulnerable.' },
   'io.jsonwebtoken/jjwt-api': { provides: ['JWS/JWE: HS*, RS*, PS*, ES*, EdDSA'], quantum: 'vulnerable', note: 'Asymmetric JWT algorithms are quantum-vulnerable.' },

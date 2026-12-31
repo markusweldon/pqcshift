@@ -6,7 +6,7 @@ Two kinds of rule: **detection rules** find call sites and resolve what they do;
 categories findings are reported under. Classification comes from the [algorithm registry](#algorithm-registry)
 and policy levels from [policy packs](POLICIES.md).
 
-## Detection rules: JavaScript and TypeScript (38)
+## Detection rules: JavaScript and TypeScript (46)
 
 | Rule | Library | APIs |
 |---|---|---|
@@ -48,8 +48,16 @@ and policy levels from [policy packs](POLICIES.md).
 | `js.tweetnacl`@1 | tweetnacl | `tweetnacl.box`, `tweetnacl.box.keyPair`, `tweetnacl.box.before`, `tweetnacl.box.open`, `tweetnacl.sign`, `tweetnacl.sign.keyPair` and 5 more |
 | `js.noble-curves`@1 | @noble/curves | `@noble/curves.secp256k1.sign`, `@noble/curves.secp256k1.verify`, `@noble/curves.secp256k1.getSharedSecret`, `@noble/curves.secp256k1.keygen`, `@noble/curves.p256.sign`, `@noble/curves.p256.verify` and 34 more |
 | `js.noble-post-quantum`@1 | @noble/post-quantum | `@noble/post-quantum.ml_kem512.keygen`, `@noble/post-quantum.ml_kem512.encapsulate`, `@noble/post-quantum.ml_kem512.decapsulate`, `@noble/post-quantum.ml_kem768.keygen`, `@noble/post-quantum.ml_kem768.encapsulate`, `@noble/post-quantum.ml_kem768.decapsulate` and 48 more |
+| `js.noble-curves.bls`@1 | @noble/curves | `@noble/curves.bls12_381.sign`, `@noble/curves.bls12_381.verify`, `@noble/curves.bls12_381.verifyBatch`, `@noble/curves.bls12_381.longSignatures.sign`, `@noble/curves.bls12_381.longSignatures.verify`, `@noble/curves.bls12_381.longSignatures.verifyBatch` and 5 more |
+| `js.noble-curves.pairing`@1 | @noble/curves | `@noble/curves.bls12_381.pairing`, `@noble/curves.bls12_381.pairingBatch`, `@noble/curves.bn254.pairing`, `@noble/curves.bn254.pairingBatch` |
+| `js.noble-bls12-381`@1 | @noble/bls12-381 | `@noble/bls12-381.sign`, `@noble/bls12-381.verify`, `@noble/bls12-381.verifyBatch`, `@noble/bls12-381.pairing` |
+| `js.chainsafe-blst`@1 | @chainsafe/blst | `@chainsafe/blst.verify`, `@chainsafe/blst.aggregateVerify`, `@chainsafe/blst.fastAggregateVerify`, `@chainsafe/blst.verifyMultipleAggregateSignatures`, `@chainsafe/blst.SecretKey.fromKeygen`, `@chainsafe/blst.SecretKey.deriveMasterEip2333` and 6 more |
+| `js.chainsafe-bls`@1 | @chainsafe/bls | `@chainsafe/bls.sign`, `@chainsafe/bls.verify`, `@chainsafe/bls.verifyAggregate`, `@chainsafe/bls.verifyMultiple`, `@chainsafe/bls.verifyMultipleSignatures`, `@chainsafe/bls.asyncVerify` and 8 more |
+| `js.bls-eth-wasm`@1 | bls-eth-wasm | `bls-eth-wasm.SecretKey`, `bls-eth-wasm.SecretKey().sign`, `bls-eth-wasm.deserializeHexStrToSecretKey`, `bls-eth-wasm.deserializeHexStrToSecretKey().sign`, `bls-eth-wasm.multiVerify` |
+| `js.mcl-wasm`@1 | mcl-wasm | `mcl-wasm.pairing`, `mcl-wasm.millerLoop` |
+| `js.snarkjs`@1 | snarkjs | `snarkjs.groth16.prove`, `snarkjs.groth16.fullProve`, `snarkjs.groth16.verify`, `snarkjs.plonk.setup`, `snarkjs.plonk.prove`, `snarkjs.plonk.fullProve` and 5 more |
 
-## Detection rules: Python (37)
+## Detection rules: Python (41)
 
 | Rule | Library | APIs |
 |---|---|---|
@@ -90,10 +98,14 @@ and policy levels from [policy packs](POLICIES.md).
 | `py.ssl.context`@1 | ssl | `ssl.SSLContext`, `ssl.wrap_socket`, `ssl.create_default_context` |
 | `py.ssl.ciphers`@1 | ssl | `ssl.SSLContext().set_ciphers`, `?.set_ciphers` |
 | `py.ssl.ecdh-curve`@1 | ssl | `ssl.SSLContext().set_ecdh_curve`, `?.set_ecdh_curve` |
+| `py.py-ecc.bls`@1 | py_ecc | `py_ecc.bls.G2Basic.KeyGen`, `py_ecc.bls.G2Basic.Sign`, `py_ecc.bls.G2Basic.Verify`, `py_ecc.bls.G2Basic.AggregateVerify`, `py_ecc.bls.G2Basic.FastAggregateVerify`, `py_ecc.bls.G2Basic.PopProve` and 36 more |
+| `py.py-ecc.pairing`@1 | py_ecc | `py_ecc.bls12_381.pairing`, `py_ecc.optimized_bls12_381.pairing`, `py_ecc.bn128.pairing`, `py_ecc.optimized_bn128.pairing` |
+| `py.blspy`@1 | blspy | `blspy.BasicSchemeMPL.key_gen`, `blspy.BasicSchemeMPL.sign`, `blspy.BasicSchemeMPL.verify`, `blspy.BasicSchemeMPL.aggregate_verify`, `blspy.AugSchemeMPL.key_gen`, `blspy.AugSchemeMPL.sign` and 9 more |
+| `py.chia-rs`@1 | chia_rs | `chia_rs.AugSchemeMPL.key_gen`, `chia_rs.AugSchemeMPL.sign`, `chia_rs.AugSchemeMPL.verify`, `chia_rs.AugSchemeMPL.aggregate_verify` |
 
 Plus `py.ssl.version-attr` (assignments to `SSLContext.minimum_version` / `maximum_version`).
 
-## Detection rules: Java (18)
+## Detection rules: Java (20)
 
 | Rule | Library | APIs |
 |---|---|---|
@@ -115,10 +127,12 @@ Plus `py.ssl.version-attr` (assignments to `SSLContext.minimum_version` / `maxim
 | `java.bouncycastle`@1 | org.bouncycastle/bcprov-jdk18on | `org.bouncycastle.crypto.generators.RSAKeyPairGenerator`, `org.bouncycastle.crypto.generators.ECKeyPairGenerator`, `org.bouncycastle.crypto.generators.DSAKeyPairGenerator`, `org.bouncycastle.crypto.generators.DHKeyPairGenerator`, `org.bouncycastle.crypto.generators.Ed25519KeyPairGenerator`, `org.bouncycastle.crypto.generators.X25519KeyPairGenerator` and 61 more |
 | `java.auth0-jwt.algorithm`@1 | com.auth0/java-jwt | `com.auth0.jwt.algorithms.Algorithm.HMAC256`, `com.auth0.jwt.algorithms.Algorithm.HMAC384`, `com.auth0.jwt.algorithms.Algorithm.HMAC512`, `com.auth0.jwt.algorithms.Algorithm.RSA256`, `com.auth0.jwt.algorithms.Algorithm.RSA384`, `com.auth0.jwt.algorithms.Algorithm.RSA512` and 4 more |
 | `java.jjwt.sign-with`@1 | io.jsonwebtoken/jjwt-api | `?.signWith` |
+| `java.jblst`@1 | tech.pegasys/jblst | `supranational.blst.SecretKey().keygen`, `supranational.blst.SecretKey().keygen_v3`, `supranational.blst.SecretKey().keygen_v4_5`, `supranational.blst.SecretKey().keygen_v5`, `supranational.blst.P1().sign_with`, `supranational.blst.P1().hash_to().sign_with` and 7 more |
+| `java.milagro.pairing`@1 | org.miracl.milagro.amcl/milagro-crypto-java | `org.apache.milagro.amcl.BLS381.PAIR.ate`, `org.apache.milagro.amcl.BLS381.PAIR.ate2`, `org.apache.milagro.amcl.BLS383.PAIR.ate`, `org.apache.milagro.amcl.BLS383.PAIR.ate2`, `org.apache.milagro.amcl.BLS461.PAIR.ate`, `org.apache.milagro.amcl.BLS461.PAIR.ate2` and 10 more |
 
 `?.name` matches a method on a receiver whose type is not resolved; those rules report only when an argument is distinctive (TLS version or group names, a JJWT algorithm).
 
-## Detection rules: Go (29)
+## Detection rules: Go (40)
 
 | Rule | Library | APIs |
 |---|---|---|
@@ -151,6 +165,17 @@ Plus `py.ssl.version-attr` (assignments to `SSLContext.minimum_version` / `maxim
 | `go.x509.rsa-key`@1 | crypto/x509 | `crypto/x509.ParsePKCS1PrivateKey`, `crypto/x509.ParsePKCS1PublicKey` |
 | `go.tls.config`@1 | crypto/tls | `crypto/tls.Config` |
 | `go.golang-jwt`@1 | github.com/golang-jwt/jwt | `github.com/golang-jwt/jwt.New`, `github.com/golang-jwt/jwt.NewWithClaims`, `github.com/dgrijalva/jwt-go.New`, `github.com/dgrijalva/jwt-go.NewWithClaims` |
+| `go.circl.bls`@1 | github.com/cloudflare/circl | `github.com/cloudflare/circl/sign/bls.KeyGen`, `github.com/cloudflare/circl/sign/bls.Sign`, `github.com/cloudflare/circl/sign/bls.Verify`, `github.com/cloudflare/circl/sign/bls.VerifyAggregate` |
+| `go.circl.pairing`@1 | github.com/cloudflare/circl | `github.com/cloudflare/circl/ecc/bls12381.Pair`, `github.com/cloudflare/circl/ecc/bls12381.ProdPair`, `github.com/cloudflare/circl/ecc/bls12381.ProdPairFrac` |
+| `go.gnark-crypto.pairing`@1 | github.com/consensys/gnark-crypto | `github.com/consensys/gnark-crypto/ecc/bn254.Pair`, `github.com/consensys/gnark-crypto/ecc/bn254.PairingCheck`, `github.com/consensys/gnark-crypto/ecc/bn254.PairFixedQ`, `github.com/consensys/gnark-crypto/ecc/bn254.PairingCheckFixedQ`, `github.com/consensys/gnark-crypto/ecc/bn254.MillerLoop`, `github.com/consensys/gnark-crypto/ecc/bn254.MillerLoopFixedQ` and 36 more |
+| `go.gnark`@1 | github.com/consensys/gnark | `github.com/consensys/gnark/backend/groth16.Setup`, `github.com/consensys/gnark/backend/groth16.Prove`, `github.com/consensys/gnark/backend/groth16.Verify`, `github.com/consensys/gnark/backend/plonk.Setup`, `github.com/consensys/gnark/backend/plonk.Prove`, `github.com/consensys/gnark/backend/plonk.Verify` |
+| `go.blst`@1 | github.com/supranational/blst | `github.com/supranational/blst/bindings/go.KeyGen`, `github.com/supranational/blst/bindings/go.KeyGenV3`, `github.com/supranational/blst/bindings/go.KeyGenV45`, `github.com/supranational/blst/bindings/go.KeyGenV5`, `github.com/supranational/blst/bindings/go.CoreVerifyPkInG1`, `github.com/supranational/blst/bindings/go.CoreVerifyPkInG2` and 14 more |
+| `go.herumi-bls`@1 | github.com/herumi/bls-eth-go-binary | `github.com/herumi/bls-eth-go-binary/bls.Init`, `github.com/herumi/bls-eth-go-binary/bls.Pairing`, `github.com/herumi/bls-eth-go-binary/bls.VerifyPairing` |
+| `go.bn256.crypto`@1 | golang.org/x/crypto | `golang.org/x/crypto/bn256.Pair` |
+| `go.bn256.bn256`@1 | github.com/cloudflare/bn256 | `github.com/cloudflare/bn256.Pair` |
+| `go.bn256.go-ethereum`@1 | github.com/ethereum/go-ethereum | `github.com/ethereum/go-ethereum/crypto/bn256.PairingCheck` |
+| `go.kilic-bls12-381`@1 | github.com/kilic/bls12-381 | `github.com/kilic/bls12-381.NewEngine` |
+| `go.drand-kyber.bls`@1 | github.com/drand/kyber | `github.com/drand/kyber/sign/bls.NewSchemeOnG1`, `github.com/drand/kyber/sign/bls.NewSchemeOnG2`, `github.com/drand/kyber/sign/bdn.NewSchemeOnG1`, `github.com/drand/kyber/sign/bdn.NewSchemeOnG2`, `github.com/drand/kyber/sign/tbls.NewThresholdSchemeOnG1`, `github.com/drand/kyber/sign/tbls.NewThresholdSchemeOnG2` |
 
 Plus `go.tls.config-field` (assignments to `tls.Config` `MinVersion`, `MaxVersion`, `CurvePreferences`, `CipherSuites`).
 
@@ -184,7 +209,7 @@ Plus `go.tls.config-field` (assignments to `tls.Config` `MinVersion`, `MaxVersio
 
 ### quantum-vulnerable-signature
 
-**Quantum-vulnerable digital signature.** RSA, ECDSA, EdDSA or DSA signatures are broken by Shor's algorithm. NIST has deprecated curves below 384 bits (P-256, Ed25519) and disallows signing with them after 2027; RSA and larger curves are deprecated after 2028, with disallowance planned after 2032. Plan a move to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205).
+**Quantum-vulnerable digital signature.** RSA, ECDSA, EdDSA, DSA or BLS signatures are broken by Shor's algorithm. NIST has deprecated curves below 384 bits (P-256, Ed25519) and disallows signing with them after 2027; RSA and larger curves are deprecated after 2028, with disallowance planned after 2032. Plan a move to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205).
 
 ### quantum-vulnerable-key-establishment
 
@@ -212,7 +237,7 @@ Plus `go.tls.config-field` (assignments to `tls.Config` `MinVersion`, `MaxVersio
 
 ## Algorithm registry
 
-Registry version `2026.12.1`. Classical status may depend on parameters (key size, mode, padding, iterations).
+Registry version `2026.12.2`. Classical status may depend on parameters (key size, mode, padding, iterations).
 
 | Algorithm | Primitive | Quantum | Why |
 |---|---|---|---|

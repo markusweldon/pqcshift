@@ -11,6 +11,7 @@ import { lookup } from '../registry/algorithms';
 const CURVES: Record<string, string> = {
   'P-192': 'nist/P-192', 'P-224': 'nist/P-224', 'P-256': 'nist/P-256', 'P-384': 'nist/P-384', 'P-521': 'nist/P-521',
   secp256k1: 'secg/secp256k1', brainpoolP256r1: 'brainpool/brainpoolP256r1', brainpoolP384r1: 'brainpool/brainpoolP384r1', brainpoolP512r1: 'brainpool/brainpoolP512r1',
+  'BLS12-381': 'bls/BLS12-381', 'BLS12-377': 'bls/BLS12-377', BN254: 'bn/bn254',
   Curve25519: 'other/Curve25519', Curve448: 'other/Curve448',
 };
 const MODES = new Set(['cbc', 'ecb', 'ccm', 'gcm', 'cfb', 'ofb', 'ctr']);

@@ -24,6 +24,14 @@ const project = scan(PROJECT, { packs, now: NOW }).result;
 const empty = scan(tempProject({ 'a.txt': 'hello' }), { packs, now: NOW }).result;
 
 describe('CycloneDX 1.7 CBOM', () => {
+  it('names BLS signatures and pairing curves the way CycloneDX does', () => {
+    const dir = tempProject({ 'a.py': 'from py_ecc.bls import G2ProofOfPossession as bls\nfrom py_ecc.bn128 import pairing\nbls.Sign(sk, m)\npairing(p, q)\n' });
+    const cbom = toCbom(scan(dir, { packs, now: NOW }).result);
+    expect(validCbom(cbom), JSON.stringify(validCbom.errors?.slice(0, 3))).toBe(true);
+    const text = JSON.stringify(cbom);
+    for (const part of ['"algorithmFamily":"BLS"', '"ellipticCurve":"bls/BLS12-381"', '"ellipticCurve":"bn/bn254"']) expect(text).toContain(part);
+  });
+
   it('validates against the official schema', () => {
     for (const r of [project, empty]) expect(validCbom(toCbom(r)), JSON.stringify(validCbom.errors?.slice(0, 3))).toBe(true);
   });

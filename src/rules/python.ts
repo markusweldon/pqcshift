@@ -10,6 +10,7 @@ import type { CryptoParams, Purpose } from '../core/model';
 import { digestName, normalizeCurve, normalizeKeyType, normalizeTlsGroup } from '../registry/normalize';
 import { apiOf, num, str, type CallSite, type Value } from '../detectors/ir';
 import { defined, fromValue, implied, lastSegment, lib, type Draft, type Rule } from './helpers';
+import { PY_PAIRING } from './pairing';
 
 const HASHLIB = lib('hashlib', 'builtin');
 const HMAC = lib('hmac', 'builtin');
@@ -429,6 +430,7 @@ export const PY_RULES: Rule[] = [
   pcRsa, pcDsa, pcEcc, pcCipher, pcRsaCipher, pcSig, pcHash, pcHmac, pcKdf,
   pyjwtEncode, pyjwtDecode, pyjoseEncode, pyjoseDecode, oqs,
   sslContext, sslCiphers, sslCurve,
+  ...PY_PAIRING,
 ];
 
 /** `ctx.minimum_version = ssl.TLSVersion.TLSv1` and friends. */

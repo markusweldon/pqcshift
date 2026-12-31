@@ -13,6 +13,7 @@ import type { CryptoParams, Purpose } from '../core/model';
 import { digestName, normalizeCurve, normalizeJose, normalizeKeyType } from '../registry/normalize';
 import { apiOf, num, str, type CallSite, type Value } from '../detectors/ir';
 import { defined, implied, lastSegment, lib, type Draft, type Rule } from './helpers';
+import { JAVA_PAIRING } from './pairing';
 import { tlsDraft, versionRange } from './tls';
 
 const JCA = lib('JCA/JCE', 'builtin');
@@ -521,6 +522,7 @@ export const JAVA_RULES: Rule[] = [
   keyPairGen, keyFactory, signatureRule, cipherRule, keyAgreement, kem, messageDigest, mac, keyGenerator, secretKeyFactory,
   sslContext, enabledProtocols, namedGroups, cipherSuites, systemProperty,
   bcClasses, auth0, jjwtSign,
+  ...JAVA_PAIRING,
 ];
 
 export const JAVA_WILDCARDS = new Set(['setEnabledProtocols', 'setProtocols', 'setNamedGroups', 'setEnabledCipherSuites', 'setCipherSuites', 'signWith']);

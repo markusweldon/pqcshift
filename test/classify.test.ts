@@ -96,6 +96,8 @@ describe('registry hygiene', () => {
 
   it('check_algorithm refuses unknown names instead of guessing', () => {
     expect(checkAlgorithm('rot13').recognized).toBe(false);
+    expect(checkAlgorithm('BLS').finding).toMatchObject({ algorithm: 'BLS', purpose: 'authentication', quantum: 'vulnerable', classical: 'weak' });
+    expect(checkAlgorithm('BLS12-381').finding).toMatchObject({ algorithm: 'Pairing', params: { curve: 'BLS12-381' }, purpose: 'unknown' });
   });
 });
 

@@ -99,6 +99,23 @@ function unknownPurpose(o: Observation): MigrationAdvice {
   });
 }
 
+/** BLS signatures, pairings and the proof systems built on them: no approved like-for-like replacement exists. */
+function pairingAdvice(o: Observation, reason: string): MigrationAdvice {
+  const signs = o.algorithm === 'BLS';
+  return advice({
+    action: 'replace-now',
+    summary: `Weak today, independent of quantum computers: fix this first. ${reason} It is also quantum-vulnerable.`,
+    targets: signs ? ['ML-DSA (FIPS 204)', 'ECDSA P-384 only as an interim fix'] : [],
+    preconditions: [signs ? 'ML-DSA does not aggregate: if the design combines many BLS signatures into one, it has to change, not just the algorithm.' : 'Establish what the pairing is for (signatures, zero-knowledge proofs, identity-based encryption) before choosing a replacement. None is a drop-in.'],
+    steps: ['List what an attacker gains by forging here, and which of these systems face the internet.', 'Until it is replaced, add a layer that does not depend on the pairing, such as an approved signature over the same data, or remove the exposure.', ...(signs ? ['Move signers and verifiers to ML-DSA, then retire the BLS keys.'] : [])],
+    validation: ['Confirm verifiers reject the old scheme once migration ends.', RESCAN],
+    interoperability: signs ? ['BLS signatures are 48 or 96 bytes on BLS12-381; ML-DSA-44 signatures are 2,420 bytes. Check message, storage and on-chain limits.'] : [],
+    references: [REF.usgStatement, REF.pairingCurves, ...(signs ? [REF.fips204] : [])],
+    openQuestions: ['Does a protocol you do not control, such as a blockchain, fix this algorithm? If so, follow its migration plan.', ...(signs ? [] : ['What does this pairing protect?'])],
+    expertReview: true,
+  });
+}
+
 function replaceNow(o: Observation, reason: string, quantum: QuantumStatus, classical: ClassicalStatus): MigrationAdvice {
   const a = o.algorithm ?? '';
   let targets: string[] = [];
@@ -148,6 +165,8 @@ export function advise(f: Facts): MigrationAdvice {
   if (o.purpose === 'non-security') {
     return advice({ action: 'none', summary: 'Declared non-security use (for example a checksum or cache key). Keep it out of any security-relevant path.' });
   }
+
+  if (o.algorithm === 'BLS' || o.algorithm === 'Pairing') return pairingAdvice(o, f.classicalReason);
 
   // TLS configuration
   if (o.purpose === 'transport-security') {

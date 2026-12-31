@@ -1,6 +1,6 @@
 # Benchmark results
 
-PQCShift 0.1.0 on Node v22.23.5, 2026-12-06. Reproduce with `npm run bench`.
+PQCShift 0.2.0 on Node v22.23.5, 2026-12-31. Reproduce with `npm run bench`.
 
 ## Detection on the annotated corpus
 
@@ -8,14 +8,15 @@ The corpus (`test/fixtures/detect`) annotates every line that must produce a fin
 
 | | |
 |---|---:|
-| Expected findings | 241 |
+| Expected findings | 279 |
 | Precision (call sites) | 100.0% |
 | Recall (call sites) | 100.0% |
-| Algorithm and purpose exactly right | 241 of 241 (100.0%) |
+| Algorithm and purpose exactly right | 279 of 279 (100.0%) |
 
 | File | Expected | Found | False positives | Missed |
 |---|---:|---:|---:|---:|
 | Jca.java | 39 | 39 | 0 | 0 |
+| Pairings.java | 4 | 4 | 0 | 0 |
 | apache-ssl.conf | 12 | 12 | 0 | 0 |
 | authorized_keys | 7 | 7 | 0 | 0 |
 | go_crypto.go | 33 | 33 | 0 | 0 |
@@ -24,13 +25,16 @@ The corpus (`test/fixtures/detect`) annotates every line that must produce a fin
 | libraries.ts | 23 | 23 | 0 | 0 |
 | nginx.conf | 11 | 11 | 0 | 0 |
 | node-crypto.ts | 36 | 36 | 0 | 0 |
+| pairing.ts | 15 | 15 | 0 | 0 |
+| pairing_libs.go | 13 | 13 | 0 | 0 |
+| pairing_libs.py | 6 | 6 | 0 | 0 |
 | python_libs.py | 43 | 43 | 0 | 0 |
 | sshd_config | 24 | 24 | 0 | 0 |
 | webcrypto-tls.ts | 10 | 10 | 0 | 0 |
 
 ## Throughput
 
-880 files, 5.9 MiB, 9,640 findings: **1321 ms** (best of 3), about 666 files per second on one core.
+1,040 files, 6.1 MiB, 11,160 findings: **3748 ms** (best of 3), about 278 files per second on one core.
 
 ## Real projects
 

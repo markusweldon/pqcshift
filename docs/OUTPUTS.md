@@ -93,7 +93,7 @@ official schema in the test suite, for GitHub code scanning, other SARIF viewers
   | `pqcshift/committed-private-key` | A private key in the repository |
   | `pqcshift/broken-crypto` | Classically broken (MD5, SHA-1, DES, RC4, ECB, …) |
   | `pqcshift/weak-crypto` | Below classical minimums |
-  | `pqcshift/quantum-vulnerable-signature` | RSA, ECDSA, EdDSA, DSA used to sign or verify |
+  | `pqcshift/quantum-vulnerable-signature` | RSA, ECDSA, EdDSA, DSA, BLS used to sign or verify |
   | `pqcshift/quantum-vulnerable-key-establishment` | RSA, DH, ECDH, X25519 used to agree on or transport keys |
   | `pqcshift/quantum-vulnerable-unknown-purpose` | A quantum-vulnerable key whose use the source does not show |
   | `pqcshift/unresolved-algorithm` | Algorithm decided at runtime |

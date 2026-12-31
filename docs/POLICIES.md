@@ -57,6 +57,7 @@ naming what to migrate first.
 | `NIST-SHA1`, `NIST-HASH-112`, `NIST-MAC-KDF-HASH`: SHA-1, SHA-224, SHA-512/224, SHA3-224, and HMAC, HKDF or PBKDF2 over them | deprecated: warning | | 2030-12-31: **error** |
 | `NIST-BELOW-112`, `NIST-EC-BELOW-112`: RSA and DH below 2048 bits, P-192 | **error** | | already |
 | `NIST-DSA` | **error** | | already |
+| `NIST-PAIRING`: BLS signatures, pairings, Groth16 and PLONK proofs | **error** | | joint statement: mitigate immediately |
 | `NIST-SHA1-SIGNATURE`: RSA, ECDSA or DSA over SHA-1 | **error** | | already |
 
 - **Legacy use.** NIST lets you keep verifying signatures and decrypting data protected while an algorithm was
@@ -66,8 +67,11 @@ naming what to migrate first.
 - **X25519 and X448** have no entry in NIST's table: NIST never approved them on their own. The joint statement
   names curves other than P-384 and P-521 for accelerated migration, so this pack gives them the date for curves
   below 384 bits. That is our reading, and the rule's message says so.
+- **Pairing-based cryptography** has no entry in NIST's table. The joint statement ranks it, with DSA and the old
+  Diffie-Hellman groups, among the most vulnerable, to be mitigated immediately, so it is an error today.
+  Verifying is an error too: a verifier that accepts a forged signature or proof is the exposure.
 - **Not checked:** Diffie-Hellman with FIPS 186-type parameters (disallowed), RSA key transport outside
-  SP 800-56B (PKCS#1 v1.5 encryption is a baseline warning), HMAC key strength, and pairing-based cryptography.
+  SP 800-56B (PKCS#1 v1.5 encryption is a baseline warning), and HMAC key strength.
 
 `test/nist-transitions.test.ts` evaluates the pack against the data file NIST publishes, on both sides of every
 date.
@@ -132,6 +136,7 @@ rules; use it with `cnsa-2.0`, which carries the algorithm table and dates.
 | Rule | Level | Matches | Advisory |
 |---|---|---|---|
 | `NSA-DSA` | warning | DSA | Action 1 |
+| `NSA-PAIRING` | warning | BLS signatures, pairings and proofs built on them | Action 1 |
 | `NSA-CURVE` | warning | ECDH or ECDSA on a known curve other than P-384 or P-521 | Action 1 |
 | `NSA-X25519` | warning | X25519, X448 | Action 1 (ECDH on other curves) |
 | `NSA-EDDSA` | warning | Ed25519, Ed448 | Action 1 |
@@ -144,8 +149,7 @@ rules; use it with `cnsa-2.0`, which carries the algorithm table and dates.
 
 What the pack does not check, because a scan of source cannot see it: which systems are internet-facing,
 mission critical or hold long-lived data (action 1), vendor update status (action 5), and isolation and
-live-traffic detection (action 6). Pairing-based cryptography, which action 1 also names, is not detected
-yet. The advisory does not discuss any new attack on the algorithms it approves.
+live-traffic detection (action 6). The advisory does not discuss any new attack on the algorithms it approves.
 
 ## Dates and `--as-of`
 

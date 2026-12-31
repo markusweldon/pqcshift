@@ -11,6 +11,7 @@ import type { CryptoParams, Purpose } from '../core/model';
 import { normalizeJose } from '../registry/normalize';
 import { apiOf, num, type CallSite, type Value } from '../detectors/ir';
 import { defined, implied, lastSegment, lib, type Draft, type Rule } from './helpers';
+import { GO_PAIRING } from './pairing';
 import { tlsDraft } from './tls';
 
 const std = (pkg: string) => lib(pkg, 'builtin');
@@ -329,5 +330,6 @@ const jwtRule: Rule = {
 export const GO_RULES: Rule[] = [
   hashRule, xHashRule, hmacRule, rsaKeygen, rsaUse, ecdsaKeygen, ecdsaUse, ed25519, dsa, ellipticKeygen, ecdh, curve25519, naclBox, naclSecretbox,
   mlkem, circl, hpkeStd, hpkeFilippo, blockRule, xBlockRule, modeRule, rc4, chacha, kdf, stdKdf, x509Sign, x509Rsa, tlsConfig, jwtRule,
+  ...GO_PAIRING,
 ];
 export const GO_FOLLOW_UPS = new Set(['Encrypt', 'Decrypt']);

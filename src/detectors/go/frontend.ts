@@ -232,10 +232,18 @@ export function analyzeGo(source: string, opts: GoFrontendOptions): GoFrontendRe
       }
       case 'CallExpr': {
         const parts = kids(n);
+        // `new(pkg.T)` is a value of that type, like the literal `pkg.T{}`.
+        if (parts[0]?.name === 'VariableName' && text(parts[0]) === 'new' && !lookup(scope, 'new')) {
+          const type = argList(n, scope, depth)[0];
+          return type?.kind === 'ref' ? { kind: 'call', api: type.api, args: [], kwargs: {} } : unknown(text(n));
+        }
         const fn = evaluate(parts[0], scope, depth + 1);
         if (fn.kind !== 'ref') return unknown(text(n));
         return { kind: 'call', api: fn.api, args: argList(n, scope, depth), kwargs: {} };
       }
+      // `bls.Sign[bls.KeyG1SigG2]`: explicit type arguments do not change which function is called.
+      case 'ParameterizedExpr':
+        return evaluate(kids(n)[0], scope, depth + 1);
       case 'TypedLiteral':
         return literal(n, scope, depth);
       case 'LiteralValue':

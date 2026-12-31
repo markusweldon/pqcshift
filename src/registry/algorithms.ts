@@ -11,11 +11,12 @@
  */
 import type { ClassicalStatus, CryptoParams, Primitive, QuantumStatus, Reference } from '../core/model';
 
-export const REGISTRY_VERSION = '2026.12.1';
+export const REGISTRY_VERSION = '2026.12.2';
 
 export const REF = {
   nistTransitions: { title: 'NIST: Cryptographic Algorithm Transition Timelines (December 30, 2026)', url: 'https://csrc.nist.gov/projects/crypto-transitions/timelines', status: 'final' },
   usgStatement: { title: 'ODNI, ONCD, NSA, CISA and NIST: Follow-Up Joint Statement on Post Quantum Cryptography (December 30, 2026)', url: 'https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography', status: 'guidance' },
+  pairingCurves: { title: 'IRTF draft-irtf-cfrg-pairing-friendly-curves: Pairing-Friendly Curves', url: 'https://datatracker.ietf.org/doc/draft-irtf-cfrg-pairing-friendly-curves/', status: 'draft' },
   ir8547: { title: 'NIST IR 8547: Transition to Post-Quantum Cryptography Standards (final, October 2026)', url: 'https://doi.org/10.6028/NIST.IR.8547', status: 'final' },
   fips203: { title: 'FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)', url: 'https://doi.org/10.6028/NIST.FIPS.203', status: 'final' },
   fips204: { title: 'FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)', url: 'https://doi.org/10.6028/NIST.FIPS.204', status: 'final' },
@@ -55,6 +56,7 @@ export interface AlgorithmEntry {
 }
 
 const SHOR = 'Shor\'s algorithm on a cryptographically relevant quantum computer recovers the private key (NIST IR 8547 §4.1).';
+const SHOR_PAIRING = 'Pairing-based cryptography rests on discrete logarithms, which Shor\'s algorithm solves on a cryptographically relevant quantum computer.';
 const acceptable = (reason: string, bits?: number): ClassicalVerdict => ({ status: 'acceptable', reason, bits });
 
 /** SP 800-57 Table 2 equivalences for RSA and finite-field DH modulus sizes. */
@@ -120,6 +122,17 @@ function ecc(name: string) {
   };
 }
 
+/**
+ * Pairing-friendly curves of about 254 to 256 bits give at most 100 bits since the exTNFS attacks (IRTF
+ * draft). Larger ones have higher published estimates, but the US government ranks all pairing-based
+ * cryptography among the most vulnerable, so none counts as acceptable.
+ */
+function pairingClassical(p: CryptoParams): ClassicalVerdict {
+  const stated = 'The US government lists pairing-based cryptography among the most vulnerable algorithms, to be mitigated immediately (joint statement, December 30, 2026).';
+  if (p.curve === 'BN254' || p.curve === 'BN256') return { status: 'weak', reason: `${p.curve} gives no more than about 100 bits of security, below the 112-bit minimum. ${stated}`, bits: 100 };
+  return { status: 'weak', reason: stated };
+}
+
 const ML_KEM_LEVEL: Record<string, number> = { 'ML-KEM-512': 1, 'ML-KEM-768': 3, 'ML-KEM-1024': 5 };
 const ML_DSA_LEVEL: Record<string, number> = { 'ML-DSA-44': 2, 'ML-DSA-65': 3, 'ML-DSA-87': 5 };
 
@@ -176,6 +189,8 @@ const entries: AlgorithmEntry[] = [
   { id: 'ECDSA', cdxFamily: 'ECDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('ECDSA'), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.2.840.10045.2.1' },
   { id: 'ECDH', cdxFamily: 'ECDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('ECDH'), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547] },
   { id: 'EC', cdxFamily: undefined, primitive: 'unknown', quantum: 'vulnerable', quantumReason: SHOR, classical: ecc('EC'), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.2.840.10045.2.1' },
+  { id: 'BLS', cdxFamily: 'BLS', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR_PAIRING, classical: pairingClassical, nistLevel: () => 0, references: [REF.usgStatement, REF.pairingCurves] },
+  { id: 'Pairing', cdxFamily: undefined, primitive: 'other', quantum: 'vulnerable', quantumReason: SHOR_PAIRING, classical: pairingClassical, nistLevel: () => 0, references: [REF.usgStatement, REF.pairingCurves] },
   { id: 'Ed25519', cdxFamily: 'EdDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('Ed25519 gives about 128 bits of classical security.', 128), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.3.101.112' },
   { id: 'Ed448', cdxFamily: 'EdDSA', primitive: 'signature', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('Ed448 gives about 224 bits of classical security.', 224), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.3.101.113' },
   { id: 'X25519', cdxFamily: 'ECDH', primitive: 'key-agree', quantum: 'vulnerable', quantumReason: SHOR, classical: () => acceptable('X25519 gives about 128 bits of classical security.', 128), nistLevel: () => 0, references: [REF.nistTransitions, REF.ir8547], oid: '1.3.101.110' },

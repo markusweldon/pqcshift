@@ -37,7 +37,7 @@ export const NIST_TRANSITIONS: PolicyPack = {
   title: 'NIST Cryptographic Algorithm Transitions',
   description: 'NIST\'s accelerated schedule of December 30, 2026, which supersedes the dates in SP 800-131A and IR 8547. Elliptic curves below 384 bits, including P-256 and Ed25519, are deprecated now and disallowed after 2027. RSA, Diffie-Hellman and larger curves are deprecated after 2028, with disallowance planned after 2032. SHA-1 and 112-bit hashes are disallowed after 2030.',
   scope: 'Systems following NIST standards and guidelines, including US federal systems. The December 30, 2026 joint statement by ODNI, ONCD, NSA, CISA and NIST gives the private sector the same priorities.',
-  source: { title: 'NIST Cryptographic Algorithm Transition Timelines, December 30, 2026', url: REF.nistTransitions.url, verification: 'primary', retrieved: '2026-12-31', notes: 'Read from the page and its crypto-status data files. NIST calls the 2032 disallowance planned and says it will revise the page. X25519 and X448 have no entry of their own; NIST-X25519 explains how they are treated. Not checked: Diffie-Hellman with FIPS 186-type parameters, RSA key transport outside SP 800-56B, HMAC key strength, and pairing-based cryptography.' },
+  source: { title: 'NIST Cryptographic Algorithm Transition Timelines, December 30, 2026', url: REF.nistTransitions.url, verification: 'primary', retrieved: '2026-12-31', notes: 'Read from the page and its crypto-status data files. NIST calls the 2032 disallowance planned and says it will revise the page. X25519 and X448 have no entry of their own; NIST-X25519 explains how they are treated. Not checked: Diffie-Hellman with FIPS 186-type parameters, RSA key transport outside SP 800-56B and HMAC key strength. NIST-PAIRING comes from the joint statement, not from this page.' },
   rules: [
     {
       id: 'NIST-EC-BELOW-384', title: 'Elliptic curve below 384 bits', match: { algorithm: EC, curve: SMALL_CURVES }, phases: SMALL_EC_PHASES, legacyLevel: 'warning',
@@ -78,6 +78,10 @@ export const NIST_TRANSITIONS: PolicyPack = {
     {
       id: 'NIST-DSA', title: 'DSA', match: { algorithm: ['DSA'] }, level: 'error', legacyLevel: 'warning',
       message: 'DSA is disallowed for signing; verifying existing signatures is legacy use. The December 30, 2026 joint statement names it among the most vulnerable algorithms, to be mitigated immediately.', reference: REF.usgStatement,
+    },
+    {
+      id: 'NIST-PAIRING', title: 'Pairing-based cryptography', match: { algorithm: ['BLS', 'Pairing'] }, level: 'error',
+      message: 'The December 30, 2026 joint statement by ODNI, ONCD, NSA, CISA and NIST lists pairing-based cryptography among the most vulnerable algorithms, to be mitigated immediately. NIST\'s schedule has no entry for it, so verifying is not exempt as legacy use.', reference: REF.usgStatement,
     },
     {
       id: 'NIST-SHA1-SIGNATURE', title: 'Signature over SHA-1', match: { algorithm: ['RSA', 'ECDSA', 'DSA'], hash: ['SHA-1'], purpose: ['authentication'], notRuleId: ['pem.certificate'] }, level: 'error', legacyLevel: 'warning',
@@ -180,6 +184,7 @@ export const NSA_IMMEDIATE: PolicyPack = {
   source: { title: 'NSA Cybersecurity Advisory PP-26-4956, December 2026, Ver 1.0', url: REF.nsaImmediate.url, verification: 'primary', retrieved: '2026-12-06', notes: 'Read from the published PDF: actions 1-6 and the Appendix (Tables I and II). Pairing-based cryptography, which action 1 also names, is not detected yet.' },
   rules: [
     { id: 'NSA-DSA', title: 'DSA', match: { algorithm: ['DSA'] }, level: 'warning', message: 'DSA is not approved in CNSA 2.0 or CNSA 1.0; inventory and replace it (PP-26-4956 action 1).', reference: REF.nsaImmediate },
+    { id: 'NSA-PAIRING', title: 'Pairing-based cryptography', match: { algorithm: ['BLS', 'Pairing'] }, level: 'warning', message: 'Pairing-based cryptography is not approved in CNSA 2.0 or CNSA 1.0; inventory and replace it (PP-26-4956 action 1).', reference: REF.nsaImmediate },
     { id: 'NSA-CURVE', title: 'Elliptic curve other than P-384 or P-521', match: { algorithm: ['ECDH', 'ECDSA'], notCurve: ['P-384', 'P-521'] }, level: 'warning', message: 'Elliptic curves other than P-384 or P-521 are not approved in CNSA 2.0 or CNSA 1.0 (PP-26-4956 action 1); CNSA 1.0 uses P-384 as the interim curve.', reference: REF.nsaImmediate },
     { id: 'NSA-X25519', title: 'X25519 or X448 key exchange', match: { algorithm: ['X25519', 'X448'] }, level: 'warning', message: 'ECDH on a curve other than P-384 or P-521 is not approved in CNSA 2.0 or CNSA 1.0 (PP-26-4956 action 1). For a hybrid, RFC 10024 SecP384r1MLKEM1024 pairs P-384 with ML-KEM-1024.', reference: REF.nsaImmediate },
     { id: 'NSA-EDDSA', title: 'EdDSA', match: { algorithm: ['Ed25519', 'Ed448'] }, level: 'warning', message: 'EdDSA is not approved in CNSA 2.0 or CNSA 1.0 (PP-26-4956 action 1).', reference: REF.nsaImmediate },

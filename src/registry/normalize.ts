@@ -115,6 +115,19 @@ export function normalizeKeyType(raw: string): Normalized | undefined {
       return { algorithm: 'X448', params: { curve: 'Curve448' } };
     case 'dh':
       return { algorithm: 'DH', params: {} };
+    case 'bls':
+    case 'bls-signature':
+      return { algorithm: 'BLS', params: {} };
+    case 'groth16':
+    case 'pairing':
+      return { algorithm: 'Pairing', params: {} };
+    case 'bls12-381':
+    case 'bls12381':
+      return { algorithm: 'Pairing', params: { curve: 'BLS12-381' } };
+    case 'bn254':
+    case 'alt-bn128':
+    case 'bn128':
+      return { algorithm: 'Pairing', params: { curve: 'BN254' } };
   }
   return pqc(s);
 }

@@ -89,6 +89,16 @@ describe('nist-transitions on real code', () => {
     expect(run('2033-01-01')).toEqual({ 2: 'error', 3: 'warning', 4: 'error', 5: 'error' });
   });
 
+  it('fails pairing-based cryptography now, verifying included, and names no target without a purpose', () => {
+    const dir = tempProject({ 'a.py': 'from py_ecc.bls import G2ProofOfPossession as bls\nfrom py_ecc.bn128 import pairing\nbls.Sign(sk, m)\nbls.Verify(pk, m, s)\npairing(p, q)\n' });
+    const r = scan(dir, { packs: DEFAULT_PACKS.map((id) => BUILTIN_PACKS[id]), asOf: '2026-12-31' }).result;
+    expect(r.findings.map((f) => [f.algorithm, f.params.curve, f.classical, worst(f.policy), f.migration.action])).toEqual([
+      ['BLS', 'BLS12-381', 'weak', 'error', 'replace-now'], ['BLS', 'BLS12-381', 'weak', 'error', 'replace-now'], ['Pairing', 'BN254', 'weak', 'error', 'replace-now'],
+    ]);
+    expect(r.findings[0].migration.targets.join(' ')).toContain('ML-DSA');
+    expect(r.findings[2].migration.targets).toEqual([]);
+  });
+
   it('never suggests a deprecated curve as a fix', () => {
     const dir = tempProject({ 'a.py': 'from cryptography.hazmat.primitives.asymmetric import dsa, ec\ndsa.generate_private_key(key_size=2048)\nec.generate_private_key(ec.SECP192R1())\n' });
     const r = scan(dir, { packs: [NIST_TRANSITIONS], asOf: '2026-12-31' }).result;

@@ -58,6 +58,8 @@ risk into one score, and rarely verify a fix. See [COMPETITIVE-ANALYSIS.md](COMP
 - R2a. Java (JCA/JCE, JSSE, Bouncy Castle lightweight API, java-jwt, JJWT) and Go (`crypto/*` including
   ML-KEM and HPKE, `tls.Config`, `golang.org/x/crypto`, golang-jwt, CIRCL) using syntax trees with binding
   resolution.
+- R2b. Pairing-based cryptography in all four languages: BLS signatures, pairings, and Groth16 and PLONK
+  proofs, from the common libraries.
 - R3. PEM certificates and keys: algorithm, size, signature hash, validity; private keys by type and size
   only.
 - R3b. OpenSSH configuration (`sshd_config`, `ssh_config`, drop-ins and templates): every algorithm listed for

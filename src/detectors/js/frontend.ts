@@ -57,7 +57,7 @@ export function normalizeModule(spec: string): string {
     const sub = s.slice('crypto-js/'.length);
     return sub && CRYPTOJS_SUBMODULES[sub] ? `crypto-js.${CRYPTOJS_SUBMODULES[sub]}` : 'crypto-js';
   }
-  const noble = /^(@noble\/[^/]+)\/.+$/.exec(s);
+  const noble = /^(@noble\/[^/]+|@chainsafe\/bls)\/.+$/.exec(s);
   if (noble) s = noble[1];
   return s;
 }

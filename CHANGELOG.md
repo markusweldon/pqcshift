@@ -15,6 +15,11 @@ All notable changes are recorded here. PQCShift follows [Semantic Versioning](ht
   RSA and Diffie-Hellman below 2048 bits, P-192, and RSA, ECDSA or DSA signatures over SHA-1. HMAC, HKDF and
   PBKDF2 over SHA-1 are now warnings.
 - Calls that only verify or decrypt existing data are capped at a warning (NIST's "legacy use").
+- **Finds pairing-based cryptography**, which the joint statement by ODNI, ONCD, NSA, CISA and NIST ranks among
+  the most vulnerable: BLS signatures, pairings on BLS12-381, BN254 and related curves, and Groth16 and PLONK
+  proofs, in the common JavaScript, Python, Java and Go libraries. It is an error by default, including when
+  verifying, and a warning in `nsa-pp-26-4956`.
+- Go: calls with explicit type arguments (`bls.Sign[K](...)`) and on `new(pkg.Type)` are resolved.
 - `nist-ir-8547` stays available but is marked superseded, and a scan that uses it says so. If your
   `pqcshift.yaml` lists it, replace it with `nist-transitions`.
 - Fix advice never suggests P-256 or Ed25519 as an interim step any more: the interim curve is P-384.

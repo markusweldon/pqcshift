@@ -84,7 +84,8 @@ NIST finalized the post-quantum standards in 2024 (FIPS 203, 204, 205). On Decem
 - **After 2032:** every quantum-vulnerable public-key algorithm is planned to be disallowed.
 
 The same day, [ODNI, ONCD, NSA, CISA and NIST](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography)
-told the private sector which algorithms to replace first. US federal high-value systems must move key
+told the private sector which algorithms to replace first: **DSA, old Diffie-Hellman groups and pairing-based
+cryptography (such as BLS signatures) immediately**, then P-256 and Ed25519. US federal high-value systems must move key
 establishment by December 31, 2030 and signatures by December 31, 2031. And data encrypted with RSA or ECDH
 today can be recorded now and decrypted later.
 
@@ -99,7 +100,7 @@ actually migrate?* ([How it compares](docs/COMPETITIVE-ANALYSIS.md).)
 |---|---|
 | **Real program analysis, not grep** | Babel and Lezer syntax trees with scopes, imports, aliases, destructuring, constant propagation and library defaults, in every supported language. A string in a comment is not a finding; a shadowed `createHash` is not a finding. |
 | **Purpose-aware** | It knows a JWT signature from a key exchange from an ETag. ML-KEM is never offered for signatures, ML-DSA never for key establishment, and when the purpose is unknown it says so instead of guessing a target. |
-| **Two separate questions** | *Broken today?* (MD5, SHA-1 signatures, DES, ECB, RSA-1024, TLS 1.0) and *broken by a quantum computer?* (RSA, ECDSA, ECDH, X25519, DH) are answered separately, so you fix today's problems first. |
+| **Two separate questions** | *Broken today?* (MD5, SHA-1 signatures, DES, ECB, RSA-1024, TLS 1.0) and *broken by a quantum computer?* (RSA, ECDSA, ECDH, X25519, DH, BLS) are answered separately, so you fix today's problems first. |
 | **Verification** | `pqcshift verify` compares against a baseline and rejects a migration that swapped RS256 for ES256 (still quantum-vulnerable), used a KEM where a signature was needed, or introduced something weaker. |
 | **Standards with dates and sources** | Policy packs for NIST's December 30, 2026 schedule, OMB M-26-15, CNSA 2.0 and NSA's December 2026 advisory, each citing its source and how it was verified. Evaluate *as of* any date to see what 2028 looks like. |
 | **Fits your pipeline** | CycloneDX 1.7 CBOM, SARIF 2.1.0 for GitHub code scanning and [OpenFix](https://github.com/markusweldon/openfix), Markdown migration plans, JSON. One file, no runtime dependencies. |
@@ -123,10 +124,10 @@ project publishes nothing else under its name ([official packages](SECURITY.md#o
 
 | Where | What |
 |---|---|
-| **JavaScript / TypeScript** | `node:crypto` (hashes, HMAC, ciphers, key pairs, sign/verify, RSA encryption, ECDH, DH, PBKDF2, scrypt, HKDF, ML-KEM/ML-DSA key types), Web Crypto (`crypto.subtle`), TLS options for `tls`, `https`, `http2`, `jsonwebtoken`, `jose`, `node-forge`, `crypto-js`, `tweetnacl`, `@noble/curves`, `@noble/post-quantum` |
-| **Python** | `hashlib`, `hmac`, `ssl`, `cryptography` (hazmat, Fernet, x509), PyCryptodome, PyJWT, python-jose, liboqs |
-| **Java** | JCA/JCE (`KeyPairGenerator`, `Signature`, `Cipher`, `KeyAgreement`, `KEM`, `MessageDigest`, `Mac`, `KeyGenerator`, `SecretKeyFactory`, `KeyFactory`, including ML-KEM and ML-DSA names), JSSE (`SSLContext`, enabled protocols, named groups, cipher suites, `jdk.tls.*` properties), Bouncy Castle lightweight API, Auth0 java-jwt, JJWT |
-| **Go** | `crypto/*` (rsa, ecdsa, ecdh, ed25519, dsa, mlkem, hpke, aes with its cipher mode, des, rc4, hashes, hmac, hkdf, pbkdf2, x509, `tls.Config`), `golang.org/x/crypto` (curve25519, nacl, chacha20poly1305, KDFs, bcrypt), golang-jwt, `filippo.io/hpke`, Cloudflare CIRCL |
+| **JavaScript / TypeScript** | `node:crypto` (hashes, HMAC, ciphers, key pairs, sign/verify, RSA encryption, ECDH, DH, PBKDF2, scrypt, HKDF, ML-KEM/ML-DSA key types), Web Crypto (`crypto.subtle`), TLS options for `tls`, `https`, `http2`, `jsonwebtoken`, `jose`, `node-forge`, `crypto-js`, `tweetnacl`, `@noble/curves`, `@noble/post-quantum`, and pairings: `@noble/bls12-381`, `@chainsafe/bls`, `@chainsafe/blst`, `bls-eth-wasm`, `mcl-wasm`, `snarkjs` |
+| **Python** | `hashlib`, `hmac`, `ssl`, `cryptography` (hazmat, Fernet, x509), PyCryptodome, PyJWT, python-jose, liboqs, and pairings: `py_ecc`, `blspy`, `chia_rs` |
+| **Java** | JCA/JCE (`KeyPairGenerator`, `Signature`, `Cipher`, `KeyAgreement`, `KEM`, `MessageDigest`, `Mac`, `KeyGenerator`, `SecretKeyFactory`, `KeyFactory`, including ML-KEM and ML-DSA names), JSSE (`SSLContext`, enabled protocols, named groups, cipher suites, `jdk.tls.*` properties), Bouncy Castle lightweight API, Auth0 java-jwt, JJWT, and pairings: jblst, Milagro |
+| **Go** | `crypto/*` (rsa, ecdsa, ecdh, ed25519, dsa, mlkem, hpke, aes with its cipher mode, des, rc4, hashes, hmac, hkdf, pbkdf2, x509, `tls.Config`), `golang.org/x/crypto` (curve25519, nacl, chacha20poly1305, KDFs, bcrypt), golang-jwt, `filippo.io/hpke`, Cloudflare CIRCL, and pairings: gnark, gnark-crypto, blst, herumi BLS, bn256, kyber |
 | **Files** | PEM certificates (key type, size, signature algorithm), public keys, private keys (type and size only; contents never read or copied), OpenSSH keys |
 | **OpenSSH** | `sshd_config`, `ssh_config` and their `.d/*.conf` drop-ins and templates (`KexAlgorithms`, `HostKeyAlgorithms`, `PubkeyAcceptedAlgorithms`, `CASignatureAlgorithms`, `Ciphers`, `MACs`, `HostKey`), including the hybrid `mlkem768x25519-sha256`, `sntrup761x25519-sha512` and ML-DSA key types; `authorized_keys`, `known_hosts` and `.pub` keys (type and size only) |
 | **nginx and Apache** | TLS settings for the server and for proxied upstream connections: `ssl_protocols`, `ssl_ciphers`, `ssl_ecdh_curve`, `ssl_conf_command` (nginx); `SSLProtocol`, `SSLCipherSuite`, `SSLOpenSSLConfCmd`, `SSLProxy*` (Apache). Hybrid groups such as `X25519MLKEM768` are recognized; cipher strings follow OpenSSL's `!` exclusion rules |
@@ -187,7 +188,7 @@ pull request. `--target PQS-…` limits it to the findings a change meant to fix
 | Pack | Default | Source | Says |
 |---|:---:|---|---|
 | `pqcshift-baseline` | ✓ | SP 800-131A, IETF RFCs | Broken crypto and committed private keys are errors; weak crypto is a warning |
-| `nist-transitions` | ✓ | [NIST transition timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) (December 30, 2026), tested against NIST's data file | Curves below 384 bits (P-256, Ed25519): deprecated now, disallowed after 2027. RSA, DH and larger curves: deprecated after 2028, disallowance planned after 2032. SHA-1 and 112-bit hashes disallowed after 2030 |
+| `nist-transitions` | ✓ | [NIST transition timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) (December 30, 2026), tested against NIST's data file | Curves below 384 bits (P-256, Ed25519): deprecated now, disallowed after 2027. RSA, DH and larger curves: deprecated after 2028, disallowance planned after 2032. SHA-1 and 112-bit hashes disallowed after 2030. DSA and pairing-based cryptography: replace now |
 | `us-omb-m-26-15` | | NIST IR 8547, citing EO 14412 and OMB M-26-15 | Prioritized federal systems: key establishment by 2030-12-31, signatures by 2031-12-31 |
 | `cnsa-2.0` | | NSA CNSA 2.0: algorithms confirmed against NSA PP-26-4956; dates from secondary sources (flagged as such) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512, and anything else (ChaCha20, HMAC-SHA1, SHA-256, UMAC, SLH-DSA) flagged; exclusive use by 2033 for general software |
 | `nsa-pp-26-4956` | | [NSA PP-26-4956](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) (December 2026), read from the PDF | Its inventory checks: DSA, curves other than P-384/P-521, EdDSA, DH groups below 3072 bits, RSA below 3072; TLS 1.3; ML-KEM-1024 hybrids (RFC 10024 `SecP384r1MLKEM1024`). No new dates |

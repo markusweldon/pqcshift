@@ -122,6 +122,20 @@ Notable findings, all correct:
 19. `SSLOpenSSLConfCmd ECDHParameters X25519` (h5bp's strict Apache policy) was not read as a key exchange
     setting. It is now, like `Groups` and `Curves`.
 
+**Pairing-based cryptography (0.2.0).** Published packages, scanned on 2026-12-31. Each production finding was
+checked against the source line and is a pairing or BLS call:
+
+| Package | Production | Test / example |
+|---|---:|---:|
+| `github.com/consensys/gnark` v0.17.0 | 26 | 270 |
+| `github.com/drand/kyber` v1.3.3 | 6 | 11 |
+| `github.com/cloudflare/circl` v1.6.5 | 4 | 34 |
+| `py_ecc` 8.0.0 | 4 | 24 |
+| `@chainsafe/bls` 8.2.0 | 9 | 0 |
+
+PQCShift reports calls to a pairing library, not the arithmetic inside one: `github.com/cloudflare/bn256`,
+`github.com/kilic/bls12-381` and `snarkjs`, which implement pairings themselves, show none in their own source.
+
 **Known gaps these repositories show:**
 
 - **node-jsonwebtoken** has no production findings because it delegates to the `jws` package, which is not

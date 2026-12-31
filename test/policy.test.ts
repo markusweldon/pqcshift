@@ -80,6 +80,7 @@ describe('NSA PP-26-4956 immediate actions', () => {
     const dir = tempProject({
       'etc/sshd_config': 'KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,ecdh-sha2-nistp384,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512\nHostKeyAlgorithms ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp521,ssh-dss\n',
       'srv/main.go': 'package srv\nimport (\n  "crypto/rand"\n  "crypto/rsa"\n  "crypto/tls"\n)\nvar c = &tls.Config{MinVersion: tls.VersionTLS12}\nvar o = &tls.Config{MinVersion: tls.VersionTLS10}\nvar n = &tls.Config{MinVersion: tls.VersionTLS13}\nfunc k() { rsa.GenerateKey(rand.Reader, 2048); rsa.GenerateKey(rand.Reader, 3072) }\n',
+      'srv/agg.py': 'from py_ecc.bls import G2Basic\nG2Basic.Sign(sk, m)\n',
     });
     const r = scan(dir, { packs: [NSA_IMMEDIATE], asOf: '2026-12-06' }).result;
     return r.findings.map((f) => [`${f.algorithm}${f.params.curve ? ` ${f.params.curve}` : ''}${f.params.keySize ? ` ${f.params.keySize}` : ''}${f.params.tlsMinVersion ? ` ${f.params.tlsMinVersion}` : ''}`, f.policy.filter((x) => x.level !== 'note').map((x) => x.rule).concat(f.policy.filter((x) => x.level === 'note').map((x) => `(${x.rule})`)).join(' ')]);
@@ -96,6 +97,7 @@ describe('NSA PP-26-4956 immediate actions', () => {
       'ECDSA P-256': 'NSA-CURVE (NSA-QV)',
       'ECDSA P-521': '(NSA-QV)',
       DSA: 'NSA-DSA (NSA-QV)',
+      'BLS BLS12-381': 'NSA-PAIRING (NSA-QV)',
       'TLS TLSv1.2': '(NSA-TLS-1.3)',
       'TLS TLSv1': 'NSA-TLS-OLD (NSA-TLS-1.3)',
       'TLS TLSv1.3': '',
