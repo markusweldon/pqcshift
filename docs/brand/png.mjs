@@ -1,6 +1,7 @@
-// Render docs/assets/social-preview.svg to social-preview.png (GitHub's social preview must be PNG or JPG).
+// Render docs/assets/social-preview.svg to social-preview.png (GitHub's social preview must be PNG or JPG)
+// and copy it to site/public/og.png.
 // Usage: node docs/brand/png.mjs [svg out.png width height]
-import { readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 // Playwright is not a project dependency; use whichever is installed (locally or globally).
@@ -15,3 +16,5 @@ await page.setContent(`<html><body style="margin:0;background:#0A0E16">${svg}</b
 await page.waitForTimeout(300);
 await page.screenshot({ path: dest, clip: { x: 0, y: 0, width: Number(w), height: Number(h) } });
 await browser.close();
+// The website's link preview is the same image.
+if (dest === 'docs/assets/social-preview.png') copyFileSync(dest, 'site/public/og.png');
