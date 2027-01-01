@@ -6,7 +6,7 @@ the same voice. The README images are generated from one script so they stay con
 
 ```bash
 uv run --with fonttools --with brotli python docs/brand/build.py   # SVGs in docs/assets/
-node docs/brand/png.mjs                                            # social-preview.png (needs Playwright)
+node docs/brand/png.mjs                                            # social-preview.png and site/public/og.png (needs Playwright)
 ```
 
 Edit `build.py` and rerun it; don't hand-edit the SVGs in `docs/assets/`.
@@ -21,6 +21,7 @@ classical to post-quantum cryptography. It uses the same line weight and ring la
 | README logo | `docs/assets/logo-dark.svg` (lime tile, Ink glyph, on a dark card) |
 | Icon, avatar, favicon | `docs/assets/mark.svg` (Ink tile, lime glyph) |
 | GitHub social preview (Settings → General → Social preview) | `docs/assets/social-preview.png` |
+| Link previews for pqcshift.dev | `site/public/og.png` (the same image) |
 
 Keep at least a quarter of the tile's width clear around the mark. Don't recolour it, outline it or put it
 on a busy image.

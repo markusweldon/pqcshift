@@ -470,35 +470,64 @@ def how_it_works(T: dict) -> str:
 # --------------------------------------------------------------------------------------------
 
 
-def social(T: dict) -> str:
-    c = Canvas(1280, 640, "PQCShift")
-    background(c, T, glow_at=(0.95, 0.05), card=False)
-    mark(c, 96, 128, 132, T["tile"], T["tile_ink"])
-    headline(c, T, 262, 226, 112, "PQC", "Shift", ls=-0.035)
-    c.text(100, 354, "Every key that breaks on Q-Day.", 50, T["text"], weight=700, ls=-0.025)
-    c.text(100, 414, "Found, planned and verified.", 50, T["lime"], weight=700, ls=-0.025)
-    c.text(102, 470, "Local-first cryptographic discovery and post-quantum", 24, T["muted"])
-    c.text(102, 504, "migration for code, certificates, SSH and TLS config.", 24, T["muted"])
+def share_background(c: Canvas, T: dict) -> None:
+    """The site's hero background: a line grid that fades in from the left, a lime glow top right, a faint violet one."""
+    c.defs.append(
+        '<pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#fff" stroke-opacity="0.045"/></pattern>'
+        '<linearGradient id="fade"><stop offset="0.15" stop-color="#000"/><stop offset="0.6" stop-color="#fff"/></linearGradient>'
+        f'<mask id="gridmask"><rect width="{c.w}" height="{c.h}" fill="url(#fade)"/></mask>'
+        f'<radialGradient id="lime" gradientUnits="userSpaceOnUse" cx="{c.w * 0.92}" cy="0" r="480"><stop offset="0" stop-color="{T["lime"]}" stop-opacity="0.15"/><stop offset="1" stop-color="{T["lime"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="violet" gradientUnits="userSpaceOnUse" cx="{c.w * 0.62}" cy="{c.h * 0.3}" r="460"><stop offset="0" stop-color="#7B5CFF" stop-opacity="0.08"/><stop offset="1" stop-color="#7B5CFF" stop-opacity="0"/></radialGradient>'
+    )
+    c.rect(0, 0, c.w, c.h, fill=T["bg"])
+    c.rect(0, 0, c.w, c.h, fill="url(#violet)")
+    c.rect(0, 0, c.w, c.h, fill="url(#lime)")
+    c.rect(0, 0, c.w, c.h, fill="url(#grid)", extra=' mask="url(#gridmask)"')
 
-    x, y, w, h = 900, 118, 300, 380
-    c.defs.append('<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>')
-    c.rect(x + 20, y + 30, w - 40, h - 30, 18, T["lime"], extra=' opacity="0.16" filter="url(#soft)"')
-    c.rect(x, y, w, h, 18, T["raised"], T["line"])
-    c.path(f"M{x + 20} {y + 0.75} h{w - 40}", stroke=T["lime"], sw=3)
-    c.text(x + 24, y + 42, "PQS-7c1e04a2", 11, T["faint"], font="mono", weight=700, ls=0.08)
-    c.text(x + 24, y + 68, "RSA-2048 · signs JWTs", 19, T["text"], weight=700)
-    c.text(x + 24, y + 90, "src/auth/tokens.ts:14", 13, T["muted"], font="mono", weight=500)
-    c.line(x + 24, y + 110, x + w - 24, y + 110, T["line"])
-    rows = [("cross", "quantum", "vulnerable"), ("check", "classical", "adequate"), ("query", "NIST", "error after 2032"), ("check", "target", "ML-DSA-65")]
-    for k, (kind, a, b) in enumerate(rows):
-        cy = y + 142 + k * 36
-        {"cross": cross, "check": check, "query": query}[kind](c, x + 34, cy - 5, 9.5, T)
-        c.text(x + 54, cy, a, 15, T["text"], weight=700)
-        c.text(x + w - 24, cy, b, 13, T["muted"], font="mono", anchor="end")
-    c.line(x + 24, y + 290, x + w - 24, y + 290, T["line"])
-    pill(c, x + 24, y + 312, "VERIFIED", INK, T["lime"], size=12, h=26)
-    c.text(x + w - 24, y + 330, "after the change", 13, T["muted"], font="mono", weight=500, anchor="end")
-    c.spans(102, 572, [("$ ", T["lime_text"], 700), ("npx pqcshift ", T["text"]), ("scan", T["muted"]), ("   ·   github.com/markusweldon/pqcshift", T["faint"])], 20, font="mono")
+
+
+def social(T: dict) -> str:
+    """The share card: the site's hero at its simulated Q-Day. The sessions keyed with ECDH open, the
+    ones on ML-KEM stay sealed. The secrets are the made-up ones in site/src/hero/wall.ts."""
+    c = Canvas(1280, 640, "PQCShift: every key that breaks on Q-Day. Found, planned, verified.")
+    share_background(c, T)
+    mark(c, 72, 58, 78, T["tile"], T["tile_ink"])
+    c.text(171, 119, "PQCShift", 66, T["text"], weight=700, ls=-0.03)
+    lines = [("Every key that", "text"), ("breaks on Q-Day.", "text"), ("Found, planned,", "lime"), ("verified.", "lime")]
+    for k, (s, col) in enumerate(lines):
+        c.text(70, 300 + k * 78, s, 71, T[col], weight=700, ls=-0.034)
+
+    # The panel runs off the right edge, so keep its contents inside x = 1240: some sites crop the sides.
+    x, y, h = 668, 46, 548
+    c.defs.append(
+        '<filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="44"/></filter>'
+        '<filter id="hot" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="9" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        '<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B1D33"/><stop offset="1" stop-color="#10131F"/></linearGradient>'
+    )
+    c.rect(x, y, 660, h, 28, "#7B5CFF", extra=' opacity="0.22" filter="url(#halo)"')
+    c.rect(x, y, 660, h, 28, "url(#panel)", "#343A52", 2)
+    c.text(x + 28, y + 56, "Q-Day (simulated)", 28, T["violet"], font="mono", weight=700, ls=-0.03)
+    rows = [
+        ("ECDH", "password=Summer2026!"),
+        ("ML-KEM", "ed bf 88 46 5f 03 ad"),
+        ("ECDH", "otp=482913"),
+        ("ECDH", "wire $250,000"),
+        ("ML-KEM", "ed 29 ab 14 c2 56 e7"),
+        ("ECDH", "GET /patients/88213"),
+        ("ML-KEM", "d8 50 56 79 1a 38 43"),
+    ]
+    for k, (kex, s) in enumerate(rows):
+        cy = y + 104 + k * 63
+        sealed = kex == "ML-KEM"
+        c.text(x + 28, cy + 11, kex, 31, T["lime"] if sealed else "#8F97A8", font="mono", weight=700, ls=-0.032)
+        if not sealed:
+            c.add('<g filter="url(#hot)">')
+        c.text(x + 158, cy + 11, s, 31, "#8BA04A" if sealed else "#FF8A80", font="mono", weight=700, ls=-0.032)
+        if sealed:
+            c.path(f"M{x + 536} {cy + 1} l8 8 l14 -17", stroke=T["lime"], sw=5)
+        else:
+            c.add("</g>")
+            c.path(f"M{x + 538} {cy - 9} l18 18 M{x + 556} {cy - 9} l-18 18", stroke=T["red"], sw=5)
     return c.svg()
 
 
